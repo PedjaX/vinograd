@@ -1,0 +1,115 @@
+import 'package:flutter/material.dart';
+
+import '../data/models.dart';
+import '../l10n/gen/app_localizations.dart';
+import '../l10n/labels.dart';
+import '../theme.dart';
+
+/// Bela kartica sa zaobljenim uglovima.
+class Panel extends StatelessWidget {
+  const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(14), this.radius = 18});
+
+  final Widget child;
+  final EdgeInsets padding;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: padding,
+        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(radius)),
+        child: child,
+      );
+}
+
+/// Siv naslov iznad grupe.
+class SectionLabel extends StatelessWidget {
+  const SectionLabel(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(text, style: Theme.of(context).textTheme.labelLarge),
+      );
+}
+
+/// Oznaka rizika: boja, oblik i reč, da se razlikuje i bez boja.
+class RiskBadge extends StatelessWidget {
+  const RiskBadge(this.level, {super.key});
+  final RiskLevel level;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final (bg, fg) = switch (level) {
+      RiskLevel.high => (AppColors.highBg, AppColors.highFg),
+      RiskLevel.medium => (AppColors.mediumBg, AppColors.mediumFg),
+      RiskLevel.low => (AppColors.lowBg, AppColors.lowFg),
+    };
+    final shape = switch (level) {
+      RiskLevel.high => Icons.warning_rounded,
+      RiskLevel.medium => Icons.square_rounded,
+      RiskLevel.low => Icons.circle,
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(shape, size: 16, color: fg),
+        const SizedBox(width: 8),
+        Text(l.risk(level), style: TextStyle(color: fg, fontSize: 17, fontWeight: FontWeight.w800)),
+      ]),
+    );
+  }
+}
+
+/// Mali podatak: naslov i vrednost.
+class StatTile extends StatelessWidget {
+  const StatTile({super.key, required this.label, required this.value, this.sub, this.valueColor});
+
+  final String label;
+  final String value;
+  final String? sub;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) => Panel(
+        padding: const EdgeInsets.all(12),
+        radius: 16,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label, style: const TextStyle(fontSize: 14, color: AppColors.muted, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text(value,
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: valueColor ?? AppColors.ink),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis),
+          if (sub != null) ...[
+            const SizedBox(height: 2),
+            Text(sub!, style: const TextStyle(fontSize: 14, color: AppColors.muted, fontWeight: FontWeight.w600)),
+          ],
+        ]),
+      );
+}
+
+/// Ikona za vrstu rada.
+IconData kindIcon(String kind) => switch (kind) {
+      Kinds.protection => Icons.shield_outlined,
+      Kinds.pruning => Icons.content_cut_rounded,
+      Kinds.greenPruning => Icons.eco_outlined,
+      Kinds.fertilizing => Icons.inventory_2_outlined,
+      Kinds.harvest => Icons.local_florist_outlined,
+      Kinds.observation => Icons.visibility_outlined,
+      Kinds.tying => Icons.link_rounded,
+      Kinds.soilWork => Icons.agriculture_outlined,
+      Kinds.mowing => Icons.grass_rounded,
+      Kinds.irrigation => Icons.water_drop_outlined,
+      _ => Icons.more_horiz_rounded,
+    };
+
+/// Kratak opis upisa za liste: „Sumpor, 3,0 kg/ha" ili „Zelena rezidba".
+String entryTitle(AppLocalizations l, JournalEntry e) {
+  if (e.product != null && e.doseKgHa != null) {
+    return l.doseWithUnit(l.product(e.product!), l.num1(e.doseKgHa!));
+  }
+  return l.kind(e.kind);
+}

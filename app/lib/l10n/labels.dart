@@ -1,0 +1,60 @@
+import 'package:intl/intl.dart';
+
+import '../data/models.dart';
+import 'gen/app_localizations.dart';
+
+/// Nazivi za šifre koje dolaze sa servera (iste šifre kao u backend katalogu).
+extension Labels on AppLocalizations {
+  String kind(String code) => switch (code) {
+        Kinds.pruning => journalKindRezidba,
+        Kinds.greenPruning => journalKindZelenaRezidba,
+        Kinds.tying => journalKindVezivanje,
+        Kinds.fertilizing => journalKindDjubrenje,
+        Kinds.protection => journalKindZastita,
+        Kinds.soilWork => journalKindObradaZemljista,
+        Kinds.mowing => journalKindKosenje,
+        Kinds.irrigation => journalKindNavodnjavanje,
+        Kinds.harvest => journalKindBerba,
+        Kinds.observation => journalKindZapazanje,
+        _ => journalKindOstalo,
+      };
+
+  String disease(String code) => switch (code) {
+        'downy_mildew' => diseaseDownyMildew,
+        'powdery_mildew' => diseasePowderyMildew,
+        'grey_mould' => diseaseGreyMould,
+        _ => code,
+      };
+
+  String risk(RiskLevel level) => switch (level) {
+        RiskLevel.low => riskLow,
+        RiskLevel.medium => riskMedium,
+        RiskLevel.high => riskHigh,
+      };
+
+  String product(String code) => switch (code) {
+        Products.copper => productCopper,
+        Products.sulfur => productSulfur,
+        Products.copperSulfur => productCopperSulfur,
+        _ => productOther,
+      };
+
+  /// Broj sa jednom decimalom, po pravopisu jezika (2,0 ili 2.0).
+  String num1(double v) => NumberFormat('0.0', localeName).format(v);
+
+  /// Površina u hektarima: dve decimale (0,85).
+  String num2(double v) => NumberFormat('0.00', localeName).format(v);
+
+  String num0(double v) => NumberFormat('0', localeName).format(v);
+
+  bool get _en => localeName.startsWith('en');
+
+  String dayMonth(DateTime d) => DateFormat(_en ? 'MMMM d' : 'd. MMMM', localeName).format(d);
+
+  String weekday(DateTime d) => DateFormat('EEEE', localeName).format(d);
+
+  String fullDate(DateTime d) {
+    final s = DateFormat(_en ? 'EEEE, MMMM d' : 'EEEE, d. MMMM', localeName).format(d);
+    return s[0].toUpperCase() + s.substring(1);
+  }
+}

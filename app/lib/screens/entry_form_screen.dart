@@ -1,0 +1,273 @@
+import 'package:flutter/material.dart';
+
+import '../app_state.dart';
+import '../data/models.dart';
+import '../l10n/gen/app_localizations.dart';
+import '../l10n/labels.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
+import '../widgets/responsive.dart';
+
+/// Unos jednog rada. Datum i parcelu popunjava sama aplikacija;
+/// za zaštitu se bira preparat i količina.
+class EntryFormScreen extends StatefulWidget {
+  const EntryFormScreen({super.key, required this.kind, this.product});
+
+  final String kind;
+  final String? product;
+
+  @override
+  State<EntryFormScreen> createState() => _EntryFormScreenState();
+}
+
+class _EntryFormScreenState extends State<EntryFormScreen> {
+  late String? _product = widget.product ?? (widget.kind == Kinds.protection ? Products.copper : null);
+  double _dose = 2.0;
+  final _note = TextEditingController();
+
+  bool get _isProtection => widget.kind == Kinds.protection;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final repo = AppScope.of(context).repository;
+    final note = _note.text.trim();
+    repo.add(JournalEntry(
+      kind: widget.kind,
+      date: repo.now,
+      product: _isProtection ? _product : null,
+      doseKgHa: _isProtection ? _dose : null,
+      note: note.isEmpty ? null : note,
+    ));
+    final l = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.saved)));
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final parcel = AppScope.of(context).repository.parcel();
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          iconSize: 30,
+          tooltip: l.back,
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(l.kind(widget.kind)),
+      ),
+      body: CenteredBox(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          children: [
+            if (_isProtection) ...[
+              SectionLabel(l.sprayedWith),
+              GridView.count(
+                crossAxisCount: 2,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 2.6,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  for (final p in Products.all)
+                    _ChoiceButton(
+                      label: l.product(p),
+                      selected: _product == p,
+                      onTap: () => setState(() => _product = p),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              SectionLabel(l.howMuch),
+              Panel(
+                padding: const EdgeInsets.all(10),
+                radius: 20,
+                child: Row(children: [
+                  _StepButton(
+                    icon: Icons.remove_rounded,
+                    label: l.less,
+                    onTap: _dose > 0.25 ? () => setState(() => _dose -= 0.25) : null,
+                  ),
+                  Expanded(
+                    child: Column(children: [
+                      Text(l.num1(_dose), style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w800, height: 1)),
+                      Text(l.kgPerHa,
+                          style: const TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600)),
+                    ]),
+                  ),
+                  _StepButton(icon: Icons.add_rounded, label: l.more, onTap: () => setState(() => _dose += 0.25)),
+                ]),
+              ),
+              const SizedBox(height: 8),
+              Text(l.totalForParcel(l.num2(parcel.areaHa), l.num1(parcel.areaHa * _dose)),
+                  style: const TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600)),
+              if (Products.hasCopper(_product)) ...[
+                const SizedBox(height: 20),
+                _CopperBar(parcel: parcel, adding: _dose),
+              ],
+              const SizedBox(height: 20),
+            ],
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              _InfoChip(icon: Icons.calendar_today_rounded, label: l.today),
+              _InfoChip(icon: Icons.place_outlined, label: l.wholeParcel),
+            ]),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _note,
+              minLines: 1,
+              maxLines: 3,
+              style: const TextStyle(fontSize: 18),
+              decoration: InputDecoration(
+                labelText: l.note,
+                hintText: l.noteHint,
+                filled: true,
+                fillColor: AppColors.surface,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: CenteredBox(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(68)),
+              onPressed: _save,
+              child: Text(l.save),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ChoiceButton extends StatelessWidget {
+  const _ChoiceButton({required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          backgroundColor: selected ? AppColors.primarySoft : AppColors.surface,
+          side: BorderSide(color: selected ? AppColors.primary : AppColors.outline, width: selected ? 3 : 2),
+          textStyle:
+              TextStyle(fontFamily: kFont, fontSize: 19, fontWeight: selected ? FontWeight.w800 : FontWeight.w700),
+        ),
+        onPressed: onTap,
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          if (selected) ...[
+            const Icon(Icons.check_rounded, color: AppColors.primary, size: 24),
+            const SizedBox(width: 6)
+          ],
+          Flexible(child: Text(label, textAlign: TextAlign.center, maxLines: 2)),
+        ]),
+      );
+}
+
+class _StepButton extends StatelessWidget {
+  const _StepButton({required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 72,
+        height: 72,
+        child: IconButton.filledTonal(
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.chip,
+            foregroundColor: AppColors.ink,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
+          iconSize: 32,
+          tooltip: label,
+          icon: Icon(icon),
+          onPressed: onTap,
+        ),
+      );
+}
+
+class _CopperBar extends StatelessWidget {
+  const _CopperBar({required this.parcel, required this.adding});
+
+  final Parcel parcel;
+  final double adding;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final limit = parcel.copperLimitKgHa;
+    final used = parcel.copperUsedKgHa;
+    final after = used + adding;
+    final left = (limit - after).clamp(0.0, limit);
+    final over = after > limit;
+    return Panel(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text(l.copperThisYear, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+          Text(l.copperOfLimit(l.num1(after), l.num1(limit)),
+              style:
+                  TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: over ? AppColors.highFg : AppColors.ink)),
+        ]),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: SizedBox(
+            height: 14,
+            child: LayoutBuilder(builder: (context, c) {
+              final w = c.maxWidth;
+              final a = (used / limit).clamp(0.0, 1.0) * w;
+              final b = (after / limit).clamp(0.0, 1.0) * w - a;
+              return Stack(children: [
+                Container(color: AppColors.chip),
+                Container(width: a, color: AppColors.primary),
+                Positioned(
+                    left: a,
+                    child: Container(width: b, height: 14, color: over ? AppColors.alarm : AppColors.primaryLight)),
+              ]);
+            }),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(l.copperLeft(l.num1(left)),
+            style: const TextStyle(fontSize: 15, color: AppColors.muted, fontWeight: FontWeight.w600)),
+      ]),
+    );
+  }
+}
+
+class _InfoChip extends StatelessWidget {
+  const _InfoChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(999)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 20),
+          const SizedBox(width: 6),
+          Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+        ]),
+      );
+}
