@@ -101,10 +101,17 @@ ON CONFLICT (id) DO UPDATE SET
 type Sensor struct {
 	Code, Ch   int
 	Name, Unit string
+	// Derived marks a value calculated by FieldClimate (e.g. ET0) with no code/ch.
+	Derived bool
 }
 
-// Key is the sensor id used in measurements: "code:ch".
-func (s Sensor) Key() string { return fmt.Sprintf("%d:%d", s.Code, s.Ch) }
+// Key is the sensor id used in measurements: "code:ch", or "calc:<name>" for derived values.
+func (s Sensor) Key() string {
+	if s.Derived {
+		return "calc:" + strings.ToLower(strings.Join(strings.Fields(s.Name), "_"))
+	}
+	return fmt.Sprintf("%d:%d", s.Code, s.Ch)
+}
 
 // Measurement is one value of one aggregate of one sensor at one time.
 type Measurement struct {

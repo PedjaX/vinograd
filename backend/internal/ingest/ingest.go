@@ -120,7 +120,7 @@ func toMeasurements(rs []fieldclimate.Reading) []store.Measurement {
 	ms := make([]store.Measurement, len(rs))
 	for i, r := range rs {
 		ms[i] = store.Measurement{
-			Sensor: store.Sensor{Code: r.Code, Ch: r.Ch, Name: r.Name, Unit: r.Unit},
+			Sensor: store.Sensor{Code: r.Code, Ch: r.Ch, Name: r.Name, Unit: r.Unit, Derived: r.Derived},
 			Agg:    r.Agg, TS: r.TS, Value: r.Value,
 		}
 	}

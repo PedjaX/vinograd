@@ -66,7 +66,8 @@ const messy = `{
   {"name": "Solar Panel", "code": "30", "ch": 1, "unit": false, "values": {"last": [12.9, "13.1"]}},
   {"name": "Battery", "code": 7, "ch": 2, "unit": null, "values": {"last": [true, 6512]}},
   {"name": 5, "code": 600, "ch": 3, "unit": "%", "values": {"avg": [81, null], "info": {"x": 1}, "max": [1, 2, 3]}},
-  {"name": "no code", "values": {"avg": [1, 2]}},
+  {"name": "ET0", "values": {"result": [null, 1.8]}},
+  {"values": {"avg": [1, 2]}},
   "not an object"
  ]
 }`
@@ -76,16 +77,19 @@ func TestParseDataTolerant(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(skipped) != 2 || skipped[0].Name != "no code" || skipped[0].Reason != "no numeric code/ch" {
+	if len(skipped) != 2 || skipped[0].Reason != "no name and no numeric code/ch" {
 		t.Fatalf("skipped = %+v", skipped)
 	}
-	// solar 2 + battery 1 + humidity avg 1 = 4
-	if len(rs) != 4 {
+	// solar 2 + battery 1 + humidity avg 1 + ET0 1 = 5
+	if len(rs) != 5 {
 		t.Fatalf("got %d readings: %+v", len(rs), rs)
 	}
 	for _, r := range rs {
 		if r.Code == 30 && r.Unit != "" {
 			t.Fatalf("bool unit must become empty, got %q", r.Unit)
+		}
+		if r.Name == "ET0" && (!r.Derived || r.Value != 1.8 || r.Agg != "result") {
+			t.Fatalf("ET0 reading = %+v", r)
 		}
 		if r.Code == 600 && r.Name != "5" {
 			t.Fatalf("numeric name = %q", r.Name)

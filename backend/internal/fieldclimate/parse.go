@@ -11,13 +11,16 @@ import (
 
 // Reading is one value of one aggregate of one sensor channel at one time.
 type Reading struct {
-	Code  int
-	Ch    int
-	Name  string
-	Unit  string
-	Agg   string // avg, min, max, sum, last, time ...
-	TS    time.Time
-	Value float64
+	// Derived is set for values FieldClimate calculates itself (e.g. "ET0")
+	// that come without a sensor code and channel; Code and Ch are then 0.
+	Derived bool
+	Code    int
+	Ch      int
+	Name    string
+	Unit    string
+	Agg     string // avg, min, max, sum, last, time ...
+	TS      time.Time
+	Value   float64
 }
 
 // dataResponse is FieldClimate's default ("optimized") data format:
@@ -160,15 +163,19 @@ func ParseDataReport(raw []byte, loc *time.Location) (out []Reading, skipped []S
 		}
 		code, ok1 := looseInt(e.Code)
 		ch, ok2 := looseInt(e.Ch)
+		name, unit := looseString(e.Name), looseString(e.Unit)
+		derived := false
 		if !ok1 || !ok2 {
-			skipped = append(skipped, describe(rawEntry, "no numeric code/ch"))
-			continue
+			if strings.TrimSpace(name) == "" {
+				skipped = append(skipped, describe(rawEntry, "no name and no numeric code/ch"))
+				continue
+			}
+			derived, code, ch = true, 0, 0
 		}
 		if len(e.Values) == 0 {
 			skipped = append(skipped, describe(rawEntry, "no values"))
 			continue
 		}
-		name, unit := looseString(e.Name), looseString(e.Unit)
 		aggs := make([]string, 0, len(e.Values))
 		for a := range e.Values {
 			aggs = append(aggs, a)
@@ -184,7 +191,7 @@ func ParseDataReport(raw []byte, loc *time.Location) (out []Reading, skipped []S
 				if v == nil {
 					continue
 				}
-				out = append(out, Reading{Code: code, Ch: ch, Name: name, Unit: unit, Agg: a, TS: dates[i], Value: *v})
+				out = append(out, Reading{Derived: derived, Code: code, Ch: ch, Name: name, Unit: unit, Agg: a, TS: dates[i], Value: *v})
 			}
 		}
 	}
