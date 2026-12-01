@@ -252,6 +252,48 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get pickDate => 'Izaberi datum';
+
+  @override
+  String get fertWhich => 'Koje đubrivo?';
+
+  @override
+  String get fertManure => 'Stajnjak';
+
+  @override
+  String get fertChickenPellets => 'Kokošije, pelet';
+
+  @override
+  String get fertVermicompost => 'Glistenjak';
+
+  @override
+  String get fertCompost => 'Kompost';
+
+  @override
+  String get howMuchTonnes => 'Koliko? (tona po hektaru)';
+
+  @override
+  String get tPerHa => 't/ha';
+
+  @override
+  String totalForParcelTonnes(String area, String total) {
+    return 'Za celu parcelu ($area ha) to je $total t.';
+  }
+
+  @override
+  String get nitrogenShare => 'Azot (N) u đubrivu';
+
+  @override
+  String get nitrogenHint => 'Približna vrednost. Prepiši tačnu sa deklaracije ako je imaš.';
+
+  @override
+  String nitrogenAdded(String n) {
+    return 'Uneto azota: $n kg N/ha';
+  }
+
+  @override
+  String doseTonnes(String product, String dose) {
+    return '$product, $dose t/ha';
+  }
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).

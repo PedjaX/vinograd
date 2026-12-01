@@ -17,21 +17,51 @@
   "diseasePowderyMildew": "Pepelnica",
   "diseaseGreyMould": "Siva trulež",
   "rainOn": "Kiša {day}",
-  "@rainOn": {"placeholders": {"day": {"type": "String"}}},
+  "@rainOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "millimeters": "{value} mm",
-  "@millimeters": {"placeholders": {"value": {"type": "String"}}},
+  "@millimeters": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "leafWet": "Vlažan list",
   "hours": "{value} h",
-  "@hours": {"placeholders": {"value": {"type": "int"}}},
+  "@hours": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "protectionValid": "Zaštita važi",
   "protectionExpired": "istekla",
   "untilDate": "do {date}",
-  "@untilDate": {"placeholders": {"date": {"type": "String"}}},
+  "@untilDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "whatWasDone": "Šta je urađeno?",
   "otherWork": "Ostali radovi",
   "repeatLast": "Ponovi isto kao prošli put",
   "lastTime": "Poslednji put {date}",
-  "@lastTime": {"placeholders": {"date": {"type": "String"}}},
+  "@lastTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "journalKindRezidba": "Rezidba",
   "journalKindZelenaRezidba": "Zelena rezidba",
   "journalKindVezivanje": "Vezivanje",
@@ -53,12 +83,36 @@
   "more": "Više",
   "kgPerHa": "kg/ha",
   "totalForParcel": "Za celu parcelu ({area} ha) to je {total} kg.",
-  "@totalForParcel": {"placeholders": {"area": {"type": "String"}, "total": {"type": "String"}}},
+  "@totalForParcel": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "copperThisYear": "Bakar ove godine",
   "copperOfLimit": "{used} od {limit} kg/ha",
-  "@copperOfLimit": {"placeholders": {"used": {"type": "String"}, "limit": {"type": "String"}}},
+  "@copperOfLimit": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "copperLeft": "Svetlo zeleno je ovo prskanje. Ostaje još {left} kg/ha.",
-  "@copperLeft": {"placeholders": {"left": {"type": "String"}}},
+  "@copperLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
   "today": "Danas",
   "wholeParcel": "Cela parcela",
   "note": "Beleška",
@@ -66,17 +120,41 @@
   "save": "Sačuvaj",
   "saved": "Sačuvano u dnevnik",
   "doseWithUnit": "{product}, {dose} kg/ha",
-  "@doseWithUnit": {"placeholders": {"product": {"type": "String"}, "dose": {"type": "String"}}},
+  "@doseWithUnit": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "dose": {
+        "type": "String"
+      }
+    }
+  },
   "journalTitle": "Dnevnik radova",
   "journalEmpty": "Još nema upisanih radova.",
   "area": "Površina",
   "rowsTimesLength": "{rows} redova × {length} m",
-  "@rowsTimesLength": {"placeholders": {"rows": {"type": "int"}, "length": {"type": "String"}}},
+  "@rowsTimesLength": {
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  },
   "station": "Stanica",
   "stationOk": "Radi",
   "stationOffline": "Ne javlja se",
   "lastData": "Podatak pre {minutes} min",
-  "@lastData": {"placeholders": {"minutes": {"type": "int"}}},
+  "@lastData": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "varieties": "Sorte",
   "recentWork": "Poslednji radovi",
   "mapPlaceholder": "Mapa parcele i položaj stanice",
@@ -85,5 +163,44 @@
   "language": "Jezik",
   "sampleData": "Primer podaci, stanica još nije povezana.",
   "yesterday": "Juče",
-  "pickDate": "Izaberi datum"
+  "pickDate": "Izaberi datum",
+  "fertWhich": "Koje đubrivo?",
+  "fertManure": "Stajnjak",
+  "fertChickenPellets": "Kokošije, pelet",
+  "fertVermicompost": "Glistenjak",
+  "fertCompost": "Kompost",
+  "howMuchTonnes": "Koliko? (tona po hektaru)",
+  "tPerHa": "t/ha",
+  "totalForParcelTonnes": "Za celu parcelu ({area} ha) to je {total} t.",
+  "nitrogenShare": "Azot (N) u đubrivu",
+  "nitrogenHint": "Približna vrednost. Prepiši tačnu sa deklaracije ako je imaš.",
+  "nitrogenAdded": "Uneto azota: {n} kg N/ha",
+  "doseTonnes": "{product}, {dose} t/ha",
+  "@totalForParcelTonnes": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@nitrogenAdded": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@doseTonnes": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "dose": {
+        "type": "String"
+      }
+    }
+  }
 }

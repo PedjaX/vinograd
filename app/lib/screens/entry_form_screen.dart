@@ -24,9 +24,13 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   late String? _product = widget.product ?? (widget.kind == Kinds.protection ? Products.copper : null);
   double _dose = 2.0;
   late DateTime _date = _today;
+  Fertilizer _fert = Fertilizer.manure;
+  double _tonnes = Fertilizer.manure.defaultTHa;
+  double _nPercent = Fertilizer.manure.nPercent;
   final _note = TextEditingController();
 
   bool get _isProtection => widget.kind == Kinds.protection;
+  bool get _isFertilizing => widget.kind == Kinds.fertilizing;
 
   DateTime get _today {
     final n = AppScope.of(context).repository.now;
@@ -65,13 +69,70 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     repo.add(JournalEntry(
       kind: widget.kind,
       date: _date,
-      product: _isProtection ? _product : null,
-      doseKgHa: _isProtection ? _dose : null,
+      product: _isProtection ? _product : (_isFertilizing ? _fert.code : null),
+      doseKgHa: _isProtection ? _dose : (_isFertilizing ? _tonnes * 1000 : null),
+      nShare: _isFertilizing ? _nPercent / 100 : null,
       note: note.isEmpty ? null : note,
     ));
     final l = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.saved)));
     Navigator.of(context).pop();
+  }
+
+  /// Đubrenje: vrsta organskog đubriva, količina u t/ha i azot (N).
+  List<Widget> _fertilizerSection(AppLocalizations l, Parcel parcel) {
+    const muted = TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600);
+    final nKgHa = _tonnes * 1000 * _nPercent / 100;
+    return [
+      SectionLabel(l.fertWhich),
+      GridView.count(
+        crossAxisCount: 2,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        childAspectRatio: 2.6,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          for (final f in Fertilizer.all)
+            _ChoiceButton(
+              label: l.product(f.code),
+              selected: _fert == f,
+              onTap: () => setState(() {
+                _fert = f;
+                _tonnes = f.defaultTHa;
+                _nPercent = f.nPercent;
+              }),
+            ),
+        ],
+      ),
+      const SizedBox(height: 20),
+      SectionLabel(l.howMuchTonnes),
+      _Stepper(
+        value: l.num1(_tonnes),
+        unit: l.tPerHa,
+        onLess: _tonnes > _fert.stepTHa ? () => setState(() => _tonnes -= _fert.stepTHa) : null,
+        onMore: () => setState(() => _tonnes += _fert.stepTHa),
+      ),
+      const SizedBox(height: 8),
+      Text(l.totalForParcelTonnes(l.num2(parcel.areaHa), l.num1(parcel.areaHa * _tonnes)), style: muted),
+      const SizedBox(height: 20),
+      SectionLabel(l.nitrogenShare),
+      _Stepper(
+        big: false,
+        value: '${l.num1(_nPercent)} %',
+        unit: 'N',
+        onLess:
+            _nPercent >= 0.1 ? () => setState(() => _nPercent = ((_nPercent - 0.1) * 10).roundToDouble() / 10) : null,
+        onMore: () => setState(() => _nPercent = ((_nPercent + 0.1) * 10).roundToDouble() / 10),
+      ),
+      const SizedBox(height: 8),
+      Text(l.nitrogenHint, style: muted),
+      const SizedBox(height: 12),
+      Panel(
+        child: Text(l.nitrogenAdded(l.num0(nKgHa)), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+      ),
+      const SizedBox(height: 20),
+    ];
   }
 
   @override
@@ -113,24 +174,11 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
               ),
               const SizedBox(height: 20),
               SectionLabel(l.howMuch),
-              Panel(
-                padding: const EdgeInsets.all(10),
-                radius: 20,
-                child: Row(children: [
-                  _StepButton(
-                    icon: Icons.remove_rounded,
-                    label: l.less,
-                    onTap: _dose > 0.25 ? () => setState(() => _dose -= 0.25) : null,
-                  ),
-                  Expanded(
-                    child: Column(children: [
-                      Text(l.num1(_dose), style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w800, height: 1)),
-                      Text(l.kgPerHa,
-                          style: const TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600)),
-                    ]),
-                  ),
-                  _StepButton(icon: Icons.add_rounded, label: l.more, onTap: () => setState(() => _dose += 0.25)),
-                ]),
+              _Stepper(
+                value: l.num1(_dose),
+                unit: l.kgPerHa,
+                onLess: _dose > 0.25 ? () => setState(() => _dose -= 0.25) : null,
+                onMore: () => setState(() => _dose += 0.25),
               ),
               const SizedBox(height: 8),
               Text(l.totalForParcel(l.num2(parcel.areaHa), l.num1(parcel.areaHa * _dose)),
@@ -141,6 +189,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
               ],
               const SizedBox(height: 20),
             ],
+            if (_isFertilizing) ..._fertilizerSection(l, parcel),
             Wrap(spacing: 8, runSpacing: 8, children: [
               _InfoChip(
                 icon: Icons.calendar_today_rounded,
@@ -179,6 +228,36 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _Stepper extends StatelessWidget {
+  const _Stepper(
+      {required this.value, required this.unit, required this.onLess, required this.onMore, this.big = true});
+
+  final String value;
+  final String unit;
+  final VoidCallback? onLess;
+  final VoidCallback? onMore;
+  final bool big;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Panel(
+      padding: const EdgeInsets.all(10),
+      radius: 20,
+      child: Row(children: [
+        _StepButton(icon: Icons.remove_rounded, label: l.less, onTap: onLess),
+        Expanded(
+          child: Column(children: [
+            Text(value, style: TextStyle(fontSize: big ? 38 : 30, fontWeight: FontWeight.w800, height: 1)),
+            Text(unit, style: const TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600)),
+          ]),
+        ),
+        _StepButton(icon: Icons.add_rounded, label: l.more, onTap: onMore),
+      ]),
     );
   }
 }

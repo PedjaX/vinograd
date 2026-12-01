@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vinograd/app_state.dart';
 import 'package:vinograd/data/repository.dart';
 import 'package:vinograd/main.dart';
+import 'package:vinograd/screens/entry_form_screen.dart';
 
 void main() {
   AppState newState() => AppState(repository: VineyardRepository(now: DateTime(2026, 6, 11, 8)));
@@ -67,6 +68,31 @@ void main() {
     await tester.pumpAndSettle();
     final saved = state.repository.journal().firstWhere((e) => e.kind == 'rezidba');
     expect(saved.date, DateTime(2026, 6, 5));
+  });
+
+  testWidgets('đubrenje: vrsta, količina i azot', (tester) async {
+    final state = newState();
+    await tester.pumpWidget(VineyardApp(state: state));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Upiši'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Đubrenje'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kokošije, pelet'));
+    await tester.pumpAndSettle();
+    final form = find.descendant(of: find.byType(EntryFormScreen), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('Uneto azota: 60 kg N/ha'), 200, scrollable: form);
+    expect(find.text('Uneto azota: 60 kg N/ha'), findsOneWidget);
+    await tester.tap(find.byTooltip('Više').first, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('Uneto azota: 80 kg N/ha'), findsOneWidget);
+
+    await tester.tap(find.text('Sačuvaj'));
+    await tester.pumpAndSettle();
+    final e = state.repository.journal().firstWhere((x) => x.kind == 'djubrenje' && x.product == 'kokosije_pelet');
+    expect(e.doseKgHa, 2000);
+    expect(e.nitrogenKgHa, closeTo(80, 0.001));
   });
 
   testWidgets('na širokom ekranu meni je sa strane', (tester) async {

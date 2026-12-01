@@ -545,6 +545,78 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Izaberi datum'**
   String get pickDate;
+
+  /// No description provided for @fertWhich.
+  ///
+  /// In sr, this message translates to:
+  /// **'Koje đubrivo?'**
+  String get fertWhich;
+
+  /// No description provided for @fertManure.
+  ///
+  /// In sr, this message translates to:
+  /// **'Stajnjak'**
+  String get fertManure;
+
+  /// No description provided for @fertChickenPellets.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kokošije, pelet'**
+  String get fertChickenPellets;
+
+  /// No description provided for @fertVermicompost.
+  ///
+  /// In sr, this message translates to:
+  /// **'Glistenjak'**
+  String get fertVermicompost;
+
+  /// No description provided for @fertCompost.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kompost'**
+  String get fertCompost;
+
+  /// No description provided for @howMuchTonnes.
+  ///
+  /// In sr, this message translates to:
+  /// **'Koliko? (tona po hektaru)'**
+  String get howMuchTonnes;
+
+  /// No description provided for @tPerHa.
+  ///
+  /// In sr, this message translates to:
+  /// **'t/ha'**
+  String get tPerHa;
+
+  /// No description provided for @totalForParcelTonnes.
+  ///
+  /// In sr, this message translates to:
+  /// **'Za celu parcelu ({area} ha) to je {total} t.'**
+  String totalForParcelTonnes(String area, String total);
+
+  /// No description provided for @nitrogenShare.
+  ///
+  /// In sr, this message translates to:
+  /// **'Azot (N) u đubrivu'**
+  String get nitrogenShare;
+
+  /// No description provided for @nitrogenHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Približna vrednost. Prepiši tačnu sa deklaracije ako je imaš.'**
+  String get nitrogenHint;
+
+  /// No description provided for @nitrogenAdded.
+  ///
+  /// In sr, this message translates to:
+  /// **'Uneto azota: {n} kg N/ha'**
+  String nitrogenAdded(String n);
+
+  /// No description provided for @doseTonnes.
+  ///
+  /// In sr, this message translates to:
+  /// **'{product}, {dose} t/ha'**
+  String doseTonnes(String product, String dose);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -36,6 +36,11 @@ extension Labels on AppLocalizations {
         Products.copper => productCopper,
         Products.sulfur => productSulfur,
         Products.copperSulfur => productCopperSulfur,
+        'stajnjak' => fertManure,
+        'kokosije_pelet' => fertChickenPellets,
+        'glistenjak' => fertVermicompost,
+        'kompost' => fertCompost,
+        'drugo_djubrivo' => productOther,
         _ => productOther,
       };
 
