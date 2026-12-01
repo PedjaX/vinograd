@@ -4,6 +4,7 @@
 package advice
 
 import (
+	"fmt"
 	"math"
 	"sort"
 	"strings"
@@ -282,8 +283,25 @@ func Assess(in Input) Assessment {
 	grey.Level = lvl.String()
 
 	a.Risks = []DiseaseRisk{downy, powdery, grey}
+	for i := range a.Risks {
+		a.Risks[i].Why = uniqueMessages(a.Risks[i].Why)
+	}
 	a.Action = chooseAction(in, a, all)
 	return a
+}
+
+// uniqueMessages drops repeated reasons (e.g. the 3-10 rule met on two recent days).
+func uniqueMessages(ms []i18n.Message) []i18n.Message {
+	seen := map[string]bool{}
+	out := ms[:0]
+	for _, m := range ms {
+		k := fmt.Sprint(m.Key, m.Params)
+		if !seen[k] {
+			seen[k] = true
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 func levelOf(s string) models.Level {

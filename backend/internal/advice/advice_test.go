@@ -180,3 +180,29 @@ func TestGreyMouldAtVeraison(t *testing.T) {
 	}
 	assertTranslated(t, a)
 }
+
+func TestReasonsAreUnique(t *testing.T) {
+	m := i18n.M("risk.downy_mildew.primary_310")
+	got := uniqueMessages([]i18n.Message{m, i18n.M("risk.downy_mildew.oil_spots"), m})
+	if len(got) != 2 {
+		t.Fatalf("duplicates kept: %+v", got)
+	}
+}
+
+func TestReportLabelsTranslated(t *testing.T) {
+	c := i18n.MustLoad()
+	keys := map[string]bool{}
+	for _, k := range c.Keys() {
+		keys[k] = true
+	}
+	want := []string{"level.low", "level.medium", "level.high",
+		"event.primary_310", "event.secondary", "event.ascospore", "event.botrytis_infection"}
+	for _, p := range []string{PhaseDormant, PhaseBudbreak, PhaseFlowering, PhaseFruitSet, PhaseVeraison, PhaseHarvest} {
+		want = append(want, "phase."+p)
+	}
+	for _, k := range want {
+		if !keys[k] {
+			t.Errorf("missing translation key %s", k)
+		}
+	}
+}
