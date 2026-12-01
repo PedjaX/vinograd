@@ -1,6 +1,6 @@
 .env
 *.env
-data/
+/data/
 /backend/collector
 /backend/bin/
 .DS_Store
