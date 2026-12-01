@@ -1,0 +1,13 @@
+.git
+data
+.env
+*.env
+app/build
+app/.dart_tool
+app/android
+app/ios
+app/linux
+app/macos
+app/windows
+backend/collector
+backend/bin

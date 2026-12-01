@@ -93,7 +93,7 @@ class TodayStatus {
     required this.actionKind,
     this.actionProduct,
     required this.risks,
-    required this.rainDate,
+    this.rainDate,
     required this.rainMm,
     required this.leafWetHours,
     this.protectedUntil,
@@ -108,8 +108,8 @@ class TodayStatus {
   final String? actionProduct;
   final List<DiseaseRisk> risks;
 
-  /// Sledeća kiša iz prognoze.
-  final DateTime rainDate;
+  /// Sledeća kiša iz prognoze (null: prognoza nije dostupna).
+  final DateTime? rainDate;
   final double rainMm;
   final int leafWetHours;
 
@@ -120,6 +120,7 @@ class TodayStatus {
 /// Jedan upis u dnevnik.
 class JournalEntry {
   const JournalEntry({
+    this.id,
     required this.kind,
     required this.date,
     this.product,
@@ -129,6 +130,8 @@ class JournalEntry {
     this.phase,
   });
 
+  /// Broj upisa na serveru (null dok nije sačuvan).
+  final String? id;
   final String kind;
   final DateTime date;
   final String? product;
@@ -144,6 +147,7 @@ class JournalEntry {
   /// Uneti azot, kg N/ha.
   double? get nitrogenKgHa => doseKgHa != null && nShare != null ? doseKgHa! * nShare! : null;
 
+  /// Kopija kao novi upis (bez broja), npr. „ponovi poslednje".
   JournalEntry copyWith({DateTime? date}) => JournalEntry(
         kind: kind,
         date: date ?? this.date,

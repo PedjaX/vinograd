@@ -14,6 +14,24 @@ type Hour struct {
 	RainMM     float64
 	LeafWetMin float64 // minutes of leaf wetness in the hour; NaN without a sensor
 	Forecast   bool
+
+	// Extra values for the weather screens (NaN when the station has no such sensor).
+	WindMS      float64 // mean wind speed, m/s
+	WindMaxMS   float64 // highest wind speed in the hour, m/s
+	SolarW      float64 // mean solar radiation, W/m²
+	BatteryV    float64 // station battery
+	SolarPanelV float64 // station solar panel
+}
+
+// NaNHour returns an hour at ts with every value missing.
+func NaNHour(ts time.Time) Hour {
+	n := math.NaN()
+	return Hour{TS: ts, TempC: n, RH: n, RainMM: n, LeafWetMin: n, WindMS: n, WindMaxMS: n, SolarW: n, BatteryV: n, SolarPanelV: n}
+}
+
+// Measured reports whether the station sent anything for this hour.
+func (h Hour) Measured() bool {
+	return !math.IsNaN(h.TempC) || !math.IsNaN(h.RH) || !math.IsNaN(h.RainMM)
 }
 
 // Wet thresholds. With a leaf wetness sensor an hour is wet from this many

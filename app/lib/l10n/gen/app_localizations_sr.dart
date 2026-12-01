@@ -657,6 +657,26 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get hourlyLegend => 'Vlaga: vlažnost vazduha u %. Rosa: tačka rose u °C. List: minuta vlažnog lista u satu. Vetar u m/s. Sunce: zračenje u W/m².';
+
+  @override
+  String get loading => 'Učitavam podatke iz vinograda…';
+
+  @override
+  String get loadError => 'Server nije dostupan. Proverite da li Docker Desktop radi, pa pokušajte ponovo.';
+
+  @override
+  String get retry => 'Pokušaj ponovo';
+
+  @override
+  String notSaved(String error) {
+    return 'Nije sačuvano: $error';
+  }
+
+  @override
+  String get noForecast => 'Prognoza';
+
+  @override
+  String get forecastMissing => 'Prognoza trenutno nije dostupna. Proverite internet vezu računara.';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).

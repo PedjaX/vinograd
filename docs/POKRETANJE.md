@@ -58,12 +58,30 @@ Ako piše `station list: ... 401`, ključevi u `.env` nisu tačni: proverite ih 
 Sirovi podaci se čuvaju u folderu `data/archive` (kompresovani dnevni fajlovi). To je vaša rezervna kopija
 nezavisna od Pessl-a; povremeno je kopirajte na drugi disk ili u oblak.
 
+## Aplikacija u pregledaču
+
+Isti `docker compose up -d --build` pokreće i aplikaciju. Kad se završi, otvorite u pregledaču (Chrome, Edge):
+
+    http://localhost:8080
+
+Prvo pokretanje traje duže (10–15 minuta), jer Docker jednom preuzima alat za pravljenje aplikacije.
+Posle toga ide brzo. Aplikacija radi samo na ovom računaru; telefon dolazi kasnije.
+
+Šta se vidi:
+- **Danas**: rizik od plamenjače, pepelnice i sive truleži i šta uraditi, iz podataka vaše stanice.
+- **Vreme**: kiša, kiša od prskanja, toplotna suma, fenofaze, prognoza (Open-Meteo, po koordinatama stanice) i stanje stanice.
+- **Upiši** i **Dnevnik**: radovi se čuvaju u bazi na ovom računaru, zajedno sa merenjima.
+- **Parcela**: sorte i potrošnja bakra. Dimenzije parcele se za sada ne mogu menjati iz aplikacije.
+
+Ako aplikacija javi da server nije dostupan: proverite da li Docker Desktop radi, pa `docker compose up -d`.
+
 ## Korisne komande
 
 | Šta | Komanda |
 | --- | --- |
 | Zaustavi | `docker compose stop` |
 | Ponovo pokreni | `docker compose up -d` |
+| Poruke aplikacije (servera) | `docker compose logs -f app` |
 | Posle preuzimanja nove verzije koda | `docker compose up -d --build` |
 | Obnovi bazu iz arhive | `docker compose run --rm collector -reimport` |
 | Procena rizika od bolesti (danas) | `docker compose run --rm --entrypoint /app/risk collector` |

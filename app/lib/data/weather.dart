@@ -83,15 +83,17 @@ class StationHealth {
   });
 
   final String id;
-  final double batteryV;
-  final double solarV;
+
+  /// null: stanica ne šalje napon (nema tog senzora).
+  final double? batteryV;
+  final double? solarV;
   final int lastDataMinutes;
   final int gaps30d;
   final double longestGapHours;
 
   /// Ispod ovoga baterija je slaba (olovna 6 V baterija iMETOS stanice).
   static const lowBatteryV = 6.0;
-  bool get batteryOk => batteryV >= lowBatteryV;
+  bool get batteryOk => batteryV == null || batteryV! >= lowBatteryV;
   bool get online => lastDataMinutes <= 60;
 }
 
@@ -203,13 +205,54 @@ class WeatherSummary {
 
   DateTime get today => DateTime(now.year, now.month, now.day);
 
-  HourWeather get current => hours.last;
-  DayWeather get todayWeather => days.last;
+  /// Poslednji izmereni sat (prazan sat ako stanica još ništa nije poslala).
+  HourWeather get current => hours.isNotEmpty
+      ? hours.last
+      : HourWeather(time: now, tempC: 0, humidity: 0, dewPointC: 0, rainMm: 0, leafWetMin: 0, windMs: 0, radiationW: 0);
+
+  /// Poslednji izmereni dan.
+  DayWeather get todayWeather => days.isNotEmpty
+      ? days.last
+      : DayWeather(
+          date: today,
+          tMin: 0,
+          tMax: 0,
+          tMean: 0,
+          rainMm: 0,
+          leafWetHours: 0,
+          sunHours: 0,
+          radiationKWh: 0,
+          windMaxMs: 0,
+          humidityMean: 0,
+          et0Mm: 0);
+
+  /// Najviša temperatura danas: iz prognoze, a bez nje izmerena.
+  double get todayMaxC => forecast.isNotEmpty ? forecast.first.tMax : todayWeather.tMax;
 
   double get rain24h => hours.fold(0.0, (a, h) => a + h.rainMm);
   double get leafWet24h => hours.fold(0, (a, h) => a + h.leafWetMin) / 60;
 
-  List<DayWeather> lastDays(int n) => days.sublist(math.max(0, days.length - n));
+  /// Poslednjih [n] kalendarskih dana do danas; dan bez podataka ima 0 mm kiše
+  /// (za grafikone kiše, da prekid u slanju ne pomeri dane).
+  List<DayWeather> lastDays(int n) {
+    final byDate = {for (final d in days) DateTime(d.date.year, d.date.month, d.date.day): d};
+    return [
+      for (var i = n - 1; i >= 0; i--)
+        byDate[DateTime(today.year, today.month, today.day - i)] ??
+            DayWeather(
+                date: DateTime(today.year, today.month, today.day - i),
+                tMin: 0,
+                tMax: 0,
+                tMean: 0,
+                rainMm: 0,
+                leafWetHours: 0,
+                sunHours: 0,
+                radiationKWh: 0,
+                windMaxMs: 0,
+                humidityMean: 0,
+                et0Mm: 0),
+    ];
+  }
 
   double rainLast(int n) => lastDays(n).fold(0.0, (a, d) => a + d.rainMm);
   double get rainSeason => days.fold(0.0, (a, d) => a + d.rainMm);
@@ -233,8 +276,7 @@ class WeatherSummary {
 
   double get gddTotal => gddCumulative.isEmpty ? 0 : gddCumulative.last;
 
-  List<DayWeather> get frostDays =>
-      days.where((d) => d.tMin <= 0).toList();
+  List<DayWeather> get frostDays => days.where((d) => d.tMin <= 0).toList();
 
   /// Fenofaze iz dnevnika: svaka traje do početka sledeće ili do danas.
   List<PhaseSpan> phases(List<JournalEntry> journal) {
@@ -273,11 +315,11 @@ class WeatherSummary {
       }
     }
     // Dan za prskanje: slab vetar sada i bez kiše danas i sutra.
-    final dry = forecast.take(2).every((f) => f.rainMm < 1);
+    final dry = forecast.isNotEmpty && forecast.take(2).every((f) => f.rainMm < 1);
     final calm = current.windMs < kSprayWindMs;
     if (calm && dry) {
-      out.add(WeatherWarning(WarningKind.sprayDay, value: current.windMs, value2: forecast.first.tMax));
-    } else {
+      out.add(WeatherWarning(WarningKind.sprayDay, value: current.windMs, value2: todayMaxC));
+    } else if (forecast.isNotEmpty) {
       out.add(WeatherWarning(WarningKind.noSprayDay, value: current.windMs, value2: forecast.first.rainMm));
     }
     return out;
@@ -311,7 +353,8 @@ class WeatherSummary {
       if (rainEvents.containsKey(d)) {
         rain = rainEvents[d]!;
       } else if (dryDays.contains(d) ||
-          (d.isAfter(today.subtract(const Duration(days: 10))) && d.isBefore(today.subtract(const Duration(days: 2))))) {
+          (d.isAfter(today.subtract(const Duration(days: 10))) &&
+              d.isBefore(today.subtract(const Duration(days: 2))))) {
         rain = 0;
       } else {
         final p = d.month <= 6 ? 0.33 : 0.22;
@@ -319,7 +362,8 @@ class WeatherSummary {
       }
       if (rain > 0) tMax -= 3;
       final sunHours = rain > 2 ? 2 + rnd.nextDouble() * 4 : 7 + rnd.nextDouble() * 5 + (d.month >= 6 ? 1.5 : 0);
-      final double leafWet = rain > 0.5 ? 6 + rnd.nextDouble() * 10 : (rnd.nextDouble() < 0.45 ? rnd.nextDouble() * 5 : 0.0);
+      final double leafWet =
+          rain > 0.5 ? 6 + rnd.nextDouble() * 10 : (rnd.nextDouble() < 0.45 ? rnd.nextDouble() * 5 : 0.0);
       days.add(DayWeather(
         date: d,
         tMin: _r1(tMin),
