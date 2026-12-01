@@ -6,8 +6,11 @@ package journal
 
 import (
 	"errors"
+	"math"
 	"sort"
 	"time"
+
+	"vinograd/backend/internal/i18n"
 )
 
 // Kind is the type of work done.
@@ -87,7 +90,7 @@ type ProtectionState struct {
 	LastEntry   *Entry
 	RainSinceMM float64
 	DaysSince   int
-	Reason      string // why protection ended, in plain words
+	Message     i18n.Message // translatable explanation for the user
 }
 
 // ProtectionStatus returns the protection state of a block for one target disease at time now.
@@ -107,19 +110,22 @@ func ProtectionStatus(entries []Entry, blockID, target string, now time.Time, ra
 		}
 	}
 	if last == nil {
-		return ProtectionState{Reason: "nema evidentiranog tretmana"}
+		return ProtectionState{Message: i18n.M("protection.none")}
 	}
 	st := ProtectionState{LastEntry: last, RainSinceMM: rain(last.Start, now), DaysSince: int(now.Sub(last.Start).Hours() / 24)}
 	switch {
 	case st.RainSinceMM >= WashOffRainMM:
-		st.Reason = "zaštitu je sprala kiša"
+		st.Message = i18n.M("protection.washed_off", "rain_mm", round1(st.RainSinceMM))
 	case st.DaysSince >= MaxProtectionDays:
-		st.Reason = "prošlo je previše dana, novi prirast nije zaštićen"
+		st.Message = i18n.M("protection.expired", "days", st.DaysSince)
 	default:
 		st.Protected = true
+		st.Message = i18n.M("protection.active", "days", st.DaysSince, "rain_mm", round1(st.RainSinceMM))
 	}
 	return st
 }
+
+func round1(x float64) float64 { return math.Round(x*10) / 10 }
 
 // Totals per hectare for one block and calendar year.
 type Totals struct {
@@ -182,3 +188,9 @@ func Timeline(entries []Entry, blockID string) []Entry {
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Start.After(out[j].Start) })
 	return out
 }
+
+// AllKinds lists every kind of work, in the order the app offers them.
+var AllKinds = []Kind{Pruning, GreenPruning, Tying, Fertilizing, Protection, SoilWork, Mowing, Irrigation, Harvest, Observation, OtherOperation}
+
+// Label is the translatable name of a kind of work.
+func (k Kind) Label() i18n.Message { return i18n.M("journal.kind." + string(k)) }
