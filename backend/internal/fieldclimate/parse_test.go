@@ -53,7 +53,42 @@ func TestParseDataErrors(t *testing.T) {
 	if _, err := ParseData([]byte(`{"dates":["bad"],"data":[]}`), nil); err == nil {
 		t.Fatal("expected date error")
 	}
-	if _, err := ParseData([]byte(`{"dates":["2026-05-10 08:00:00"],"data":[{"code":1,"ch":1,"values":{"avg":[1,2]}}]}`), nil); err == nil {
-		t.Fatal("expected length error")
+	if _, err := ParseData([]byte(`not json`), nil); err == nil {
+		t.Fatal("expected decode error")
+	}
+}
+
+// Real FieldClimate responses mix types: "unit": false, codes as strings,
+// booleans or text inside value arrays, aggregates that are not arrays.
+const messy = `{
+ "dates": ["2026-11-30 10:00:00", "2026-11-30 10:15:00"],
+ "data": [
+  {"name": "Solar Panel", "code": "30", "ch": 1, "unit": false, "values": {"last": [12.9, "13.1"]}},
+  {"name": "Battery", "code": 7, "ch": 2, "unit": null, "values": {"last": [true, 6512]}},
+  {"name": 5, "code": 600, "ch": 3, "unit": "%", "values": {"avg": [81, null], "info": {"x": 1}, "max": [1, 2, 3]}},
+  {"name": "no code", "values": {"avg": [1, 2]}},
+  "not an object"
+ ]
+}`
+
+func TestParseDataTolerant(t *testing.T) {
+	rs, skipped, err := ParseDataReport([]byte(messy), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if skipped != 2 {
+		t.Fatalf("skipped = %d, want 2", skipped)
+	}
+	// solar 2 + battery 1 + humidity avg 1 = 4
+	if len(rs) != 4 {
+		t.Fatalf("got %d readings: %+v", len(rs), rs)
+	}
+	for _, r := range rs {
+		if r.Code == 30 && r.Unit != "" {
+			t.Fatalf("bool unit must become empty, got %q", r.Unit)
+		}
+		if r.Code == 600 && r.Name != "5" {
+			t.Fatalf("numeric name = %q", r.Name)
+		}
 	}
 }

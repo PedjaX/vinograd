@@ -106,9 +106,12 @@ func (in *Ingester) store(ctx context.Context, station, path string, body []byte
 	if err := in.Archive.Append(station, path, body, in.now()); err != nil {
 		return 0, err
 	}
-	rs, err := fieldclimate.ParseData(body, in.Loc)
+	rs, skipped, err := fieldclimate.ParseDataReport(body, in.Loc)
 	if err != nil {
 		return 0, err
+	}
+	if skipped > 0 {
+		in.logf("station %s: %d unreadable sensor entries skipped in %s (kept in the archive)", station, skipped, path)
 	}
 	return in.DB.InsertMeasurements(ctx, station, toMeasurements(rs))
 }
