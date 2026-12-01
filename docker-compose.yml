@@ -1,0 +1,34 @@
+# Pokretanje: docker compose up -d   (ključevi i lozinka su u .env, pogledaj docs/POKRETANJE.md)
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vinograd
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?upiši DB_PASSWORD u .env}
+      POSTGRES_DB: vinograd
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vinograd"]
+      interval: 5s
+      retries: 20
+
+  collector:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FC_PUBLIC_KEY: ${FC_PUBLIC_KEY:?upiši FC_PUBLIC_KEY u .env}
+      FC_PRIVATE_KEY: ${FC_PRIVATE_KEY:?upiši FC_PRIVATE_KEY u .env}
+      DATABASE_URL: postgres://vinograd:${DB_PASSWORD}@db:5432/vinograd?sslmode=disable
+      ARCHIVE_DIR: /archive
+      INTERVAL: ${INTERVAL:-15m}
+      STATION_TZ: ${STATION_TZ:-UTC}
+    volumes:
+      - ./data/archive:/archive
+
+volumes:
+  dbdata:

@@ -13,21 +13,19 @@ Plan i arhitektura: [docs/ARHITEKTURA.md](docs/ARHITEKTURA.md).
 | `backend/internal/journal` | Dnevnik radova: rezidba, zelena rezidba, đubrenje, zaštita, berba, zapažanja; stanje zaštite, bakar, azot, karenca |
 | `backend/cmd/collector` | Program koji povlači podatke na svakih 15 min i upisuje ih u arhivu |
 | `app/` | Flutter aplikacija za web, Android, iOS, Windows, macOS i Linux (faza 4) |
-| `docs/` | Arhitektura i plan |
+| `docs/` | Arhitektura, plan i [uputstvo za pokretanje](docs/POKRETANJE.md) |
 
-## Pokretanje sakupljača
+## Pokretanje
 
-```sh
-cp .env.example .env   # upisati FieldClimate ključeve
-set -a; . ./.env; set +a
-cd backend && go run ./cmd/collector
-```
+Korak po korak (Docker, ključevi u `.env`): [docs/POKRETANJE.md](docs/POKRETANJE.md).
 
-Arhiva se piše u `data/archive/{stanica}/{godina}/{mesec}/{dan}.ndjson.gz`: svaki odgovor API-ja ostaje sačuvan
-u izvornom obliku, nezavisno od Pessl platforme.
+Sakupljač na startu primenjuje šemu baze, uvozi celu istoriju stanice (nastavlja gde je stao) i zatim na svakih
+15 minuta povlači nove podatke. Svaki odgovor API-ja se prvo upisuje u arhivu `data/archive/{stanica}/{godina}/{mesec}/{dan}.ndjson.gz`,
+pa se baza uvek može obnoviti iz arhive (`collector -reimport`).
 
 ## Testovi
 
 ```sh
 cd backend && go test ./...
+# testovi sa bazom: TEST_DATABASE_URL=postgres://... go test ./...
 ```
