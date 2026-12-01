@@ -10,6 +10,7 @@ Plan i arhitektura: [docs/ARHITEKTURA.md](docs/ARHITEKTURA.md).
 | Folder | Sadržaj |
 | --- | --- |
 | `backend/` | Go server: FieldClimate klijent (HMAC), arhiva sirovih podataka, modeli bolesti, parcele i bakar |
+| `backend/internal/journal` | Dnevnik radova: rezidba, zelena rezidba, đubrenje, zaštita, berba, zapažanja; stanje zaštite, bakar, azot, karenca |
 | `backend/cmd/collector` | Program koji povlači podatke na svakih 15 min i upisuje ih u arhivu |
 | `app/` | Flutter aplikacija za web, Android, iOS, Windows, macOS i Linux (faza 4) |
 | `docs/` | Arhitektura i plan |

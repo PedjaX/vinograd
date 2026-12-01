@@ -1,0 +1,184 @@
+// Package journal is the vineyard work log: every agrotechnical operation and
+// every protection treatment, per variety block. From it the app derives the
+// current state of the vineyard (is protection still on, how much copper and
+// nitrogen went on, when was the last pruning, …).
+package journal
+
+import (
+	"errors"
+	"sort"
+	"time"
+)
+
+// Kind is the type of work done.
+type Kind string
+
+const (
+	Pruning        Kind = "rezidba"          // zimska rezidba
+	GreenPruning   Kind = "zelena_rezidba"   // zalamanje, plevljenje zaperaka, defolijacija
+	Tying          Kind = "vezivanje"        // vezivanje i podizanje žica
+	Fertilizing    Kind = "djubrenje"        // đubrenje
+	Protection     Kind = "zastita"          // tretman sredstvom za zaštitu bilja
+	SoilWork       Kind = "obrada_zemljista" // obrada, malčiranje
+	Mowing         Kind = "kosenje"          // košenje međuredova
+	Irrigation     Kind = "navodnjavanje"
+	Harvest        Kind = "berba"
+	Observation    Kind = "zapazanje" // fenofaza, simptomi bolesti, štetočine
+	OtherOperation Kind = "ostalo"
+)
+
+// Product is a fertilizer or plant protection product used in an entry.
+type Product struct {
+	Name        string
+	ActiveSub   string  // aktivna materija, e.g. "bakar-hidroksid", "sumpor"
+	DoseHa      float64 // kg or L per hectare
+	Unit        string  // "kg" or "L"
+	CopperShare float64 // share of metallic copper, 0..1 (0 if none)
+	NShare      float64 // share of nitrogen, 0..1 (0 if none)
+	Organic     bool    // allowed in organic production (from the curated product list)
+	PHIDays     int     // karenca in days
+}
+
+// Entry is one logged piece of work on a block.
+type Entry struct {
+	ID         string
+	BlockID    string
+	Kind       Kind
+	Start      time.Time
+	End        time.Time // zero = same as Start
+	AreaHa     float64   // treated area
+	Products   []Product
+	Target     string // target disease or pest, for protection
+	Phenophase string
+	Note       string
+}
+
+// Validate checks the entry before it is saved.
+func (e Entry) Validate() error {
+	if e.BlockID == "" || e.Kind == "" || e.Start.IsZero() {
+		return errors.New("journal: block, kind and start are required")
+	}
+	if !e.End.IsZero() && e.End.Before(e.Start) {
+		return errors.New("journal: end is before start")
+	}
+	if e.Kind == Protection && len(e.Products) == 0 {
+		return errors.New("journal: a protection entry needs at least one product")
+	}
+	for _, p := range e.Products {
+		if p.DoseHa < 0 || p.CopperShare < 0 || p.CopperShare > 1 || p.NShare < 0 || p.NShare > 1 {
+			return errors.New("journal: invalid product dose or share")
+		}
+	}
+	return nil
+}
+
+// When protection is considered washed off or outgrown. Tunable by the agronomist.
+const (
+	WashOffRainMM     = 25.0 // cumulative rain since the treatment
+	MaxProtectionDays = 10   // contact products, regardless of rain (new growth is unprotected)
+)
+
+// RainFunc returns the rain in mm between two times (from station data or forecast).
+type RainFunc func(from, to time.Time) float64
+
+// ProtectionState describes whether a block is still protected against a target.
+type ProtectionState struct {
+	Protected   bool
+	LastEntry   *Entry
+	RainSinceMM float64
+	DaysSince   int
+	Reason      string // why protection ended, in plain words
+}
+
+// ProtectionStatus returns the protection state of a block for one target disease at time now.
+// target "" matches any protection entry.
+func ProtectionStatus(entries []Entry, blockID, target string, now time.Time, rain RainFunc) ProtectionState {
+	var last *Entry
+	for i := range entries {
+		e := &entries[i]
+		if e.BlockID != blockID || e.Kind != Protection || e.Start.After(now) {
+			continue
+		}
+		if target != "" && e.Target != "" && e.Target != target {
+			continue
+		}
+		if last == nil || e.Start.After(last.Start) {
+			last = e
+		}
+	}
+	if last == nil {
+		return ProtectionState{Reason: "nema evidentiranog tretmana"}
+	}
+	st := ProtectionState{LastEntry: last, RainSinceMM: rain(last.Start, now), DaysSince: int(now.Sub(last.Start).Hours() / 24)}
+	switch {
+	case st.RainSinceMM >= WashOffRainMM:
+		st.Reason = "zaštitu je sprala kiša"
+	case st.DaysSince >= MaxProtectionDays:
+		st.Reason = "prošlo je previše dana, novi prirast nije zaštićen"
+	default:
+		st.Protected = true
+	}
+	return st
+}
+
+// Totals per hectare for one block and calendar year.
+type Totals struct {
+	CopperKgHa   float64
+	NitrogenKgHa float64
+}
+
+// YearTotals sums metallic copper and nitrogen applied per hectare in a year.
+func YearTotals(entries []Entry, blockID string, year int) Totals {
+	var t Totals
+	for _, e := range entries {
+		if e.BlockID != blockID || e.Start.Year() != year {
+			continue
+		}
+		for _, p := range e.Products {
+			t.CopperKgHa += p.DoseHa * p.CopperShare
+			t.NitrogenKgHa += p.DoseHa * p.NShare
+		}
+	}
+	return t
+}
+
+// HarvestAllowedFrom returns the earliest harvest date given the pre-harvest
+// intervals (karenca) of all products applied to the block.
+func HarvestAllowedFrom(entries []Entry, blockID string) time.Time {
+	var latest time.Time
+	for _, e := range entries {
+		if e.BlockID != blockID {
+			continue
+		}
+		for _, p := range e.Products {
+			if d := e.Start.AddDate(0, 0, p.PHIDays); d.After(latest) {
+				latest = d
+			}
+		}
+	}
+	return latest
+}
+
+// LastOf returns the most recent entry of a kind on a block (nil if none).
+func LastOf(entries []Entry, blockID string, k Kind) *Entry {
+	var last *Entry
+	for i := range entries {
+		e := &entries[i]
+		if e.BlockID == blockID && e.Kind == k && (last == nil || e.Start.After(last.Start)) {
+			last = e
+		}
+	}
+	return last
+}
+
+// Timeline returns a block's entries newest first, for the "stanje vinograda" screen.
+func Timeline(entries []Entry, blockID string) []Entry {
+	var out []Entry
+	for _, e := range entries {
+		if e.BlockID == blockID {
+			out = append(out, e)
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Start.After(out[j].Start) })
+	return out
+}
