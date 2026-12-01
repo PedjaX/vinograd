@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
+import '../widgets/responsive.dart';
 import 'journal_screen.dart';
 import 'log_screen.dart';
 import 'parcel_screen.dart';
@@ -21,22 +22,69 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: const [TodayScreen(), LogScreen(), JournalScreen(), ParcelScreen()],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home_rounded), label: l.navToday),
-          NavigationDestination(icon: const _AddIcon(), label: l.navLog),
-          NavigationDestination(icon: const Icon(Icons.menu_book_outlined), selectedIcon: const Icon(Icons.menu_book_rounded), label: l.navJournal),
-          NavigationDestination(icon: const Icon(Icons.place_outlined), selectedIcon: const Icon(Icons.place_rounded), label: l.navParcel),
-        ],
-      ),
-    );
+    const pages = [TodayScreen(), LogScreen(), JournalScreen(), ParcelScreen()];
+    final items = [
+      (const Icon(Icons.home_outlined), const Icon(Icons.home_rounded), l.navToday),
+      (const _AddIcon(), const _AddIcon(), l.navLog),
+      (const Icon(Icons.menu_book_outlined), const Icon(Icons.menu_book_rounded), l.navJournal),
+      (const Icon(Icons.place_outlined), const Icon(Icons.place_rounded), l.navParcel),
+    ];
+    void select(int i) => setState(() => _index = i);
+    final body = IndexedStack(index: _index, children: pages);
+
+    return LayoutBuilder(builder: (context, box) {
+      // Telefon: meni na dnu.
+      if (box.maxWidth < Breakpoints.rail) {
+        return Scaffold(
+          body: body,
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _index,
+            onDestinationSelected: select,
+            destinations: [
+              for (final (icon, selected, label) in items)
+                NavigationDestination(icon: icon, selectedIcon: selected, label: label),
+            ],
+          ),
+        );
+      }
+      // Tablet i računar: meni sa strane.
+      final extended = box.maxWidth >= Breakpoints.extendedRail;
+      return Scaffold(
+        body: Row(children: [
+          SafeArea(
+            right: false,
+            child: NavigationRail(
+              backgroundColor: AppColors.surface,
+              extended: extended,
+              minWidth: 96,
+              minExtendedWidth: 220,
+              groupAlignment: -0.85,
+              indicatorColor: AppColors.primarySoft,
+              labelType: extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+              selectedIndex: _index,
+              onDestinationSelected: select,
+              selectedIconTheme: const IconThemeData(color: AppColors.primary, size: 28),
+              unselectedIconTheme: const IconThemeData(color: AppColors.muted, size: 28),
+              selectedLabelTextStyle: const TextStyle(
+                  fontFamily: kFont, fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.primary),
+              unselectedLabelTextStyle:
+                  const TextStyle(fontFamily: kFont, fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.muted),
+              destinations: [
+                for (final (icon, selected, label) in items)
+                  NavigationRailDestination(
+                    icon: icon,
+                    selectedIcon: selected,
+                    label: Text(label),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                  ),
+              ],
+            ),
+          ),
+          const VerticalDivider(width: 1, thickness: 1, color: AppColors.divider),
+          Expanded(child: body),
+        ]),
+      );
+    });
   }
 }
 

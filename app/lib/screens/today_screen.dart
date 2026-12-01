@@ -6,6 +6,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/responsive.dart';
 import 'entry_form_screen.dart';
 
 /// Početni ekran: šta danas uraditi i kakav je rizik.
@@ -21,66 +22,64 @@ class TodayScreen extends StatelessWidget {
     final parcel = repo.parcel();
     final text = Theme.of(context).textTheme;
 
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-        children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(l.fullDate(t.date),
-                    style: const TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 2),
-                Text(parcel.name, style: text.headlineMedium),
-              ]),
-            ),
-            const Icon(Icons.wb_sunny_outlined, size: 30, color: Color(0xFFB8860B)),
-            const SizedBox(width: 6),
-            Text('${l.num0(t.temperatureC)}°', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-          ]),
-          if (repo.isSample) ...[
-            const SizedBox(height: 8),
-            Text(l.sampleData, style: const TextStyle(fontSize: 14, color: AppColors.muted)),
-          ],
-          const SizedBox(height: 16),
-          _ActionCard(status: t),
-          const SizedBox(height: 20),
-          SectionLabel(l.diseaseRisk),
-          Panel(
-            padding: EdgeInsets.zero,
-            child: Column(children: [
-              for (final (i, r) in t.risks.indexed)
-                Container(
-                  constraints: const BoxConstraints(minHeight: kTouch),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    border: i < t.risks.length - 1 ? const Border(bottom: BorderSide(color: AppColors.divider)) : null,
-                  ),
-                  child: Row(children: [
-                    Expanded(child: Text(l.disease(r.disease), style: text.titleMedium)),
-                    RiskBadge(r.level),
-                  ]),
-                ),
+    return ScreenScroll(
+      header: [
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l.fullDate(t.date),
+                  style: const TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 2),
+              Text(parcel.name, style: text.headlineMedium),
             ]),
           ),
-          const SizedBox(height: 16),
-          IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Expanded(child: StatTile(label: l.rainOn(l.weekday(t.rainDate)), value: l.millimeters(l.num0(t.rainMm)))),
-              const SizedBox(width: 8),
-              Expanded(child: StatTile(label: l.leafWet, value: l.hours(t.leafWetHours))),
-              const SizedBox(width: 8),
-              Expanded(
-                child: StatTile(
-                  label: l.protectionValid,
-                  value: t.protectedUntil == null ? l.protectionExpired : l.untilDate(l.dayMonth(t.protectedUntil!)),
-                  valueColor: t.protectedUntil == null ? AppColors.highFg : null,
-                ),
-              ),
-            ]),
-          ),
+          const Icon(Icons.wb_sunny_outlined, size: 30, color: Color(0xFFB8860B)),
+          const SizedBox(width: 6),
+          Text('${l.num0(t.temperatureC)}°', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+        ]),
+        if (repo.isSample) ...[
+          const SizedBox(height: 8),
+          Text(l.sampleData, style: const TextStyle(fontSize: 14, color: AppColors.muted)),
         ],
-      ),
+        const SizedBox(height: 16),
+      ],
+      first: [_ActionCard(status: t)],
+      second: [
+        SectionLabel(l.diseaseRisk),
+        Panel(
+          padding: EdgeInsets.zero,
+          child: Column(children: [
+            for (final (i, r) in t.risks.indexed)
+              Container(
+                constraints: const BoxConstraints(minHeight: kTouch),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  border: i < t.risks.length - 1 ? const Border(bottom: BorderSide(color: AppColors.divider)) : null,
+                ),
+                child: Row(children: [
+                  Expanded(child: Text(l.disease(r.disease), style: text.titleMedium)),
+                  RiskBadge(r.level),
+                ]),
+              ),
+          ]),
+        ),
+        const SizedBox(height: 16),
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(child: StatTile(label: l.rainOn(l.weekday(t.rainDate)), value: l.millimeters(l.num0(t.rainMm)))),
+            const SizedBox(width: 8),
+            Expanded(child: StatTile(label: l.leafWet, value: l.hours(t.leafWetHours))),
+            const SizedBox(width: 8),
+            Expanded(
+              child: StatTile(
+                label: l.protectionValid,
+                value: t.protectedUntil == null ? l.protectionExpired : l.untilDate(l.dayMonth(t.protectedUntil!)),
+                valueColor: t.protectedUntil == null ? AppColors.highFg : null,
+              ),
+            ),
+          ]),
+        ),
+      ],
     );
   }
 }

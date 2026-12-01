@@ -6,6 +6,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/responsive.dart';
 
 /// Unos jednog rada. Datum i parcelu popunjava sama aplikacija;
 /// za zaštitu se bira preparat i količina.
@@ -62,83 +63,88 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
         ),
         title: Text(l.kind(widget.kind)),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-        children: [
-          if (_isProtection) ...[
-            SectionLabel(l.sprayedWith),
-            GridView.count(
-              crossAxisCount: 2,
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 2.6,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                for (final p in Products.all)
-                  _ChoiceButton(
-                    label: l.product(p),
-                    selected: _product == p,
-                    onTap: () => setState(() => _product = p),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            SectionLabel(l.howMuch),
-            Panel(
-              padding: const EdgeInsets.all(10),
-              radius: 20,
-              child: Row(children: [
-                _StepButton(
-                  icon: Icons.remove_rounded,
-                  label: l.less,
-                  onTap: _dose > 0.25 ? () => setState(() => _dose -= 0.25) : null,
-                ),
-                Expanded(
-                  child: Column(children: [
-                    Text(l.num1(_dose), style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w800, height: 1)),
-                    Text(l.kgPerHa, style: const TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600)),
-                  ]),
-                ),
-                _StepButton(icon: Icons.add_rounded, label: l.more, onTap: () => setState(() => _dose += 0.25)),
-              ]),
-            ),
-            const SizedBox(height: 8),
-            Text(l.totalForParcel(l.num2(parcel.areaHa), l.num1(parcel.areaHa * _dose)),
-                style: const TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600)),
-            if (Products.hasCopper(_product)) ...[
+      body: CenteredBox(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          children: [
+            if (_isProtection) ...[
+              SectionLabel(l.sprayedWith),
+              GridView.count(
+                crossAxisCount: 2,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 2.6,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  for (final p in Products.all)
+                    _ChoiceButton(
+                      label: l.product(p),
+                      selected: _product == p,
+                      onTap: () => setState(() => _product = p),
+                    ),
+                ],
+              ),
               const SizedBox(height: 20),
-              _CopperBar(parcel: parcel, adding: _dose),
+              SectionLabel(l.howMuch),
+              Panel(
+                padding: const EdgeInsets.all(10),
+                radius: 20,
+                child: Row(children: [
+                  _StepButton(
+                    icon: Icons.remove_rounded,
+                    label: l.less,
+                    onTap: _dose > 0.25 ? () => setState(() => _dose -= 0.25) : null,
+                  ),
+                  Expanded(
+                    child: Column(children: [
+                      Text(l.num1(_dose), style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w800, height: 1)),
+                      Text(l.kgPerHa,
+                          style: const TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600)),
+                    ]),
+                  ),
+                  _StepButton(icon: Icons.add_rounded, label: l.more, onTap: () => setState(() => _dose += 0.25)),
+                ]),
+              ),
+              const SizedBox(height: 8),
+              Text(l.totalForParcel(l.num2(parcel.areaHa), l.num1(parcel.areaHa * _dose)),
+                  style: const TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600)),
+              if (Products.hasCopper(_product)) ...[
+                const SizedBox(height: 20),
+                _CopperBar(parcel: parcel, adding: _dose),
+              ],
+              const SizedBox(height: 20),
             ],
-            const SizedBox(height: 20),
-          ],
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            _InfoChip(icon: Icons.calendar_today_rounded, label: l.today),
-            _InfoChip(icon: Icons.place_outlined, label: l.wholeParcel),
-          ]),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _note,
-            minLines: 1,
-            maxLines: 3,
-            style: const TextStyle(fontSize: 18),
-            decoration: InputDecoration(
-              labelText: l.note,
-              hintText: l.noteHint,
-              filled: true,
-              fillColor: AppColors.surface,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              _InfoChip(icon: Icons.calendar_today_rounded, label: l.today),
+              _InfoChip(icon: Icons.place_outlined, label: l.wholeParcel),
+            ]),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _note,
+              minLines: 1,
+              maxLines: 3,
+              style: const TextStyle(fontSize: 18),
+              decoration: InputDecoration(
+                labelText: l.note,
+                hintText: l.noteHint,
+                filled: true,
+                fillColor: AppColors.surface,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(68)),
-            onPressed: _save,
-            child: Text(l.save),
+        child: CenteredBox(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(68)),
+              onPressed: _save,
+              child: Text(l.save),
+            ),
           ),
         ),
       ),
@@ -159,11 +165,15 @@ class _ChoiceButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           backgroundColor: selected ? AppColors.primarySoft : AppColors.surface,
           side: BorderSide(color: selected ? AppColors.primary : AppColors.outline, width: selected ? 3 : 2),
-          textStyle: TextStyle(fontFamily: kFont, fontSize: 19, fontWeight: selected ? FontWeight.w800 : FontWeight.w700),
+          textStyle:
+              TextStyle(fontFamily: kFont, fontSize: 19, fontWeight: selected ? FontWeight.w800 : FontWeight.w700),
         ),
         onPressed: onTap,
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          if (selected) ...[const Icon(Icons.check_rounded, color: AppColors.primary, size: 24), const SizedBox(width: 6)],
+          if (selected) ...[
+            const Icon(Icons.check_rounded, color: AppColors.primary, size: 24),
+            const SizedBox(width: 6)
+          ],
           Flexible(child: Text(label, textAlign: TextAlign.center, maxLines: 2)),
         ]),
       );
@@ -214,7 +224,8 @@ class _CopperBar extends StatelessWidget {
         Row(children: [
           Expanded(child: Text(l.copperThisYear, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
           Text(l.copperOfLimit(l.num1(after), l.num1(limit)),
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: over ? AppColors.highFg : AppColors.ink)),
+              style:
+                  TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: over ? AppColors.highFg : AppColors.ink)),
         ]),
         const SizedBox(height: 10),
         ClipRRect(
@@ -228,7 +239,9 @@ class _CopperBar extends StatelessWidget {
               return Stack(children: [
                 Container(color: AppColors.chip),
                 Container(width: a, color: AppColors.primary),
-                Positioned(left: a, child: Container(width: b, height: 14, color: over ? AppColors.alarm : AppColors.primaryLight)),
+                Positioned(
+                    left: a,
+                    child: Container(width: b, height: 14, color: over ? AppColors.alarm : AppColors.primaryLight)),
               ]);
             }),
           ),

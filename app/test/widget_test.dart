@@ -43,6 +43,17 @@ void main() {
     expect(find.text('Sačuvano u dnevnik'), findsOneWidget);
   });
 
+  testWidgets('na širokom ekranu meni je sa strane', (tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(VineyardApp(state: newState()));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.text('Plamenjača'), findsOneWidget);
+  });
+
   test('površina iz redova i razmaka', () {
     final p = VineyardRepository().parcel();
     expect(p.areaHa, closeTo(0.85, 0.001));
