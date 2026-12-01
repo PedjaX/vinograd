@@ -35,7 +35,10 @@ type Ingester struct {
 	Loc *time.Location
 	// Window is the size of one backfill request (default 7 days).
 	Window time.Duration
-	// MaxHistory caps the backfill when the station reports no start date (default 3 years).
+	// MaxHistory is how far back the backfill may go. FieldClimate only serves
+	// the last 30 days of history ("Search history access is limited to 30 days
+	// from today"), so the default is DefaultMaxHistory. Older data exists only
+	// in our own archive, which is why the collector should run continuously.
 	MaxHistory time.Duration
 	Now        func() time.Time
 	Log        *log.Logger
@@ -121,6 +124,15 @@ func toMeasurements(rs []fieldclimate.Reading) []store.Measurement {
 	return ms
 }
 
+// DefaultMaxHistory stays a day inside FieldClimate's 30-day history limit.
+const DefaultMaxHistory = 29 * 24 * time.Hour
+
+// historyLimited reports FieldClimate's "older than 30 days" refusal.
+func historyLimited(err error) bool {
+	apiErr, ok := err.(*fieldclimate.APIError)
+	return ok && apiErr.Status == 403 && strings.Contains(strings.ToLower(apiErr.Body), "history access is limited")
+}
+
 // Backfill imports raw history for one station from where the database ends
 // (or from the station's first day) up to now, one window at a time. It is
 // safe to stop and rerun: it resumes from the last stored measurement.
@@ -131,7 +143,7 @@ func (in *Ingester) Backfill(ctx context.Context, s fieldclimate.Station) (int64
 	}
 	maxHist := in.MaxHistory
 	if maxHist <= 0 {
-		maxHist = 3 * 365 * 24 * time.Hour
+		maxHist = DefaultMaxHistory
 	}
 	now := in.now()
 	from, err := in.DB.LastMeasurement(ctx, s.ID())
@@ -157,6 +169,11 @@ func (in *Ingester) Backfill(ctx context.Context, s fieldclimate.Station) (int64
 		body, err := in.Src.DataRange(ctx, s.ID(), fieldclimate.Raw, start, end)
 		if err != nil {
 			if apiErr, ok := err.(*fieldclimate.APIError); ok && apiErr.Status == 204 {
+				continue
+			}
+			if historyLimited(err) {
+				// This window is older than the provider allows: skip ahead.
+				in.logf("station %s: %s..%s is outside the 30-day history limit, skipped", s.ID(), start.Format(time.DateOnly), end.Format(time.DateOnly))
 				continue
 			}
 			return total, fmt.Errorf("backfill %s %s..%s: %w", s.ID(), start.Format(time.DateOnly), end.Format(time.DateOnly), err)

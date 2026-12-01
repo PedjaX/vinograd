@@ -67,4 +67,13 @@ nezavisna od Pessl-a; povremeno je kopirajte na drugi disk ili u oblak.
 | Posle preuzimanja nove verzije koda | `docker compose up -d --build` |
 | Obnovi bazu iz arhive | `docker compose run --rm collector -reimport` |
 
+**Važno:** FieldClimate daje istoriju samo za poslednjih 30 dana. Sakupljač zato pri prvom pokretanju uvozi
+poslednjih 29 dana, a sve starije postoji samo u vašoj arhivi `data/archive`. Ako sakupljač ne radi duže od 30 dana,
+podaci iz tog perioda se gube.
+
+## Preuzimanje nove verzije
+
+1. U GitHub Desktop kliknite **Fetch origin**, pa **Pull origin**.
+2. U terminalu, u folderu `vinograd`: `docker compose up -d --build`
+
 Računar mora biti uključen da bi se podaci povlačili; kad pređemo na server, isti `docker compose` radi i tamo.

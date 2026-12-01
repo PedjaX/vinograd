@@ -86,7 +86,7 @@ func TestBackfillPullReimport(t *testing.T) {
 	now := time.Date(2026, 5, 10, 12, 0, 0, 0, time.UTC)
 	src := &fakeSource{station: st}
 	root := t.TempDir()
-	in := &Ingester{Src: src, Archive: &archive.Store{Root: root}, DB: db, Now: func() time.Time { return now }, Window: 3 * 24 * time.Hour}
+	in := &Ingester{Src: src, Archive: &archive.Store{Root: root}, DB: db, Now: func() time.Time { return now }, Window: 3 * 24 * time.Hour, MaxHistory: 60 * 24 * time.Hour}
 
 	sts, err := in.SyncStations(ctx)
 	if err != nil || len(sts) != 1 {
@@ -128,4 +128,50 @@ func TestBackfillPullReimport(t *testing.T) {
 		t.Fatalf("station name = %q, %v", name, err)
 	}
 	fmt.Fprintln(os.Stderr, "backfill+pull+reimport ok:", want, "values")
+}
+
+// limitedSource refuses windows older than 30 days, like FieldClimate.
+type limitedSource struct {
+	fakeSource
+	now time.Time
+}
+
+func (l *limitedSource) DataRange(ctx context.Context, st string, g fieldclimate.Group, from, to time.Time) ([]byte, error) {
+	if from.Before(l.now.Add(-30 * 24 * time.Hour)) {
+		return nil, &fieldclimate.APIError{Status: 403, Body: `{"message":"Search history access is limited to 30 days from today"}`}
+	}
+	return l.fakeSource.DataRange(ctx, st, g, from, to)
+}
+
+func TestBackfillRespectsHistoryLimit(t *testing.T) {
+	ctx := context.Background()
+	db := testDB(t)
+	st := fieldclimate.Station{}
+	st.Name.Original = "050171DA"
+	st.Dates.MinDate = "2026-01-01 00:00:00" // much older than 30 days
+	now := time.Date(2026, 12, 1, 18, 0, 0, 0, time.UTC)
+
+	// Default MaxHistory: starts inside the limit, no refusals.
+	src := &limitedSource{fakeSource: fakeSource{station: st}, now: now}
+	in := &Ingester{Src: src, Archive: &archive.Store{Root: t.TempDir()}, DB: db, Now: func() time.Time { return now }}
+	if _, err := in.SyncStations(ctx); err != nil {
+		t.Fatal(err)
+	}
+	n, err := in.Backfill(ctx, st)
+	if err != nil {
+		t.Fatalf("backfill must not fail on the 30-day limit: %v", err)
+	}
+	if want := int64(29 * 24 * 4); n != want {
+		t.Fatalf("imported %d values, want %d (29 days)", n, want)
+	}
+
+	// A longer MaxHistory hits the refusal and skips those windows instead of stopping.
+	if _, err := db.DB.Exec(ctx, `DELETE FROM measurements`); err != nil {
+		t.Fatal(err)
+	}
+	in.MaxHistory = 45 * 24 * time.Hour
+	n, err = in.Backfill(ctx, st)
+	if err != nil || n == 0 {
+		t.Fatalf("backfill with refused windows: %d, %v", n, err)
+	}
 }
