@@ -96,4 +96,4 @@ podaci iz tog perioda se gube.
 1. U GitHub Desktop kliknite **Fetch origin**, pa **Pull origin**.
 2. U terminalu, u folderu `vinograd`: `docker compose up -d --build`
 
-Računar mora biti uključen da bi se podaci povlačili; kad pređemo na server, isti `docker compose` radi i tamo.
+Računar mora biti uključen da bi se podaci povlačili. Za rad na serveru sa pristupom sa telefona pogledajte `docs/SERVER.md`.

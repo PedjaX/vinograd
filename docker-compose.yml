@@ -31,6 +31,7 @@ services:
       - ./data/archive:/archive
 
   # Aplikacija u pregledaču: http://localhost:8080 (samo sa ovog računara).
+  # Na serveru je Plesk prosleđuje na vaš domen sa HTTPS-om (docs/SERVER.md).
   app:
     build:
       context: .
@@ -42,8 +43,10 @@ services:
     environment:
       DATABASE_URL: postgres://vinograd:${DB_PASSWORD}@db:5432/vinograd?sslmode=disable
       VINEYARD_TZ: ${VINEYARD_TZ:-Europe/Belgrade}
+      APP_USER: ${APP_USER:-vinograd}
+      APP_PASSWORD: ${APP_PASSWORD:-}
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
 
 volumes:
   dbdata:
