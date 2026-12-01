@@ -110,8 +110,8 @@ func (in *Ingester) store(ctx context.Context, station, path string, body []byte
 	if err != nil {
 		return 0, err
 	}
-	if skipped > 0 {
-		in.logf("station %s: %d unreadable sensor entries skipped in %s (kept in the archive)", station, skipped, path)
+	for _, sk := range skipped {
+		in.logf("station %s: sensor entry skipped (%s): name=%q code=%s ch=%s, kept in the archive", station, sk.Reason, sk.Name, sk.Code, sk.Ch)
 	}
 	return in.DB.InsertMeasurements(ctx, station, toMeasurements(rs))
 }

@@ -76,8 +76,8 @@ func TestParseDataTolerant(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if skipped != 2 {
-		t.Fatalf("skipped = %d, want 2", skipped)
+	if len(skipped) != 2 || skipped[0].Name != "no code" || skipped[0].Reason != "no numeric code/ch" {
+		t.Fatalf("skipped = %+v", skipped)
 	}
 	// solar 2 + battery 1 + humidity avg 1 = 4
 	if len(rs) != 4 {

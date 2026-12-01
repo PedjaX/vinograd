@@ -123,33 +123,49 @@ func ParseData(raw []byte, loc *time.Location) ([]Reading, error) {
 	return rs, err
 }
 
-// ParseDataReport is ParseData that also reports how many sensor entries were skipped.
-func ParseDataReport(raw []byte, loc *time.Location) (out []Reading, skipped int, err error) {
+// Skipped describes a sensor entry that could not be read.
+type Skipped struct {
+	Name, Code, Ch string
+	Reason         string
+}
+
+func describe(raw json.RawMessage, reason string) Skipped {
+	var e sensorEntry
+	_ = json.Unmarshal(raw, &e)
+	return Skipped{Name: looseString(e.Name), Code: strings.TrimSpace(string(e.Code)), Ch: strings.TrimSpace(string(e.Ch)), Reason: reason}
+}
+
+// ParseDataReport is ParseData that also reports which sensor entries were skipped.
+func ParseDataReport(raw []byte, loc *time.Location) (out []Reading, skipped []Skipped, err error) {
 	if loc == nil {
 		loc = time.UTC
 	}
 	var r dataResponse
 	if err := json.Unmarshal(raw, &r); err != nil {
-		return nil, 0, fmt.Errorf("fieldclimate: decode data: %w", err)
+		return nil, nil, fmt.Errorf("fieldclimate: decode data: %w", err)
 	}
 	dates := make([]time.Time, len(r.Dates))
 	for i, d := range r.Dates {
 		t, err := parseDate(d, loc)
 		if err != nil {
-			return nil, 0, err
+			return nil, nil, err
 		}
 		dates[i] = t
 	}
 	for _, rawEntry := range r.Data {
 		var e sensorEntry
 		if json.Unmarshal(rawEntry, &e) != nil {
-			skipped++
+			skipped = append(skipped, describe(rawEntry, "not an object"))
 			continue
 		}
 		code, ok1 := looseInt(e.Code)
 		ch, ok2 := looseInt(e.Ch)
-		if !ok1 || !ok2 || len(e.Values) == 0 {
-			skipped++
+		if !ok1 || !ok2 {
+			skipped = append(skipped, describe(rawEntry, "no numeric code/ch"))
+			continue
+		}
+		if len(e.Values) == 0 {
+			skipped = append(skipped, describe(rawEntry, "no values"))
 			continue
 		}
 		name, unit := looseString(e.Name), looseString(e.Unit)
