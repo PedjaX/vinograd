@@ -51,6 +51,9 @@ extension Labels on AppLocalizations {
 
   String dayMonth(DateTime d) => DateFormat(_en ? 'MMMM d' : 'd. MMMM', localeName).format(d);
 
+  /// Datum sa godinom, za izbor datuma unazad (12. jun 2026.).
+  String dayMonthYear(DateTime d) => DateFormat(_en ? 'MMMM d, y' : 'd. MMMM y.', localeName).format(d);
+
   String weekday(DateTime d) => DateFormat('EEEE', localeName).format(d);
 
   String fullDate(DateTime d) {

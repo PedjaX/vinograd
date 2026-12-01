@@ -246,6 +246,12 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get sampleData => 'Primer podaci, stanica još nije povezana.';
+
+  @override
+  String get yesterday => 'Juče';
+
+  @override
+  String get pickDate => 'Izaberi datum';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).

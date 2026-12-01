@@ -533,6 +533,18 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Primer podaci, stanica još nije povezana.'**
   String get sampleData;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In sr, this message translates to:
+  /// **'Juče'**
+  String get yesterday;
+
+  /// No description provided for @pickDate.
+  ///
+  /// In sr, this message translates to:
+  /// **'Izaberi datum'**
+  String get pickDate;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

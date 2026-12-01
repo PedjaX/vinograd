@@ -23,9 +23,35 @@ class EntryFormScreen extends StatefulWidget {
 class _EntryFormScreenState extends State<EntryFormScreen> {
   late String? _product = widget.product ?? (widget.kind == Kinds.protection ? Products.copper : null);
   double _dose = 2.0;
+  late DateTime _date = _today;
   final _note = TextEditingController();
 
   bool get _isProtection => widget.kind == Kinds.protection;
+
+  DateTime get _today {
+    final n = AppScope.of(context).repository.now;
+    return DateTime(n.year, n.month, n.day);
+  }
+
+  /// Kalendar: od danas do godinu dana unazad.
+  Future<void> _pickDate() async {
+    final today = _today;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(today.year - 1, today.month, today.day),
+      lastDate: today,
+      helpText: AppLocalizations.of(context).pickDate,
+    );
+    if (picked != null) setState(() => _date = picked);
+  }
+
+  String _dateLabel(AppLocalizations l) {
+    final days = _today.difference(_date).inDays;
+    if (days == 0) return l.today;
+    if (days == 1) return l.yesterday;
+    return l.dayMonthYear(_date);
+  }
 
   @override
   void dispose() {
@@ -38,7 +64,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     final note = _note.text.trim();
     repo.add(JournalEntry(
       kind: widget.kind,
-      date: repo.now,
+      date: _date,
       product: _isProtection ? _product : null,
       doseKgHa: _isProtection ? _dose : null,
       note: note.isEmpty ? null : note,
@@ -116,7 +142,12 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
               const SizedBox(height: 20),
             ],
             Wrap(spacing: 8, runSpacing: 8, children: [
-              _InfoChip(icon: Icons.calendar_today_rounded, label: l.today),
+              _InfoChip(
+                icon: Icons.calendar_today_rounded,
+                label: _dateLabel(l),
+                tooltip: l.pickDate,
+                onTap: _pickDate,
+              ),
               _InfoChip(icon: Icons.place_outlined, label: l.wholeParcel),
             ]),
             const SizedBox(height: 16),
@@ -255,19 +286,41 @@ class _CopperBar extends StatelessWidget {
 }
 
 class _InfoChip extends StatelessWidget {
-  const _InfoChip({required this.icon, required this.label});
+  const _InfoChip({required this.icon, required this.label, this.onTap, this.tooltip});
 
   final IconData icon;
   final String label;
+  final VoidCallback? onTap;
+  final String? tooltip;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final chip = Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 20),
+      const SizedBox(width: 6),
+      Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+      if (onTap != null) ...[const SizedBox(width: 4), const Icon(Icons.arrow_drop_down_rounded, size: 26)],
+    ]);
+    if (onTap == null) {
+      return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(999)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 20),
-          const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        ]),
+        child: chip,
       );
+    }
+    // Može da se dodirne: istaknuto ivicom i dovoljno veliko za rukavice.
+    return Tooltip(
+      message: tooltip ?? label,
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, kTouch),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          shape: const StadiumBorder(),
+          side: const BorderSide(color: AppColors.primary, width: 2),
+        ),
+        onPressed: onTap,
+        child: chip,
+      ),
+    );
+  }
 }

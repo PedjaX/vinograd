@@ -72,5 +72,7 @@
   "editParcel": "Edit vineyard",
   "comingSoon": "Coming soon.",
   "language": "Language",
-  "sampleData": "Sample data, the station is not connected yet."
+  "sampleData": "Sample data, the station is not connected yet.",
+  "yesterday": "Yesterday",
+  "pickDate": "Pick a date"
 }

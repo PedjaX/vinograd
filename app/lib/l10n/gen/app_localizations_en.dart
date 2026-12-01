@@ -246,4 +246,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sampleData => 'Sample data, the station is not connected yet.';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get pickDate => 'Pick a date';
 }

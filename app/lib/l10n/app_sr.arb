@@ -83,5 +83,7 @@
   "editParcel": "Izmeni parcelu",
   "comingSoon": "Ovo stiže uskoro.",
   "language": "Jezik",
-  "sampleData": "Primer podaci, stanica još nije povezana."
+  "sampleData": "Primer podaci, stanica još nije povezana.",
+  "yesterday": "Juče",
+  "pickDate": "Izaberi datum"
 }
