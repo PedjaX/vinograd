@@ -531,7 +531,7 @@ abstract class AppLocalizations {
   /// No description provided for @sampleData.
   ///
   /// In sr, this message translates to:
-  /// **'Primer podaci, stanica još nije povezana.'**
+  /// **'Primer podaci: zamišljen dan usred sezone. Stanica još nije povezana.'**
   String get sampleData;
 
   /// No description provided for @yesterday.
@@ -617,6 +617,612 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'{product}, {dose} t/ha'**
   String doseTonnes(String product, String dose);
+
+  /// No description provided for @navWeather.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vreme'**
+  String get navWeather;
+
+  /// No description provided for @weatherTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vreme u vinogradu'**
+  String get weatherTitle;
+
+  /// No description provided for @stationLine.
+  ///
+  /// In sr, this message translates to:
+  /// **'Stanica {id} · podatak pre {minutes} min'**
+  String stationLine(String id, int minutes);
+
+  /// No description provided for @weatherToday.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vreme danas'**
+  String get weatherToday;
+
+  /// No description provided for @nowLabel.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sada'**
+  String get nowLabel;
+
+  /// No description provided for @minMax.
+  ///
+  /// In sr, this message translates to:
+  /// **'Najniža / najviša'**
+  String get minMax;
+
+  /// No description provided for @degreesPair.
+  ///
+  /// In sr, this message translates to:
+  /// **'{min}° / {max}°'**
+  String degreesPair(String min, String max);
+
+  /// No description provided for @degrees.
+  ///
+  /// In sr, this message translates to:
+  /// **'{value}°'**
+  String degrees(String value);
+
+  /// No description provided for @rain24h.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kiša 24 h'**
+  String get rain24h;
+
+  /// No description provided for @leafWet24h.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vlažan list 24 h'**
+  String get leafWet24h;
+
+  /// No description provided for @hoursD.
+  ///
+  /// In sr, this message translates to:
+  /// **'{value} h'**
+  String hoursD(String value);
+
+  /// No description provided for @moreWeather.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sve o vremenu'**
+  String get moreWeather;
+
+  /// No description provided for @warnings.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upozorenja'**
+  String get warnings;
+
+  /// No description provided for @warnWashedOff.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kiša je sprala zaštitu'**
+  String get warnWashedOff;
+
+  /// No description provided for @warnWashedOffBody.
+  ///
+  /// In sr, this message translates to:
+  /// **'Od prskanja {date} palo je {mm} mm. Preko 25 mm zaštita više ne važi.'**
+  String warnWashedOffBody(String date, String mm);
+
+  /// No description provided for @warnRainWatch.
+  ///
+  /// In sr, this message translates to:
+  /// **'Proveri zaštitu'**
+  String get warnRainWatch;
+
+  /// No description provided for @warnRainWatchBody.
+  ///
+  /// In sr, this message translates to:
+  /// **'Od prskanja {date} palo je {mm} mm. Od 20 mm zaštita slabi, preko 25 mm je sprana.'**
+  String warnRainWatchBody(String date, String mm);
+
+  /// No description provided for @warnHeat.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vrućina: {day}'**
+  String warnHeat(String day);
+
+  /// No description provided for @warnHeatBody.
+  ///
+  /// In sr, this message translates to:
+  /// **'Očekuje se do {t}°. Sumpor po vrućini ne prskati; ako je suvo, loza trpi.'**
+  String warnHeatBody(String t);
+
+  /// No description provided for @warnFrost.
+  ///
+  /// In sr, this message translates to:
+  /// **'Mraz: {day}'**
+  String warnFrost(String day);
+
+  /// No description provided for @warnFrostBody.
+  ///
+  /// In sr, this message translates to:
+  /// **'Noću do {t}°. Mladi lastari mogu da izmrznu.'**
+  String warnFrostBody(String t);
+
+  /// No description provided for @warnSprayDay.
+  ///
+  /// In sr, this message translates to:
+  /// **'Danas je dobar dan za prskanje'**
+  String get warnSprayDay;
+
+  /// No description provided for @warnSprayDayBody.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vetar {wind} m/s, bez kiše danas i sutra.'**
+  String warnSprayDayBody(String wind);
+
+  /// No description provided for @warnSprayHot.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prskaj ujutru: posle podne do {t}°, a sumpor preko 30° može da ožeže list.'**
+  String warnSprayHot(String t);
+
+  /// No description provided for @warnNoSprayDay.
+  ///
+  /// In sr, this message translates to:
+  /// **'Danas nije dan za prskanje'**
+  String get warnNoSprayDay;
+
+  /// No description provided for @warnNoSprayDayBody.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vetar {wind} m/s ili kiša danas ili sutra. Za prskanje vetar treba da je ispod 3 m/s.'**
+  String warnNoSprayDayBody(String wind);
+
+  /// No description provided for @rainSection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kiša'**
+  String get rainSection;
+
+  /// No description provided for @days7.
+  ///
+  /// In sr, this message translates to:
+  /// **'7 dana'**
+  String get days7;
+
+  /// No description provided for @days14.
+  ///
+  /// In sr, this message translates to:
+  /// **'14 dana'**
+  String get days14;
+
+  /// No description provided for @days30.
+  ///
+  /// In sr, this message translates to:
+  /// **'30 dana'**
+  String get days30;
+
+  /// No description provided for @sinceSeason.
+  ///
+  /// In sr, this message translates to:
+  /// **'Od {date}'**
+  String sinceSeason(String date);
+
+  /// No description provided for @rainChart.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kiša po danima, poslednjih 30 dana'**
+  String get rainChart;
+
+  /// No description provided for @sinceSpray.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kiša od poslednjeg prskanja'**
+  String get sinceSpray;
+
+  /// No description provided for @sinceSprayShort.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kiša od prskanja'**
+  String get sinceSprayShort;
+
+  /// No description provided for @sprayOk.
+  ///
+  /// In sr, this message translates to:
+  /// **'Zaštita drži'**
+  String get sprayOk;
+
+  /// No description provided for @sprayWatch.
+  ///
+  /// In sr, this message translates to:
+  /// **'Zaštita slabi'**
+  String get sprayWatch;
+
+  /// No description provided for @sprayWashed.
+  ///
+  /// In sr, this message translates to:
+  /// **'Zaštita sprana'**
+  String get sprayWashed;
+
+  /// No description provided for @sprayScaleHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Do 20 mm zaštita drži. Od 20 mm slabi, preko 25 mm je sprana.'**
+  String get sprayScaleHint;
+
+  /// No description provided for @noSprayYet.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ove godine još nije prskano.'**
+  String get noSprayYet;
+
+  /// No description provided for @phasesSection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Fenofaze'**
+  String get phasesSection;
+
+  /// No description provided for @phasesHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dodirni fazu da vidiš kakvo je vreme bilo dok je trajala.'**
+  String get phasesHint;
+
+  /// No description provided for @phaseBudbreak.
+  ///
+  /// In sr, this message translates to:
+  /// **'Pupanje'**
+  String get phaseBudbreak;
+
+  /// No description provided for @phaseFlowering.
+  ///
+  /// In sr, this message translates to:
+  /// **'Cvetanje'**
+  String get phaseFlowering;
+
+  /// No description provided for @phaseFruitSet.
+  ///
+  /// In sr, this message translates to:
+  /// **'Zametanje bobica'**
+  String get phaseFruitSet;
+
+  /// No description provided for @phaseVeraison.
+  ///
+  /// In sr, this message translates to:
+  /// **'Šarak'**
+  String get phaseVeraison;
+
+  /// No description provided for @phaseHarvest.
+  ///
+  /// In sr, this message translates to:
+  /// **'Berba'**
+  String get phaseHarvest;
+
+  /// No description provided for @phaseRange.
+  ///
+  /// In sr, this message translates to:
+  /// **'{from} – {to}'**
+  String phaseRange(String from, String to);
+
+  /// No description provided for @phaseOngoing.
+  ///
+  /// In sr, this message translates to:
+  /// **'od {from}, traje'**
+  String phaseOngoing(String from);
+
+  /// No description provided for @daysCount.
+  ///
+  /// In sr, this message translates to:
+  /// **'{n, plural, one{{n} dan} other{{n} dana}}'**
+  String daysCount(int n);
+
+  /// No description provided for @phaseNow.
+  ///
+  /// In sr, this message translates to:
+  /// **'SADA'**
+  String get phaseNow;
+
+  /// No description provided for @markPhase.
+  ///
+  /// In sr, this message translates to:
+  /// **'Označi početak faze'**
+  String get markPhase;
+
+  /// No description provided for @markPhaseHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Koja faza je počela danas?'**
+  String get markPhaseHint;
+
+  /// No description provided for @phaseMarked.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upisano u dnevnik: {phase}'**
+  String phaseMarked(String phase);
+
+  /// No description provided for @phaseStarted.
+  ///
+  /// In sr, this message translates to:
+  /// **'Počela faza: {phase}'**
+  String phaseStarted(String phase);
+
+  /// No description provided for @weatherInPhase.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vreme u ovoj fazi'**
+  String get weatherInPhase;
+
+  /// No description provided for @statRain.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kiša'**
+  String get statRain;
+
+  /// No description provided for @statRainDays.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kišnih dana'**
+  String get statRainDays;
+
+  /// No description provided for @statTempMean.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prosečna temperatura'**
+  String get statTempMean;
+
+  /// No description provided for @statLeafWet.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vlažan list'**
+  String get statLeafWet;
+
+  /// No description provided for @statSun.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sunce'**
+  String get statSun;
+
+  /// No description provided for @statRadiation.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sunčevo zračenje'**
+  String get statRadiation;
+
+  /// No description provided for @statGdd.
+  ///
+  /// In sr, this message translates to:
+  /// **'Toplotna suma'**
+  String get statGdd;
+
+  /// No description provided for @statHotDays.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dani preko 35°'**
+  String get statHotDays;
+
+  /// No description provided for @statEt0.
+  ///
+  /// In sr, this message translates to:
+  /// **'Isparavanje (ET0)'**
+  String get statEt0;
+
+  /// No description provided for @kwh.
+  ///
+  /// In sr, this message translates to:
+  /// **'{value} kWh/m²'**
+  String kwh(String value);
+
+  /// No description provided for @gddValue.
+  ///
+  /// In sr, this message translates to:
+  /// **'{value} °C'**
+  String gddValue(String value);
+
+  /// No description provided for @tipBudbreak.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dok su lastari mladi, najveća opasnost je mraz.'**
+  String get tipBudbreak;
+
+  /// No description provided for @tipFlowering.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kiša i hladno u cvetanju smanjuju oplodnju, pa grozd bude rehuljav.'**
+  String get tipFlowering;
+
+  /// No description provided for @tipFruitSet.
+  ///
+  /// In sr, this message translates to:
+  /// **'Do zatvaranja grozda bobice su najosetljivije na plamenjaču i pepelnicu.'**
+  String get tipFruitSet;
+
+  /// No description provided for @tipVeraison.
+  ///
+  /// In sr, this message translates to:
+  /// **'U šarku je najvažnija kiša: mnogo kiše posle suše vodi pucanju bobica i sivoj truleži.'**
+  String get tipVeraison;
+
+  /// No description provided for @tipHarvest.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kiša pred berbu razvodnjava šećer i širi sivu trulež.'**
+  String get tipHarvest;
+
+  /// No description provided for @gddSection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Toplotna suma'**
+  String get gddSection;
+
+  /// No description provided for @gddExplain.
+  ///
+  /// In sr, this message translates to:
+  /// **'Zbir toplih stepeni iznad 10 °C od 1. aprila. Što je veći, loza je dalje odmakla. Kad se skupi istorija, videće se poređenje sa prošlom godinom.'**
+  String get gddExplain;
+
+  /// No description provided for @gddTodayAdd.
+  ///
+  /// In sr, this message translates to:
+  /// **'+{value} danas'**
+  String gddTodayAdd(String value);
+
+  /// No description provided for @forecastSection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prognoza'**
+  String get forecastSection;
+
+  /// No description provided for @seasonSection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sezona ukratko'**
+  String get seasonSection;
+
+  /// No description provided for @frostDays.
+  ///
+  /// In sr, this message translates to:
+  /// **'Mrazni dani'**
+  String get frostDays;
+
+  /// No description provided for @frostLast.
+  ///
+  /// In sr, this message translates to:
+  /// **'poslednji {date}, {t}°'**
+  String frostLast(String date, String t);
+
+  /// No description provided for @stationSection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Stanje stanice'**
+  String get stationSection;
+
+  /// No description provided for @battery.
+  ///
+  /// In sr, this message translates to:
+  /// **'Baterija'**
+  String get battery;
+
+  /// No description provided for @batteryGood.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dobra'**
+  String get batteryGood;
+
+  /// No description provided for @batteryLow.
+  ///
+  /// In sr, this message translates to:
+  /// **'Slaba'**
+  String get batteryLow;
+
+  /// No description provided for @solarPanel.
+  ///
+  /// In sr, this message translates to:
+  /// **'Solarni panel'**
+  String get solarPanel;
+
+  /// No description provided for @solarCharging.
+  ///
+  /// In sr, this message translates to:
+  /// **'Puni'**
+  String get solarCharging;
+
+  /// No description provided for @volts.
+  ///
+  /// In sr, this message translates to:
+  /// **'{value} V'**
+  String volts(String value);
+
+  /// No description provided for @lastDataLabel.
+  ///
+  /// In sr, this message translates to:
+  /// **'Poslednji podatak'**
+  String get lastDataLabel;
+
+  /// No description provided for @minutesAgo.
+  ///
+  /// In sr, this message translates to:
+  /// **'pre {minutes} min'**
+  String minutesAgo(int minutes);
+
+  /// No description provided for @gaps30.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prekidi u 30 dana'**
+  String get gaps30;
+
+  /// No description provided for @gapsValue.
+  ///
+  /// In sr, this message translates to:
+  /// **'{n}, najduži {h} h'**
+  String gapsValue(int n, String h);
+
+  /// No description provided for @noGaps.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nije bilo'**
+  String get noGaps;
+
+  /// No description provided for @hourlyDetails.
+  ///
+  /// In sr, this message translates to:
+  /// **'Detalji po satu'**
+  String get hourlyDetails;
+
+  /// No description provided for @hourlyTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Poslednja 24 sata'**
+  String get hourlyTitle;
+
+  /// No description provided for @colHour.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sat'**
+  String get colHour;
+
+  /// No description provided for @colTemp.
+  ///
+  /// In sr, this message translates to:
+  /// **'Temp.'**
+  String get colTemp;
+
+  /// No description provided for @colHumidity.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vlaga'**
+  String get colHumidity;
+
+  /// No description provided for @colDew.
+  ///
+  /// In sr, this message translates to:
+  /// **'Rosa'**
+  String get colDew;
+
+  /// No description provided for @colRain.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kiša'**
+  String get colRain;
+
+  /// No description provided for @colLeaf.
+  ///
+  /// In sr, this message translates to:
+  /// **'List'**
+  String get colLeaf;
+
+  /// No description provided for @colWind.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vetar'**
+  String get colWind;
+
+  /// No description provided for @colSun.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sunce'**
+  String get colSun;
+
+  /// No description provided for @hourlyLegend.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vlaga: vlažnost vazduha u %. Rosa: tačka rose u °C. List: minuta vlažnog lista u satu. Vetar u m/s. Sunce: zračenje u W/m².'**
+  String get hourlyLegend;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

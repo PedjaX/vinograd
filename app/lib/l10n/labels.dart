@@ -44,6 +44,24 @@ extension Labels on AppLocalizations {
         _ => productOther,
       };
 
+  String phase(String code) => switch (code) {
+        Phases.budbreak => phaseBudbreak,
+        Phases.flowering => phaseFlowering,
+        Phases.fruitSet => phaseFruitSet,
+        Phases.veraison => phaseVeraison,
+        Phases.harvest => phaseHarvest,
+        _ => code,
+      };
+
+  /// Na šta paziti u fazi.
+  String phaseTip(String code) => switch (code) {
+        Phases.budbreak => tipBudbreak,
+        Phases.flowering => tipFlowering,
+        Phases.fruitSet => tipFruitSet,
+        Phases.veraison => tipVeraison,
+        _ => tipHarvest,
+      };
+
   /// Broj sa jednom decimalom, po pravopisu jezika (2,0 ili 2.0).
   String num1(double v) => NumberFormat('0.0', localeName).format(v);
 

@@ -17,6 +17,15 @@ class AppState extends ChangeNotifier {
 
   Locale get locale => _locale;
 
+  /// Izabrana kartica u glavnom meniju (Danas, Vreme, Upiši, Dnevnik, Parcela).
+  int _tab = 0;
+  int get tab => _tab;
+  set tab(int value) {
+    if (value == _tab) return;
+    _tab = value;
+    notifyListeners();
+  }
+
   set locale(Locale value) {
     if (value == _locale) return;
     _locale = value;
