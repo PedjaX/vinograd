@@ -108,6 +108,7 @@ IconData kindIcon(String kind) => switch (kind) {
 
 /// Kratak opis upisa za liste: „Sumpor, 3,0 kg/ha" ili „Zelena rezidba".
 String entryTitle(AppLocalizations l, JournalEntry e) {
+  if (e.phase != null) return l.phaseStarted(l.phase(e.phase!));
   if (e.product != null && e.doseKgHa != null && Fertilizer.isFertilizer(e.product)) {
     return l.doseTonnes(l.product(e.product!), l.num1(e.doseKgHa! / 1000));
   }

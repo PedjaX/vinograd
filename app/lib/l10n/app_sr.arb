@@ -161,7 +161,7 @@
   "editParcel": "Izmeni parcelu",
   "comingSoon": "Ovo stiže uskoro.",
   "language": "Jezik",
-  "sampleData": "Primer podaci, stanica još nije povezana.",
+  "sampleData": "Primer podaci: zamišljen dan usred sezone. Stanica još nije povezana.",
   "yesterday": "Juče",
   "pickDate": "Izaberi datum",
   "fertWhich": "Koje đubrivo?",
@@ -202,5 +202,309 @@
         "type": "String"
       }
     }
-  }
+  },
+  "navWeather": "Vreme",
+  "weatherTitle": "Vreme u vinogradu",
+  "stationLine": "Stanica {id} · podatak pre {minutes} min",
+  "@stationLine": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherToday": "Vreme danas",
+  "nowLabel": "Sada",
+  "minMax": "Najniža / najviša",
+  "degreesPair": "{min}° / {max}°",
+  "@degreesPair": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "degrees": "{value}°",
+  "@degrees": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rain24h": "Kiša 24 h",
+  "leafWet24h": "Vlažan list 24 h",
+  "hoursD": "{value} h",
+  "@hoursD": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "moreWeather": "Sve o vremenu",
+  "warnings": "Upozorenja",
+  "warnWashedOff": "Kiša je sprala zaštitu",
+  "warnWashedOffBody": "Od prskanja {date} palo je {mm} mm. Preko 25 mm zaštita više ne važi.",
+  "@warnWashedOffBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "mm": {
+        "type": "String"
+      }
+    }
+  },
+  "warnRainWatch": "Proveri zaštitu",
+  "warnRainWatchBody": "Od prskanja {date} palo je {mm} mm. Od 20 mm zaštita slabi, preko 25 mm je sprana.",
+  "@warnRainWatchBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "mm": {
+        "type": "String"
+      }
+    }
+  },
+  "warnHeat": "Vrućina: {day}",
+  "@warnHeat": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "warnHeatBody": "Očekuje se do {t}°. Sumpor po vrućini ne prskati; ako je suvo, loza trpi.",
+  "@warnHeatBody": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "warnFrost": "Mraz: {day}",
+  "@warnFrost": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "warnFrostBody": "Noću do {t}°. Mladi lastari mogu da izmrznu.",
+  "@warnFrostBody": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "warnSprayDay": "Danas je dobar dan za prskanje",
+  "warnSprayDayBody": "Vetar {wind} m/s, bez kiše danas i sutra.",
+  "@warnSprayDayBody": {
+    "placeholders": {
+      "wind": {
+        "type": "String"
+      }
+    }
+  },
+  "warnSprayHot": "Prskaj ujutru: posle podne do {t}°, a sumpor preko 30° može da ožeže list.",
+  "@warnSprayHot": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "warnNoSprayDay": "Danas nije dan za prskanje",
+  "warnNoSprayDayBody": "Vetar {wind} m/s ili kiša danas ili sutra. Za prskanje vetar treba da je ispod 3 m/s.",
+  "@warnNoSprayDayBody": {
+    "placeholders": {
+      "wind": {
+        "type": "String"
+      }
+    }
+  },
+  "rainSection": "Kiša",
+  "days7": "7 dana",
+  "days14": "14 dana",
+  "days30": "30 dana",
+  "sinceSeason": "Od {date}",
+  "@sinceSeason": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rainChart": "Kiša po danima, poslednjih 30 dana",
+  "sinceSpray": "Kiša od poslednjeg prskanja",
+  "sinceSprayShort": "Kiša od prskanja",
+  "sprayOk": "Zaštita drži",
+  "sprayWatch": "Zaštita slabi",
+  "sprayWashed": "Zaštita sprana",
+  "sprayScaleHint": "Do 20 mm zaštita drži. Od 20 mm slabi, preko 25 mm je sprana.",
+  "noSprayYet": "Ove godine još nije prskano.",
+  "phasesSection": "Fenofaze",
+  "phasesHint": "Dodirni fazu da vidiš kakvo je vreme bilo dok je trajala.",
+  "phaseBudbreak": "Pupanje",
+  "phaseFlowering": "Cvetanje",
+  "phaseFruitSet": "Zametanje bobica",
+  "phaseVeraison": "Šarak",
+  "phaseHarvest": "Berba",
+  "phaseRange": "{from} – {to}",
+  "@phaseRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "phaseOngoing": "od {from}, traje",
+  "@phaseOngoing": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "daysCount": "{n, plural, one{{n} dan} other{{n} dana}}",
+  "@daysCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "phaseNow": "SADA",
+  "markPhase": "Označi početak faze",
+  "markPhaseHint": "Koja faza je počela danas?",
+  "phaseMarked": "Upisano u dnevnik: {phase}",
+  "@phaseMarked": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "phaseStarted": "Počela faza: {phase}",
+  "@phaseStarted": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherInPhase": "Vreme u ovoj fazi",
+  "statRain": "Kiša",
+  "statRainDays": "Kišnih dana",
+  "statTempMean": "Prosečna temperatura",
+  "statLeafWet": "Vlažan list",
+  "statSun": "Sunce",
+  "statRadiation": "Sunčevo zračenje",
+  "statGdd": "Toplotna suma",
+  "statHotDays": "Dani preko 35°",
+  "statEt0": "Isparavanje (ET0)",
+  "kwh": "{value} kWh/m²",
+  "@kwh": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gddValue": "{value} °C",
+  "@gddValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "tipBudbreak": "Dok su lastari mladi, najveća opasnost je mraz.",
+  "tipFlowering": "Kiša i hladno u cvetanju smanjuju oplodnju, pa grozd bude rehuljav.",
+  "tipFruitSet": "Do zatvaranja grozda bobice su najosetljivije na plamenjaču i pepelnicu.",
+  "tipVeraison": "U šarku je najvažnija kiša: mnogo kiše posle suše vodi pucanju bobica i sivoj truleži.",
+  "tipHarvest": "Kiša pred berbu razvodnjava šećer i širi sivu trulež.",
+  "gddSection": "Toplotna suma",
+  "gddExplain": "Zbir toplih stepeni iznad 10 °C od 1. aprila. Što je veći, loza je dalje odmakla. Kad se skupi istorija, videće se poređenje sa prošlom godinom.",
+  "gddTodayAdd": "+{value} danas",
+  "@gddTodayAdd": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastSection": "Prognoza",
+  "seasonSection": "Sezona ukratko",
+  "frostDays": "Mrazni dani",
+  "frostLast": "poslednji {date}, {t}°",
+  "@frostLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "stationSection": "Stanje stanice",
+  "battery": "Baterija",
+  "batteryGood": "Dobra",
+  "batteryLow": "Slaba",
+  "solarPanel": "Solarni panel",
+  "solarCharging": "Puni",
+  "volts": "{value} V",
+  "@volts": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "lastDataLabel": "Poslednji podatak",
+  "minutesAgo": "pre {minutes} min",
+  "@minutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "gaps30": "Prekidi u 30 dana",
+  "gapsValue": "{n}, najduži {h} h",
+  "@gapsValue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "h": {
+        "type": "String"
+      }
+    }
+  },
+  "noGaps": "Nije bilo",
+  "hourlyDetails": "Detalji po satu",
+  "hourlyTitle": "Poslednja 24 sata",
+  "colHour": "Sat",
+  "colTemp": "Temp.",
+  "colHumidity": "Vlaga",
+  "colDew": "Rosa",
+  "colRain": "Kiša",
+  "colLeaf": "List",
+  "colWind": "Vetar",
+  "colSun": "Sunce",
+  "hourlyLegend": "Vlaga: vlažnost vazduha u %. Rosa: tačka rose u °C. List: minuta vlažnog lista u satu. Vetar u m/s. Sunce: zračenje u W/m²."
 }

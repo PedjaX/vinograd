@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../data/models.dart';
+import '../data/weather.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/responsive.dart';
+import '../widgets/warning_card.dart';
 import 'entry_form_screen.dart';
 
 /// Početni ekran: šta danas uraditi i kakav je rizik.
@@ -21,6 +23,9 @@ class TodayScreen extends StatelessWidget {
     final t = repo.today(l.localeName.split('_').first);
     final parcel = repo.parcel();
     final text = Theme.of(context).textTheme;
+    final w = repo.weather();
+    final lastSpray = repo.lastOf(Kinds.protection);
+    final warnings = w.warnings(lastSpray);
 
     return ScreenScroll(
       header: [
@@ -43,8 +48,9 @@ class TodayScreen extends StatelessWidget {
         ],
         const SizedBox(height: 16),
       ],
-      first: [_ActionCard(status: t)],
-      second: [
+      first: [
+        _ActionCard(status: t),
+        const SizedBox(height: 20),
         SectionLabel(l.diseaseRisk),
         Panel(
           padding: EdgeInsets.zero,
@@ -63,12 +69,23 @@ class TodayScreen extends StatelessWidget {
               ),
           ]),
         ),
+      ],
+      second: [
+        _WeatherNow(onMore: () => app.tab = 1),
+        const SizedBox(height: 16),
+        SectionLabel(l.warnings),
+        for (final x in warnings) ...[WarningCard(x), const SizedBox(height: 8)],
         const SizedBox(height: 16),
         IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(child: StatTile(label: l.rainOn(l.weekday(t.rainDate)), value: l.millimeters(l.num0(t.rainMm)))),
             const SizedBox(width: 8),
-            Expanded(child: StatTile(label: l.leafWet, value: l.hours(t.leafWetHours))),
+            Expanded(
+              child: StatTile(
+                label: l.sinceSprayShort,
+                value: lastSpray == null ? '–' : l.millimeters(l.num0(w.rainSince(lastSpray.date))),
+              ),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: StatTile(
@@ -79,7 +96,102 @@ class TodayScreen extends StatelessWidget {
             ),
           ]),
         ),
+        const SizedBox(height: 16),
+        _StationLine(station: w.station, onTap: () => app.tab = 1),
       ],
+    );
+  }
+}
+
+/// Vreme sada i danas, krupno; dodir vodi na ekran „Vreme".
+class _WeatherNow extends StatelessWidget {
+  const _WeatherNow({required this.onMore});
+  final VoidCallback onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final w = AppScope.of(context).repository.weather();
+    final d = w.todayWeather;
+    final tiles = [
+      (l.nowLabel, l.degrees(l.num0(w.current.tempC))),
+      (l.minMax, l.degreesPair(l.num0(d.tMin), l.num0(w.forecast.first.tMax))),
+      (l.rain24h, l.millimeters(l.num0(w.rain24h))),
+      (l.leafWet24h, l.hoursD(l.num0(w.leafWet24h))),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SectionLabel(l.weatherToday),
+      Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onMore,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 8, 10),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (final pair in [tiles.sublist(0, 2), tiles.sublist(2)])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(children: [
+                    for (final (label, value) in pair)
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(label,
+                              style:
+                                  const TextStyle(fontSize: 15, color: AppColors.muted, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(value, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+                          ),
+                        ]),
+                      ),
+                  ]),
+                ),
+              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                Text(l.moreWeather,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                const Icon(Icons.chevron_right_rounded, color: AppColors.primary, size: 26),
+              ]),
+            ]),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// Kratko stanje stanice na dnu.
+class _StationLine extends StatelessWidget {
+  const _StationLine({required this.station, required this.onTap});
+  final StationHealth station;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final ok = station.online && station.batteryOk;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        child: Row(children: [
+          Icon(ok ? Icons.check_circle_rounded : Icons.error_rounded,
+              size: 22, color: ok ? AppColors.lowFg : AppColors.highFg),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '${l.station}: ${station.online ? l.stationOk : l.stationOffline} · '
+              '${l.battery} ${(station.batteryOk ? l.batteryGood : l.batteryLow).toLowerCase()} · '
+              '${l.minutesAgo(station.lastDataMinutes)}',
+              style: const TextStyle(fontSize: 15, color: AppColors.muted, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ]),
+      ),
     );
   }
 }

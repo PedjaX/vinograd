@@ -295,12 +295,13 @@ class WeatherSummary {
     final rainEvents = <DateTime, double>{
       today.subtract(const Duration(days: 6)): 14.2,
       today.subtract(const Duration(days: 2)): 9.4,
+      today.subtract(const Duration(days: 12)): 11.3,
     };
     final dryDays = {for (var i = 0; i < 2; i++) today.subtract(Duration(days: i))};
 
     for (var d = start; !d.isAfter(today); d = d.add(const Duration(days: 1))) {
       final doy = d.difference(DateTime(d.year)).inDays;
-      final mean = 11.8 - 11.6 * math.cos(2 * math.pi * (doy - 18) / 365) + (rnd.nextDouble() - 0.5) * 5;
+      final mean = 12.6 - 12.2 * math.cos(2 * math.pi * (doy - 18) / 365) + (rnd.nextDouble() - 0.5) * 5;
       final amp = 8 + rnd.nextDouble() * 5;
       var tMin = mean - amp / 2;
       var tMax = mean + amp / 2;

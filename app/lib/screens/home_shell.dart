@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/responsive.dart';
@@ -7,6 +8,7 @@ import 'journal_screen.dart';
 import 'log_screen.dart';
 import 'parcel_screen.dart';
 import 'today_screen.dart';
+import 'weather_screen.dart';
 
 /// Glavni okvir sa četiri kartice na dnu.
 class HomeShell extends StatefulWidget {
@@ -17,20 +19,22 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  int _index = 0;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    const pages = [TodayScreen(), LogScreen(), JournalScreen(), ParcelScreen()];
+    final app = AppScope.of(context);
+    final index = app.tab;
+    const pages = [TodayScreen(), WeatherScreen(), LogScreen(), JournalScreen(), ParcelScreen()];
     final items = [
       (const Icon(Icons.home_outlined), const Icon(Icons.home_rounded), l.navToday),
+      (const Icon(Icons.cloud_outlined), const Icon(Icons.cloud_rounded), l.navWeather),
       (const _AddIcon(), const _AddIcon(), l.navLog),
       (const Icon(Icons.menu_book_outlined), const Icon(Icons.menu_book_rounded), l.navJournal),
       (const Icon(Icons.place_outlined), const Icon(Icons.place_rounded), l.navParcel),
     ];
-    void select(int i) => setState(() => _index = i);
-    final body = IndexedStack(index: _index, children: pages);
+    void select(int i) => app.tab = i;
+    final body = IndexedStack(index: index, children: pages);
 
     return LayoutBuilder(builder: (context, box) {
       // Telefon: meni na dnu.
@@ -38,7 +42,7 @@ class _HomeShellState extends State<HomeShell> {
         return Scaffold(
           body: body,
           bottomNavigationBar: NavigationBar(
-            selectedIndex: _index,
+            selectedIndex: index,
             onDestinationSelected: select,
             destinations: [
               for (final (icon, selected, label) in items)
@@ -61,7 +65,7 @@ class _HomeShellState extends State<HomeShell> {
               groupAlignment: -0.85,
               indicatorColor: AppColors.primarySoft,
               labelType: extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,
-              selectedIndex: _index,
+              selectedIndex: index,
               onDestinationSelected: select,
               selectedIconTheme: const IconThemeData(color: AppColors.primary, size: 28),
               unselectedIconTheme: const IconThemeData(color: AppColors.muted, size: 28),

@@ -1,3 +1,5 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -245,7 +247,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get language => 'Jezik';
 
   @override
-  String get sampleData => 'Primer podaci, stanica još nije povezana.';
+  String get sampleData => 'Primer podaci: zamišljen dan usred sezone. Stanica još nije povezana.';
 
   @override
   String get yesterday => 'Juče';
@@ -294,6 +296,367 @@ class AppLocalizationsSr extends AppLocalizations {
   String doseTonnes(String product, String dose) {
     return '$product, $dose t/ha';
   }
+
+  @override
+  String get navWeather => 'Vreme';
+
+  @override
+  String get weatherTitle => 'Vreme u vinogradu';
+
+  @override
+  String stationLine(String id, int minutes) {
+    return 'Stanica $id · podatak pre $minutes min';
+  }
+
+  @override
+  String get weatherToday => 'Vreme danas';
+
+  @override
+  String get nowLabel => 'Sada';
+
+  @override
+  String get minMax => 'Najniža / najviša';
+
+  @override
+  String degreesPair(String min, String max) {
+    return '$min° / $max°';
+  }
+
+  @override
+  String degrees(String value) {
+    return '$value°';
+  }
+
+  @override
+  String get rain24h => 'Kiša 24 h';
+
+  @override
+  String get leafWet24h => 'Vlažan list 24 h';
+
+  @override
+  String hoursD(String value) {
+    return '$value h';
+  }
+
+  @override
+  String get moreWeather => 'Sve o vremenu';
+
+  @override
+  String get warnings => 'Upozorenja';
+
+  @override
+  String get warnWashedOff => 'Kiša je sprala zaštitu';
+
+  @override
+  String warnWashedOffBody(String date, String mm) {
+    return 'Od prskanja $date palo je $mm mm. Preko 25 mm zaštita više ne važi.';
+  }
+
+  @override
+  String get warnRainWatch => 'Proveri zaštitu';
+
+  @override
+  String warnRainWatchBody(String date, String mm) {
+    return 'Od prskanja $date palo je $mm mm. Od 20 mm zaštita slabi, preko 25 mm je sprana.';
+  }
+
+  @override
+  String warnHeat(String day) {
+    return 'Vrućina: $day';
+  }
+
+  @override
+  String warnHeatBody(String t) {
+    return 'Očekuje se do $t°. Sumpor po vrućini ne prskati; ako je suvo, loza trpi.';
+  }
+
+  @override
+  String warnFrost(String day) {
+    return 'Mraz: $day';
+  }
+
+  @override
+  String warnFrostBody(String t) {
+    return 'Noću do $t°. Mladi lastari mogu da izmrznu.';
+  }
+
+  @override
+  String get warnSprayDay => 'Danas je dobar dan za prskanje';
+
+  @override
+  String warnSprayDayBody(String wind) {
+    return 'Vetar $wind m/s, bez kiše danas i sutra.';
+  }
+
+  @override
+  String warnSprayHot(String t) {
+    return 'Prskaj ujutru: posle podne do $t°, a sumpor preko 30° može da ožeže list.';
+  }
+
+  @override
+  String get warnNoSprayDay => 'Danas nije dan za prskanje';
+
+  @override
+  String warnNoSprayDayBody(String wind) {
+    return 'Vetar $wind m/s ili kiša danas ili sutra. Za prskanje vetar treba da je ispod 3 m/s.';
+  }
+
+  @override
+  String get rainSection => 'Kiša';
+
+  @override
+  String get days7 => '7 dana';
+
+  @override
+  String get days14 => '14 dana';
+
+  @override
+  String get days30 => '30 dana';
+
+  @override
+  String sinceSeason(String date) {
+    return 'Od $date';
+  }
+
+  @override
+  String get rainChart => 'Kiša po danima, poslednjih 30 dana';
+
+  @override
+  String get sinceSpray => 'Kiša od poslednjeg prskanja';
+
+  @override
+  String get sinceSprayShort => 'Kiša od prskanja';
+
+  @override
+  String get sprayOk => 'Zaštita drži';
+
+  @override
+  String get sprayWatch => 'Zaštita slabi';
+
+  @override
+  String get sprayWashed => 'Zaštita sprana';
+
+  @override
+  String get sprayScaleHint => 'Do 20 mm zaštita drži. Od 20 mm slabi, preko 25 mm je sprana.';
+
+  @override
+  String get noSprayYet => 'Ove godine još nije prskano.';
+
+  @override
+  String get phasesSection => 'Fenofaze';
+
+  @override
+  String get phasesHint => 'Dodirni fazu da vidiš kakvo je vreme bilo dok je trajala.';
+
+  @override
+  String get phaseBudbreak => 'Pupanje';
+
+  @override
+  String get phaseFlowering => 'Cvetanje';
+
+  @override
+  String get phaseFruitSet => 'Zametanje bobica';
+
+  @override
+  String get phaseVeraison => 'Šarak';
+
+  @override
+  String get phaseHarvest => 'Berba';
+
+  @override
+  String phaseRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String phaseOngoing(String from) {
+    return 'od $from, traje';
+  }
+
+  @override
+  String daysCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n dana',
+      one: '$n dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phaseNow => 'SADA';
+
+  @override
+  String get markPhase => 'Označi početak faze';
+
+  @override
+  String get markPhaseHint => 'Koja faza je počela danas?';
+
+  @override
+  String phaseMarked(String phase) {
+    return 'Upisano u dnevnik: $phase';
+  }
+
+  @override
+  String phaseStarted(String phase) {
+    return 'Počela faza: $phase';
+  }
+
+  @override
+  String get weatherInPhase => 'Vreme u ovoj fazi';
+
+  @override
+  String get statRain => 'Kiša';
+
+  @override
+  String get statRainDays => 'Kišnih dana';
+
+  @override
+  String get statTempMean => 'Prosečna temperatura';
+
+  @override
+  String get statLeafWet => 'Vlažan list';
+
+  @override
+  String get statSun => 'Sunce';
+
+  @override
+  String get statRadiation => 'Sunčevo zračenje';
+
+  @override
+  String get statGdd => 'Toplotna suma';
+
+  @override
+  String get statHotDays => 'Dani preko 35°';
+
+  @override
+  String get statEt0 => 'Isparavanje (ET0)';
+
+  @override
+  String kwh(String value) {
+    return '$value kWh/m²';
+  }
+
+  @override
+  String gddValue(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String get tipBudbreak => 'Dok su lastari mladi, najveća opasnost je mraz.';
+
+  @override
+  String get tipFlowering => 'Kiša i hladno u cvetanju smanjuju oplodnju, pa grozd bude rehuljav.';
+
+  @override
+  String get tipFruitSet => 'Do zatvaranja grozda bobice su najosetljivije na plamenjaču i pepelnicu.';
+
+  @override
+  String get tipVeraison => 'U šarku je najvažnija kiša: mnogo kiše posle suše vodi pucanju bobica i sivoj truleži.';
+
+  @override
+  String get tipHarvest => 'Kiša pred berbu razvodnjava šećer i širi sivu trulež.';
+
+  @override
+  String get gddSection => 'Toplotna suma';
+
+  @override
+  String get gddExplain => 'Zbir toplih stepeni iznad 10 °C od 1. aprila. Što je veći, loza je dalje odmakla. Kad se skupi istorija, videće se poređenje sa prošlom godinom.';
+
+  @override
+  String gddTodayAdd(String value) {
+    return '+$value danas';
+  }
+
+  @override
+  String get forecastSection => 'Prognoza';
+
+  @override
+  String get seasonSection => 'Sezona ukratko';
+
+  @override
+  String get frostDays => 'Mrazni dani';
+
+  @override
+  String frostLast(String date, String t) {
+    return 'poslednji $date, $t°';
+  }
+
+  @override
+  String get stationSection => 'Stanje stanice';
+
+  @override
+  String get battery => 'Baterija';
+
+  @override
+  String get batteryGood => 'Dobra';
+
+  @override
+  String get batteryLow => 'Slaba';
+
+  @override
+  String get solarPanel => 'Solarni panel';
+
+  @override
+  String get solarCharging => 'Puni';
+
+  @override
+  String volts(String value) {
+    return '$value V';
+  }
+
+  @override
+  String get lastDataLabel => 'Poslednji podatak';
+
+  @override
+  String minutesAgo(int minutes) {
+    return 'pre $minutes min';
+  }
+
+  @override
+  String get gaps30 => 'Prekidi u 30 dana';
+
+  @override
+  String gapsValue(int n, String h) {
+    return '$n, najduži $h h';
+  }
+
+  @override
+  String get noGaps => 'Nije bilo';
+
+  @override
+  String get hourlyDetails => 'Detalji po satu';
+
+  @override
+  String get hourlyTitle => 'Poslednja 24 sata';
+
+  @override
+  String get colHour => 'Sat';
+
+  @override
+  String get colTemp => 'Temp.';
+
+  @override
+  String get colHumidity => 'Vlaga';
+
+  @override
+  String get colDew => 'Rosa';
+
+  @override
+  String get colRain => 'Kiša';
+
+  @override
+  String get colLeaf => 'List';
+
+  @override
+  String get colWind => 'Vetar';
+
+  @override
+  String get colSun => 'Sunce';
+
+  @override
+  String get hourlyLegend => 'Vlaga: vlažnost vazduha u %. Rosa: tačka rose u °C. List: minuta vlažnog lista u satu. Vetar u m/s. Sunce: zračenje u W/m².';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).

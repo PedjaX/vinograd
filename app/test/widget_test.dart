@@ -106,6 +106,43 @@ void main() {
     expect(find.text('Plamenjača'), findsOneWidget);
   });
 
+  testWidgets('ekran Vreme: kiša po periodima, od prskanja i fenofaze', (tester) async {
+    tester.view.physicalSize = const Size(1400, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final state = AppState(repository: VineyardRepository());
+    await tester.pumpWidget(VineyardApp(state: state));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vreme').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Vreme u vinogradu'), findsOneWidget);
+    expect(find.text('7 dana'), findsOneWidget);
+    expect(find.text('Kiša od poslednjeg prskanja'), findsOneWidget);
+    expect(find.text('Zaštita slabi'), findsOneWidget);
+    expect(find.text('Šarak'), findsOneWidget);
+    expect(find.text('SADA'), findsOneWidget);
+
+    await tester.tap(find.text('Cvetanje'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vreme u ovoj fazi'), findsOneWidget);
+    expect(find.textContaining('rehuljav'), findsOneWidget);
+  });
+
+  test('vreme: kiša od prskanja, toplotna suma i fenofaze', () {
+    final repo = VineyardRepository();
+    final w = repo.weather();
+    final spray = repo.lastOf('zastita')!;
+    expect(w.rainSince(spray.date), closeTo(23.6, 0.01));
+    expect(w.gddTotal, greaterThan(800));
+    final phases = w.phases(repo.journal());
+    expect(phases.map((p) => p.phase), ['pupanje', 'cvetanje', 'zametanje', 'sarak']);
+    expect(phases.last.ongoing, isTrue);
+    // Faze se nastavljaju jedna na drugu, bez rupa.
+    for (var i = 1; i < phases.length; i++) {
+      expect(phases[i].stats.from.difference(phases[i - 1].stats.to).inDays, 1);
+    }
+  });
+
   test('površina iz redova i razmaka', () {
     final p = VineyardRepository().parcel();
     expect(p.areaHa, closeTo(0.85, 0.001));
