@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 	"time"
+	"vinograd/backend/internal/i18n"
 )
 
 var t0 = time.Date(2026, 6, 1, 7, 0, 0, 0, time.UTC)
@@ -40,7 +41,7 @@ func TestProtection(t *testing.T) {
 	if s := ProtectionStatus(e, "zelenika", "plamenjaca", t0.AddDate(0, 0, 3), dry); !s.Protected {
 		t.Fatalf("expected protected, got %+v", s)
 	}
-	if s := ProtectionStatus(e, "zelenika", "plamenjaca", t0.AddDate(0, 0, 3), wet); s.Protected || s.Reason != "zaštitu je sprala kiša" {
+	if s := ProtectionStatus(e, "zelenika", "plamenjaca", t0.AddDate(0, 0, 3), wet); s.Protected || s.Message.Key != "protection.washed_off" {
 		t.Fatalf("expected washed off, got %+v", s)
 	}
 	if s := ProtectionStatus(e, "zelenika", "plamenjaca", t0.AddDate(0, 0, 12), dry); s.Protected {
@@ -66,5 +67,18 @@ func TestTotalsAndHarvest(t *testing.T) {
 	tl := Timeline(e, "zelenika")
 	if len(tl) != 3 || tl[0].ID != "2" || tl[2].ID != "1" {
 		t.Fatalf("timeline order wrong: %+v", tl)
+	}
+}
+
+func TestEveryKindHasLabel(t *testing.T) {
+	c := i18n.MustLoad()
+	keys := map[string]bool{}
+	for _, k := range c.Keys() {
+		keys[k] = true
+	}
+	for _, k := range AllKinds {
+		if !keys[k.Label().Key] {
+			t.Errorf("missing translation key %s", k.Label().Key)
+		}
 	}
 }

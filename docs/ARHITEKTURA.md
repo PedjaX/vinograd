@@ -29,3 +29,12 @@ Sorte su slobodan unos (katalog koji korisnik dopunjuje), sa osetljivošću po b
 ## Bezbednost
 
 FieldClimate ključevi postoje samo na serveru, šifrovani po korisniku. Klijentske aplikacije ih nikad ne dobijaju.
+
+## Jezici
+
+Svi tekstovi koje server šalje (nazivi, upozorenja, saveti i preporuke) su prevodivi. Podrazumevani jezik je srpski latinicom (`sr-Latn`).
+
+- Domenski kod nikad ne vraća gotove rečenice, već `i18n.Message`: ključ i parametre, npr. `protection.washed_off` sa `rain_mm`.
+- API sloj poruku prevodi na jezik korisnika (podešavanje naloga, inače zaglavlje `Accept-Language`) i šalje i tekst i ključ, pa aplikacija može da ga prikaže ili prevede sama.
+- Prevodi su u `backend/internal/i18n/locales/{jezik}.json`, ugrađeni u program. Nedostajući ključ pada na srpski. Test proverava da svaki jezik ima sve ključeve.
+- Novi jezik = novi JSON fajl (npr. `sr-Cyrl.json`, `hu.json`) bez izmene koda.
