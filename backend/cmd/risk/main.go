@@ -1,0 +1,117 @@
+// Command risk prints today's disease risk and advice for the station, computed
+// from the measurements in the database, plus a daily overview of the last 30 days.
+//
+//	docker compose run --rm --entrypoint /app/risk collector
+//	docker compose run --rm --entrypoint /app/risk collector -phase cvetanje -at 2026-11-20
+//
+// The work log is not in the database yet, so the phenophase and budbreak date
+// can be given with flags to see how the advice changes.
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"log"
+	"math"
+	"os"
+	"strings"
+	"time"
+
+	"vinograd/backend/internal/advice"
+	"vinograd/backend/internal/i18n"
+	"vinograd/backend/internal/journal"
+	"vinograd/backend/internal/models"
+	"vinograd/backend/internal/store"
+)
+
+func main() {
+	phase := flag.String("phase", "", "phenophase: pupanje, cvetanje, zametanje, sarak, berba, mirovanje")
+	budbreak := flag.String("budbreak", "", "budbreak date YYYY-MM-DD (for heat sum and shoot length)")
+	at := flag.String("at", "", "assess as of this date YYYY-MM-DD (default now)")
+	lang := flag.String("lang", i18n.Default, "language: sr-Latn, en")
+	station := flag.String("station", "", "station id (default: the first one)")
+	flag.Parse()
+
+	ctx := context.Background()
+	db, err := store.Open(ctx, os.Getenv("DATABASE_URL"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+	loc, err := time.LoadLocation(envOr("VINEYARD_TZ", "Europe/Belgrade"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	now := time.Now()
+	if *at != "" {
+		d, err := time.ParseInLocation(time.DateOnly, *at, loc)
+		if err != nil {
+			log.Fatalf("-at: %v", err)
+		}
+		now = d.Add(23*time.Hour + 59*time.Minute)
+	}
+	st := *station
+	if st == "" {
+		if err := db.DB.QueryRow(ctx, `SELECT id FROM stations ORDER BY id LIMIT 1`).Scan(&st); err != nil {
+			log.Fatal("no station in the database yet: start the collector first")
+		}
+	}
+	hours, err := db.HourlySeries(ctx, st, now.Add(-advice.Lookback), now)
+	if err != nil {
+		log.Fatal(err)
+	}
+	var j []journal.Entry
+	if *budbreak != "" {
+		d, err := time.ParseInLocation(time.DateOnly, *budbreak, loc)
+		if err != nil {
+			log.Fatalf("-budbreak: %v", err)
+		}
+		j = append(j, journal.Entry{BlockID: "b", Kind: journal.Observation, Start: d, Phenophase: advice.PhaseBudbreak})
+	}
+	a := advice.Assess(advice.Input{Now: now, Loc: loc, Hours: hours, Journal: j, BlockID: "b", Phase: *phase})
+
+	c := i18n.MustLoad()
+	T := func(m i18n.Message) string { return c.T(*lang, m) }
+	fmt.Printf("Stanica %s, %s, fenofaza: %s\n\n", st, now.In(loc).Format("2006-01-02 15:04"), a.Phase)
+	for _, r := range a.Risks {
+		fmt.Printf("%-16s %s\n", T(i18n.M("disease."+r.Disease)), strings.ToUpper(r.Level))
+		for _, w := range r.Why {
+			fmt.Printf("    - %s\n", T(w))
+		}
+	}
+	fmt.Printf("\nPreporuka: %s\n    %s\n", T(a.Action.Title), T(a.Action.Reason))
+	for _, n := range a.Notes {
+		fmt.Printf("Napomena: %s\n", T(n))
+	}
+	fmt.Printf("Sati vlažnog lista u poslednja 24 h: %d\n\n", a.LeafWetHours24)
+
+	fmt.Println("Dan         Tmin  Tmax   Kiša  Vlažno  GDD  Merenja")
+	for _, d := range models.Days(hours, loc) {
+		fmt.Printf("%s %5s %5s %6.1f %5dh %5.1f %4d/24\n", d.Date.Format(time.DateOnly), num(d.MinTempC, len(d.HourlyTempC)), num(d.MaxTempC, len(d.HourlyTempC)), d.RainMM, d.WetHours, d.GDD(), len(d.HourlyTempC))
+	}
+	events := 0
+	for _, r := range a.Risks {
+		for _, e := range r.Events {
+			if events == 0 {
+				fmt.Println("\nModelovane zaraze u poslednjih 30 dana:")
+			}
+			events++
+			fmt.Printf("  %s  %-14s %-18s %s..%s  jačina %.2f\n", e.Level, r.Disease, e.Kind, e.Start.In(loc).Format("01-02 15:04"), e.End.In(loc).Format("01-02 15:04"), e.Severity)
+		}
+	}
+}
+
+func num(v float64, n int) string {
+	if n == 0 || math.IsNaN(v) {
+		return "-"
+	}
+	return fmt.Sprintf("%.1f", v)
+}
+
+func envOr(k, d string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return d
+}

@@ -66,6 +66,8 @@ nezavisna od Pessl-a; povremeno je kopirajte na drugi disk ili u oblak.
 | Ponovo pokreni | `docker compose up -d` |
 | Posle preuzimanja nove verzije koda | `docker compose up -d --build` |
 | Obnovi bazu iz arhive | `docker compose run --rm collector -reimport` |
+| Procena rizika od bolesti (danas) | `docker compose run --rm --entrypoint /app/risk collector` |
+| Procena „šta ako“ (zadata fenofaza i dan) | `docker compose run --rm --entrypoint /app/risk collector -phase cvetanje -at 2026-11-20` |
 
 **Važno:** FieldClimate daje istoriju samo za poslednjih 30 dana. Sakupljač zato pri prvom pokretanju uvozi
 poslednjih 29 dana, a sve starije postoji samo u vašoj arhivi `data/archive`. Ako sakupljač ne radi duže od 30 dana,

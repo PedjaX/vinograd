@@ -8,10 +8,17 @@ import "time"
 type Day struct {
 	Date      time.Time
 	MeanTempC float64
+	MinTempC  float64
+	MaxTempC  float64
+	MeanRH    float64
 	RainMM    float64
+	WetHours  int
 	// HourlyTempC holds 24 hourly means (may be shorter on partial days).
 	HourlyTempC []float64
 	Forecast    bool // true when the values come from a forecast, not measurements
+
+	rhSum float64
+	rhN   int
 }
 
 // ---------------------------------------------------------------------------

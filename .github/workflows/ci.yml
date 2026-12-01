@@ -27,7 +27,7 @@ jobs:
           go-version-file: backend/go.mod
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
-      - run: go test ./...
+      - run: go test -p 1 ./...  # DB tests share one database
   docker:
     runs-on: ubuntu-latest
     steps:
