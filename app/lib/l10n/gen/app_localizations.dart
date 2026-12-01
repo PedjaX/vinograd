@@ -1223,6 +1223,42 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Vlaga: vlažnost vazduha u %. Rosa: tačka rose u °C. List: minuta vlažnog lista u satu. Vetar u m/s. Sunce: zračenje u W/m².'**
   String get hourlyLegend;
+
+  /// No description provided for @loading.
+  ///
+  /// In sr, this message translates to:
+  /// **'Učitavam podatke iz vinograda…'**
+  String get loading;
+
+  /// No description provided for @loadError.
+  ///
+  /// In sr, this message translates to:
+  /// **'Server nije dostupan. Proverite da li Docker Desktop radi, pa pokušajte ponovo.'**
+  String get loadError;
+
+  /// No description provided for @retry.
+  ///
+  /// In sr, this message translates to:
+  /// **'Pokušaj ponovo'**
+  String get retry;
+
+  /// No description provided for @notSaved.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nije sačuvano: {error}'**
+  String notSaved(String error);
+
+  /// No description provided for @noForecast.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prognoza'**
+  String get noForecast;
+
+  /// No description provided for @forecastMissing.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prognoza trenutno nije dostupna. Proverite internet vezu računara.'**
+  String get forecastMissing;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

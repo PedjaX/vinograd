@@ -28,8 +28,23 @@ jobs:
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       - run: go test -p 1 ./...  # DB tests share one database
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.29.3
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
   docker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t vinograd-collector backend
+      - run: docker build -f Dockerfile.server -t vinograd-app .

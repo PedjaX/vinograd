@@ -657,4 +657,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hourlyLegend => 'Humid.: air humidity in %. Dew pt.: dew point in °C. Leaf: minutes of wet leaves in the hour. Wind in m/s. Sun: radiation in W/m².';
+
+  @override
+  String get loading => 'Loading vineyard data…';
+
+  @override
+  String get loadError => 'The server is not reachable. Check that Docker Desktop is running, then try again.';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String notSaved(String error) {
+    return 'Not saved: $error';
+  }
+
+  @override
+  String get noForecast => 'Forecast';
+
+  @override
+  String get forecastMissing => 'The forecast is not available right now. Check the computer\'s internet connection.';
 }

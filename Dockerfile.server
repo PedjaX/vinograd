@@ -1,0 +1,25 @@
+# Server + web aplikacija: gradi Flutter web i Go server u jednu malu sliku.
+# Prvi put traje duže (preuzima Flutter alat, ~1 GB); posle ide brzo.
+
+FROM ghcr.io/cirruslabs/flutter:3.29.3 AS app
+WORKDIR /src
+COPY app/pubspec.yaml app/pubspec.lock ./
+RUN flutter pub get
+COPY app/ ./
+RUN flutter build web --release --pwa-strategy=none --no-web-resources-cdn
+
+FROM golang:1.24-alpine AS build
+WORKDIR /src
+COPY backend/go.mod backend/go.sum ./
+RUN go mod download
+COPY backend/ ./
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/server ./cmd/server
+
+FROM alpine:3.20
+RUN apk add --no-cache ca-certificates tzdata && adduser -D -u 10001 app
+USER app
+WORKDIR /app
+COPY --from=build /out/server /app/server
+COPY --from=app /src/build/web /app/web
+EXPOSE 8080
+ENTRYPOINT ["/app/server"]

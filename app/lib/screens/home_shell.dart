@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../data/repository.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/responsive.dart';
@@ -24,6 +25,16 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final app = AppScope.of(context);
+    final repo = app.repository;
+    if (repo.status != RepoStatus.ready) return _LoadingScreen(repo: repo);
+    final saveError = repo.takeSaveError();
+    if (saveError != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.notSaved(saveError))));
+        }
+      });
+    }
     final index = app.tab;
     const pages = [TodayScreen(), WeatherScreen(), LogScreen(), JournalScreen(), ParcelScreen()];
     final items = [
@@ -103,4 +114,45 @@ class _AddIcon extends StatelessWidget {
         decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(12)),
         child: const Icon(Icons.add_rounded, color: Colors.white, size: 26),
       );
+}
+
+/// Dok se podaci učitavaju, ili ako server nije dostupan.
+class _LoadingScreen extends StatelessWidget {
+  const _LoadingScreen({required this.repo});
+  final VineyardRepository repo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final failed = repo.status == RepoStatus.error;
+    return Scaffold(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              if (failed)
+                const Icon(Icons.cloud_off_rounded, size: 48, color: AppColors.muted)
+              else
+                const CircularProgressIndicator(),
+              const SizedBox(height: 20),
+              Text(failed ? l.loadError : l.loading,
+                  textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+              if (failed) ...[
+                const SizedBox(height: 8),
+                Text(repo.error ?? '', textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+                const SizedBox(height: 20),
+                FilledButton.icon(
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(l.retry),
+                  onPressed: repo.reload,
+                ),
+              ],
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 }

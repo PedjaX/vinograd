@@ -30,5 +30,20 @@ services:
     volumes:
       - ./data/archive:/archive
 
+  # Aplikacija u pregledaču: http://localhost:8080 (samo sa ovog računara).
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://vinograd:${DB_PASSWORD}@db:5432/vinograd?sslmode=disable
+      VINEYARD_TZ: ${VINEYARD_TZ:-Europe/Belgrade}
+    ports:
+      - "127.0.0.1:8080:8080"
+
 volumes:
   dbdata:

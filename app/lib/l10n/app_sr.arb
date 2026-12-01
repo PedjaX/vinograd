@@ -506,5 +506,18 @@
   "colLeaf": "List",
   "colWind": "Vetar",
   "colSun": "Sunce",
-  "hourlyLegend": "Vlaga: vlažnost vazduha u %. Rosa: tačka rose u °C. List: minuta vlažnog lista u satu. Vetar u m/s. Sunce: zračenje u W/m²."
+  "hourlyLegend": "Vlaga: vlažnost vazduha u %. Rosa: tačka rose u °C. List: minuta vlažnog lista u satu. Vetar u m/s. Sunce: zračenje u W/m².",
+  "loading": "Učitavam podatke iz vinograda…",
+  "loadError": "Server nije dostupan. Proverite da li Docker Desktop radi, pa pokušajte ponovo.",
+  "retry": "Pokušaj ponovo",
+  "notSaved": "Nije sačuvano: {error}",
+  "@notSaved": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noForecast": "Prognoza",
+  "forecastMissing": "Prognoza trenutno nije dostupna. Proverite internet vezu računara."
 }

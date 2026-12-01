@@ -90,7 +90,8 @@ class _RainCard extends StatelessWidget {
               if (i > 0) const SizedBox(width: 6),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(label, style: const TextStyle(fontSize: 14, color: AppColors.muted, fontWeight: FontWeight.w700)),
+                  Text(label,
+                      style: const TextStyle(fontSize: 14, color: AppColors.muted, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   FittedBox(
                     fit: BoxFit.scaleDown,
@@ -207,8 +208,8 @@ class _PhasesCard extends StatelessWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Flexible(
-                          child: Text(l.phase(p.phase),
-                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                          child:
+                              Text(l.phase(p.phase), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                         ),
                         if (p.ongoing) ...[
                           const SizedBox(width: 8),
@@ -372,7 +373,8 @@ class _GddCard extends StatelessWidget {
     final values = w.gddCumulative;
     final marks = [
       for (final p in phases)
-        if (p.phase != Phases.budbreak) (p.stats.from.difference(w.seasonStart).inDays, l.phase(p.phase).split(' ').first),
+        if (p.phase != Phases.budbreak)
+          (p.stats.from.difference(w.seasonStart).inDays, l.phase(p.phase).split(' ').first),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionLabel(l.gddSection),
@@ -411,45 +413,45 @@ class _ForecastCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionLabel(l.forecastSection),
-      Panel(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-        child: Row(children: [
-          for (final f in w.forecast)
-            Expanded(
-              child: Column(children: [
-                Text(
-                    f.date == w.today
-                        ? l.today
-                        : DateFormat('EEE', l.localeName).format(f.date).replaceAll('.', ''),
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.muted)),
-                const SizedBox(height: 6),
-                Icon(
-                  f.rainMm >= 1
-                      ? Icons.water_drop_rounded
-                      : f.tMax > kHeatC
-                          ? Icons.local_fire_department_rounded
-                          : Icons.wb_sunny_rounded,
-                  size: 28,
-                  color: f.rainMm >= 1
-                      ? const Color(0xFF2F6FA8)
-                      : f.tMax > kHeatC
-                          ? AppColors.alarm
-                          : const Color(0xFFB8860B),
-                ),
-                const SizedBox(height: 6),
-                Text(l.degrees(l.num0(f.tMax)),
-                    style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: f.tMax > kHeatC ? AppColors.highFg : AppColors.ink)),
-                Text(l.degrees(l.num0(f.tMin)), style: _small),
-                const SizedBox(height: 4),
-                Text(f.rainMm >= 1 ? l.millimeters(l.num0(f.rainMm)) : '–',
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF2F6FA8))),
-              ]),
-            ),
-        ]),
-      ),
+      if (w.forecast.isEmpty)
+        Panel(child: Text(l.forecastMissing, style: const TextStyle(fontSize: 16, color: AppColors.muted)))
+      else
+        Panel(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+          child: Row(children: [
+            for (final f in w.forecast)
+              Expanded(
+                child: Column(children: [
+                  Text(f.date == w.today ? l.today : DateFormat('EEE', l.localeName).format(f.date).replaceAll('.', ''),
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.muted)),
+                  const SizedBox(height: 6),
+                  Icon(
+                    f.rainMm >= 1
+                        ? Icons.water_drop_rounded
+                        : f.tMax > kHeatC
+                            ? Icons.local_fire_department_rounded
+                            : Icons.wb_sunny_rounded,
+                    size: 28,
+                    color: f.rainMm >= 1
+                        ? const Color(0xFF2F6FA8)
+                        : f.tMax > kHeatC
+                            ? AppColors.alarm
+                            : const Color(0xFFB8860B),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(l.degrees(l.num0(f.tMax)),
+                      style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: f.tMax > kHeatC ? AppColors.highFg : AppColors.ink)),
+                  Text(l.degrees(l.num0(f.tMin)), style: _small),
+                  const SizedBox(height: 4),
+                  Text(f.rainMm >= 1 ? l.millimeters(l.num0(f.rainMm)) : '–',
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF2F6FA8))),
+                ]),
+              ),
+          ]),
+        ),
     ]);
   }
 }
@@ -498,10 +500,17 @@ class _StationCard extends StatelessWidget {
       (
         Icons.battery_full_rounded,
         l.battery,
-        '${station.batteryOk ? l.batteryGood : l.batteryLow} · ${l.volts(l.num1(station.batteryV))}',
+        station.batteryV == null
+            ? '–'
+            : '${station.batteryOk ? l.batteryGood : l.batteryLow} · ${l.volts(l.num1(station.batteryV!))}',
         station.batteryOk
       ),
-      (Icons.solar_power_outlined, l.solarPanel, '${l.solarCharging} · ${l.volts(l.num1(station.solarV))}', true),
+      (
+        Icons.solar_power_outlined,
+        l.solarPanel,
+        station.solarV == null ? '–' : '${l.solarCharging} · ${l.volts(l.num1(station.solarV!))}',
+        true
+      ),
       (Icons.sensors_rounded, l.lastDataLabel, l.minutesAgo(station.lastDataMinutes), station.online),
       (
         Icons.signal_cellular_alt_rounded,

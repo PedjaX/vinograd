@@ -3,17 +3,63 @@ import 'package:flutter/foundation.dart';
 import 'models.dart';
 import 'weather.dart';
 
-/// Izvor podataka za aplikaciju. Za sada primer podaci u memoriji;
-/// kasnije isto to dolazi sa Go servera.
-class VineyardRepository extends ChangeNotifier {
-  VineyardRepository({DateTime? now}) : now = now ?? kSampleNow {
+enum RepoStatus { loading, ready, error }
+
+/// Izvor podataka za aplikaciju: Go server ([RemoteRepository]) ili
+/// primer podaci u memoriji ([SampleRepository]).
+abstract class VineyardRepository extends ChangeNotifier {
+  VineyardRepository.base();
+
+  /// Primer podaci (za probnu verziju i testove).
+  factory VineyardRepository({DateTime? now}) = SampleRepository;
+
+  DateTime get now;
+  bool get isSample;
+
+  RepoStatus get status => RepoStatus.ready;
+  String? get error => null;
+
+  /// Ponovo učitaj sve sa servera.
+  Future<void> reload({bool quiet = false}) async {}
+
+  /// Poruka o neuspelom čuvanju, jednom (ekran je prikaže i obriše).
+  String? takeSaveError() => null;
+
+  WeatherSummary weather();
+  Parcel parcel();
+
+  /// Dnevnik, najnovije prvo.
+  List<JournalEntry> journal();
+
+  JournalEntry? lastOf(String kind) {
+    for (final e in journal()) {
+      if (e.kind == kind) return e;
+    }
+    return null;
+  }
+
+  Future<void> add(JournalEntry e);
+
+  /// Označi početak fenofaze (zamenjuje raniju oznaku iste faze ove godine).
+  Future<void> markPhase(String phase, DateTime date);
+
+  /// Šta danas uraditi; [lang] je jezik aplikacije (sr ili en).
+  TodayStatus today(String lang);
+}
+
+/// Primer podaci u memoriji: zamišljen dan usred sezone.
+class SampleRepository extends VineyardRepository {
+  SampleRepository({DateTime? now})
+      : now = now ?? kSampleNow,
+        super.base() {
     final d = DateTime(this.now.year, this.now.month, this.now.day);
     DateTime ago(int days) => d.subtract(Duration(days: days));
     _entries.addAll([
       JournalEntry(kind: Kinds.protection, date: ago(9), product: Products.sulfur, doseKgHa: 3),
       JournalEntry(kind: Kinds.greenPruning, date: ago(13)),
       JournalEntry(kind: Kinds.protection, date: ago(19), product: Products.copper, doseKgHa: 1.5),
-      JournalEntry(kind: Kinds.fertilizing, date: ago(40), product: Fertilizer.manure.code, doseKgHa: 20000, nShare: 0.005),
+      JournalEntry(
+          kind: Kinds.fertilizing, date: ago(40), product: Fertilizer.manure.code, doseKgHa: 20000, nShare: 0.005),
       JournalEntry(kind: Kinds.pruning, date: ago(110)),
       // Fenofaze: korisnik označi početak u dnevniku.
       JournalEntry(kind: Kinds.observation, date: ago(105), phase: Phases.budbreak),
@@ -27,14 +73,18 @@ class VineyardRepository extends ChangeNotifier {
   /// Primer je zamišljen usred sezone (šarak), da se vide svi prikazi.
   static final kSampleNow = DateTime(2026, 7, 28, 10, 30);
 
+  @override
   final DateTime now;
   final List<JournalEntry> _entries = [];
   late final WeatherSummary _weather;
 
+  @override
   bool get isSample => true;
 
+  @override
   WeatherSummary weather() => _weather;
 
+  @override
   Parcel parcel() => Parcel(
         name: 'Moj vinograd',
         rows: 34,
@@ -49,30 +99,25 @@ class VineyardRepository extends ChangeNotifier {
         copperLimitKgHa: 4,
       );
 
-  /// Dnevnik, najnovije prvo.
+  @override
   List<JournalEntry> journal() {
     _entries.sort((a, b) => b.date.compareTo(a.date));
     return List.unmodifiable(_entries);
   }
 
-  JournalEntry? lastOf(String kind) {
-    for (final e in journal()) {
-      if (e.kind == kind) return e;
-    }
-    return null;
-  }
-
-  void add(JournalEntry e) {
+  @override
+  Future<void> add(JournalEntry e) async {
     _entries.add(e);
     notifyListeners();
   }
 
-  /// Označi početak fenofaze (zamenjuje raniju oznaku iste faze ove godine).
-  void markPhase(String phase, DateTime date) {
+  @override
+  Future<void> markPhase(String phase, DateTime date) async {
     _entries.removeWhere((e) => e.phase == phase && e.date.year == date.year);
-    add(JournalEntry(kind: Kinds.observation, date: date, phase: phase));
+    await add(JournalEntry(kind: Kinds.observation, date: date, phase: phase));
   }
 
+  @override
   TodayStatus today(String lang) {
     final en = lang == 'en';
     final d = DateTime(now.year, now.month, now.day);

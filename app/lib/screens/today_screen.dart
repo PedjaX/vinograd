@@ -73,12 +73,18 @@ class TodayScreen extends StatelessWidget {
       second: [
         _WeatherNow(onMore: () => app.tab = 1),
         const SizedBox(height: 16),
-        SectionLabel(l.warnings),
-        for (final x in warnings) ...[WarningCard(x), const SizedBox(height: 8)],
-        const SizedBox(height: 16),
+        if (warnings.isNotEmpty) ...[
+          SectionLabel(l.warnings),
+          for (final x in warnings) ...[WarningCard(x), const SizedBox(height: 8)],
+          const SizedBox(height: 16),
+        ],
         IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(child: StatTile(label: l.rainOn(l.weekday(t.rainDate)), value: l.millimeters(l.num0(t.rainMm)))),
+            Expanded(
+              child: t.rainDate == null
+                  ? StatTile(label: l.noForecast, value: '–')
+                  : StatTile(label: l.rainOn(l.weekday(t.rainDate!)), value: l.millimeters(l.num0(t.rainMm))),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: StatTile(
@@ -115,7 +121,7 @@ class _WeatherNow extends StatelessWidget {
     final d = w.todayWeather;
     final tiles = [
       (l.nowLabel, l.degrees(l.num0(w.current.tempC))),
-      (l.minMax, l.degreesPair(l.num0(d.tMin), l.num0(w.forecast.first.tMax))),
+      (l.minMax, l.degreesPair(l.num0(d.tMin), l.num0(w.todayMaxC))),
       (l.rain24h, l.millimeters(l.num0(w.rain24h))),
       (l.leafWet24h, l.hoursD(l.num0(w.leafWet24h))),
     ];
@@ -203,14 +209,18 @@ class _ActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    // Crveno samo kad treba prskati; inače mirna, zelena kartica.
+    final urgent = status.actionKind == Kinds.protection;
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: AppColors.alarm, borderRadius: BorderRadius.circular(22)),
+      decoration:
+          BoxDecoration(color: urgent ? AppColors.alarm : AppColors.primary, borderRadius: BorderRadius.circular(22)),
       child: DefaultTextStyle.merge(
         style: const TextStyle(color: Colors.white),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 28),
+            Icon(urgent ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded,
+                color: Colors.white, size: 28),
             const SizedBox(width: 10),
             Text(l.todayDo.toUpperCase(),
                 style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: 1)),

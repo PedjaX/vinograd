@@ -33,6 +33,8 @@ func TestHourlySeries(t *testing.T) {
 	rh := Sensor{Code: 507, Ch: 1, Name: "HC Relative humidity", Unit: "%"}
 	rain := Sensor{Code: 6, Ch: 5, Name: "Precipitation", Unit: "mm"}
 	leaf := Sensor{Code: 4, Ch: 6, Name: "Leaf Wetness", Unit: "min"}
+	wind := Sensor{Code: 5, Ch: 1, Name: "Wind speed", Unit: "m/s"}
+	bat := Sensor{Code: 7, Ch: 1, Name: "Battery", Unit: "mV"}
 	var ms []Measurement
 	for i := 0; i < 4; i++ { // four 15-minute records in the 08:00 hour
 		ts := h.Add(time.Duration(i) * 15 * time.Minute)
@@ -42,6 +44,9 @@ func TestHourlySeries(t *testing.T) {
 			Measurement{rh, "avg", ts, 90},
 			Measurement{rain, "sum", ts, 0.5},
 			Measurement{leaf, "time", ts, 15},
+			Measurement{wind, "avg", ts, 2},
+			Measurement{wind, "max", ts, 3 + float64(i)},
+			Measurement{bat, "last", ts, 6.4},
 		)
 	}
 	if _, err := s.InsertMeasurements(ctx, "ST", ms); err != nil {
@@ -60,5 +65,8 @@ func TestHourlySeries(t *testing.T) {
 	got := hs[1]
 	if got.TempC != 11.5 || got.RH != 90 || got.RainMM != 2 || got.LeafWetMin != 60 {
 		t.Fatalf("08:00 hour = %+v", got)
+	}
+	if got.WindMS != 2 || got.WindMaxMS != 6 || math.Abs(got.BatteryV-6.4) > 1e-9 || !math.IsNaN(got.SolarW) {
+		t.Fatalf("wind/battery = %+v", got)
 	}
 }
