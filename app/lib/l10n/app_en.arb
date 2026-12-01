@@ -72,5 +72,19 @@
   "editParcel": "Edit vineyard",
   "comingSoon": "Coming soon.",
   "language": "Language",
-  "sampleData": "Sample data, the station is not connected yet."
+  "sampleData": "Sample data, the station is not connected yet.",
+  "yesterday": "Yesterday",
+  "pickDate": "Pick a date",
+  "fertWhich": "Which fertilizer?",
+  "fertManure": "Manure",
+  "fertChickenPellets": "Chicken manure pellets",
+  "fertVermicompost": "Vermicompost",
+  "fertCompost": "Compost",
+  "howMuchTonnes": "How much? (tonnes per hectare)",
+  "tPerHa": "t/ha",
+  "totalForParcelTonnes": "For the whole vineyard ({area} ha) that is {total} t.",
+  "nitrogenShare": "Nitrogen (N) in the fertilizer",
+  "nitrogenHint": "Approximate value. Copy the exact one from the label if you have it.",
+  "nitrogenAdded": "Nitrogen applied: {n} kg N/ha",
+  "doseTonnes": "{product}, {dose} t/ha"
 }

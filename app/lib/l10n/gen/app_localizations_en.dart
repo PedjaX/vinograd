@@ -246,4 +246,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sampleData => 'Sample data, the station is not connected yet.';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get pickDate => 'Pick a date';
+
+  @override
+  String get fertWhich => 'Which fertilizer?';
+
+  @override
+  String get fertManure => 'Manure';
+
+  @override
+  String get fertChickenPellets => 'Chicken manure pellets';
+
+  @override
+  String get fertVermicompost => 'Vermicompost';
+
+  @override
+  String get fertCompost => 'Compost';
+
+  @override
+  String get howMuchTonnes => 'How much? (tonnes per hectare)';
+
+  @override
+  String get tPerHa => 't/ha';
+
+  @override
+  String totalForParcelTonnes(String area, String total) {
+    return 'For the whole vineyard ($area ha) that is $total t.';
+  }
+
+  @override
+  String get nitrogenShare => 'Nitrogen (N) in the fertilizer';
+
+  @override
+  String get nitrogenHint => 'Approximate value. Copy the exact one from the label if you have it.';
+
+  @override
+  String nitrogenAdded(String n) {
+    return 'Nitrogen applied: $n kg N/ha';
+  }
+
+  @override
+  String doseTonnes(String product, String dose) {
+    return '$product, $dose t/ha';
+  }
 }

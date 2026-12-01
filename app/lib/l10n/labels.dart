@@ -36,6 +36,11 @@ extension Labels on AppLocalizations {
         Products.copper => productCopper,
         Products.sulfur => productSulfur,
         Products.copperSulfur => productCopperSulfur,
+        'stajnjak' => fertManure,
+        'kokosije_pelet' => fertChickenPellets,
+        'glistenjak' => fertVermicompost,
+        'kompost' => fertCompost,
+        'drugo_djubrivo' => productOther,
         _ => productOther,
       };
 
@@ -50,6 +55,9 @@ extension Labels on AppLocalizations {
   bool get _en => localeName.startsWith('en');
 
   String dayMonth(DateTime d) => DateFormat(_en ? 'MMMM d' : 'd. MMMM', localeName).format(d);
+
+  /// Datum sa godinom, za izbor datuma unazad (12. jun 2026.).
+  String dayMonthYear(DateTime d) => DateFormat(_en ? 'MMMM d, y' : 'd. MMMM y.', localeName).format(d);
 
   String weekday(DateTime d) => DateFormat('EEEE', localeName).format(d);
 
