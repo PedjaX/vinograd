@@ -285,7 +285,7 @@ abstract class AppLocalizations {
   /// No description provided for @journalKindZastita.
   ///
   /// In sr, this message translates to:
-  /// **'Zaštita'**
+  /// **'Prskanje'**
   String get journalKindZastita;
 
   /// No description provided for @journalKindObradaZemljista.
@@ -1949,6 +1949,342 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Primeni'**
   String get apply;
+
+  /// No description provided for @sprayWhere.
+  ///
+  /// In sr, this message translates to:
+  /// **'Gde ste prskali?'**
+  String get sprayWhere;
+
+  /// No description provided for @sprayArea.
+  ///
+  /// In sr, this message translates to:
+  /// **'Poprskano {area} ha'**
+  String sprayArea(String area);
+
+  /// No description provided for @sprayAreaLabel.
+  ///
+  /// In sr, this message translates to:
+  /// **'Poprskana površina'**
+  String get sprayAreaLabel;
+
+  /// No description provided for @sprayAreaMissing.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upišite poprskanu površinu, da bi se izračunala doza po hektaru.'**
+  String get sprayAreaMissing;
+
+  /// No description provided for @waterTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Koliko vode?'**
+  String get waterTitle;
+
+  /// No description provided for @waterPerHa.
+  ///
+  /// In sr, this message translates to:
+  /// **'To je {value} L vode po hektaru.'**
+  String waterPerHa(String value);
+
+  /// No description provided for @waterHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ukupno za ovo prskanje. Ako ste rezervoar punili više puta, saberite.'**
+  String get waterHint;
+
+  /// No description provided for @tankTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Šta je u rezervoaru?'**
+  String get tankTitle;
+
+  /// No description provided for @tankEmpty.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dodajte bar jedan preparat.'**
+  String get tankEmpty;
+
+  /// No description provided for @addPreparation.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dodaj preparat'**
+  String get addPreparation;
+
+  /// No description provided for @amountLabel.
+  ///
+  /// In sr, this message translates to:
+  /// **'Koliko ste stavili'**
+  String get amountLabel;
+
+  /// No description provided for @removeItem.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ukloni iz rezervoara'**
+  String get removeItem;
+
+  /// No description provided for @sprayConcentration.
+  ///
+  /// In sr, this message translates to:
+  /// **'{value} % u vodi'**
+  String sprayConcentration(String value);
+
+  /// No description provided for @sprayCopper.
+  ///
+  /// In sr, this message translates to:
+  /// **'bakar {value} kg/ha'**
+  String sprayCopper(String value);
+
+  /// No description provided for @sprayNitrogen.
+  ///
+  /// In sr, this message translates to:
+  /// **'azot {value} kg/ha'**
+  String sprayNitrogen(String value);
+
+  /// No description provided for @sprayWaterLine.
+  ///
+  /// In sr, this message translates to:
+  /// **'Voda {water} L ({perHa} L/ha), {area} ha'**
+  String sprayWaterLine(String water, String perHa, String area);
+
+  /// No description provided for @andMore.
+  ///
+  /// In sr, this message translates to:
+  /// **'{first} i još {count}'**
+  String andMore(String first, String count);
+
+  /// No description provided for @pickPreparation.
+  ///
+  /// In sr, this message translates to:
+  /// **'Izaberite preparat'**
+  String get pickPreparation;
+
+  /// No description provided for @editLibrary.
+  ///
+  /// In sr, this message translates to:
+  /// **'Uredi spisak preparata'**
+  String get editLibrary;
+
+  /// No description provided for @suggestedAmount.
+  ///
+  /// In sr, this message translates to:
+  /// **'Količina je predlog iz spiska preparata. Proverite etiketu.'**
+  String get suggestedAmount;
+
+  /// No description provided for @noDiseaseProtection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ovo prskanje se ne računa kao zaštita od bolesti (nema preparata označenog za plamenjaču, pepelnicu ili sivu trulež).'**
+  String get noDiseaseProtection;
+
+  /// No description provided for @catDisease.
+  ///
+  /// In sr, this message translates to:
+  /// **'Zaštita od bolesti'**
+  String get catDisease;
+
+  /// No description provided for @catPest.
+  ///
+  /// In sr, this message translates to:
+  /// **'Zaštita od štetočina'**
+  String get catPest;
+
+  /// No description provided for @catFoliar.
+  ///
+  /// In sr, this message translates to:
+  /// **'Folijarna prihrana i biostimulatori'**
+  String get catFoliar;
+
+  /// No description provided for @catHomemade.
+  ///
+  /// In sr, this message translates to:
+  /// **'Domaći biljni preparati'**
+  String get catHomemade;
+
+  /// No description provided for @catOther.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ostalo'**
+  String get catOther;
+
+  /// No description provided for @preparationsTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Preparati'**
+  String get preparationsTitle;
+
+  /// No description provided for @preparationsIntro.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sve što ide u prskalicu: zaštita, folijarna prihrana i domaći preparati. Alge i aminokiseline su folijarna prihrana: upisuju se u isto prskanje (npr. sa bakrom ili sumporom), a azot iz njih se računa u prihranu. Đubrenje je za ono što ide u zemlju.'**
+  String get preparationsIntro;
+
+  /// No description provided for @newPreparation.
+  ///
+  /// In sr, this message translates to:
+  /// **'Novi preparat'**
+  String get newPreparation;
+
+  /// No description provided for @editPreparation.
+  ///
+  /// In sr, this message translates to:
+  /// **'Preparat'**
+  String get editPreparation;
+
+  /// No description provided for @prepName.
+  ///
+  /// In sr, this message translates to:
+  /// **'Naziv'**
+  String get prepName;
+
+  /// No description provided for @prepNameHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Npr. Kopriva ili naziv sa etikete'**
+  String get prepNameHint;
+
+  /// No description provided for @prepCategory.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vrsta'**
+  String get prepCategory;
+
+  /// No description provided for @prepUnit.
+  ///
+  /// In sr, this message translates to:
+  /// **'Jedinica'**
+  String get prepUnit;
+
+  /// No description provided for @unitKg.
+  ///
+  /// In sr, this message translates to:
+  /// **'kg (prašak)'**
+  String get unitKg;
+
+  /// No description provided for @unitL.
+  ///
+  /// In sr, this message translates to:
+  /// **'L (tečnost)'**
+  String get unitL;
+
+  /// No description provided for @prepActive.
+  ///
+  /// In sr, this message translates to:
+  /// **'Aktivna materija ili sastav'**
+  String get prepActive;
+
+  /// No description provided for @prepCopper.
+  ///
+  /// In sr, this message translates to:
+  /// **'Bakar (Cu) u preparatu'**
+  String get prepCopper;
+
+  /// No description provided for @prepCopperHelp.
+  ///
+  /// In sr, this message translates to:
+  /// **'Metalni bakar sa etikete. Npr. 50 % za bakar-hidroksid 50 WP; za tečne 250 g/L je 25 %. Od ovoga se računa bakar po hektaru.'**
+  String get prepCopperHelp;
+
+  /// No description provided for @prepN.
+  ///
+  /// In sr, this message translates to:
+  /// **'Azot (N) u preparatu'**
+  String get prepN;
+
+  /// No description provided for @prepDose.
+  ///
+  /// In sr, this message translates to:
+  /// **'Uobičajena doza po hektaru'**
+  String get prepDose;
+
+  /// No description provided for @prepConc.
+  ///
+  /// In sr, this message translates to:
+  /// **'Uobičajena koncentracija'**
+  String get prepConc;
+
+  /// No description provided for @prepConcHelp.
+  ///
+  /// In sr, this message translates to:
+  /// **'Npr. 1 kg na 200 L vode je 0,5 %. Ako je upisana, aplikacija iz vode predloži koliko da stavite; inače iz doze po hektaru.'**
+  String get prepConcHelp;
+
+  /// No description provided for @prepPhi.
+  ///
+  /// In sr, this message translates to:
+  /// **'Karenca'**
+  String get prepPhi;
+
+  /// No description provided for @daysUnit.
+  ///
+  /// In sr, this message translates to:
+  /// **'dana'**
+  String get daysUnit;
+
+  /// No description provided for @prepTargets.
+  ///
+  /// In sr, this message translates to:
+  /// **'Računa se kao zaštita od'**
+  String get prepTargets;
+
+  /// No description provided for @prepTargetsHelp.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ako ništa nije označeno (prihrana, domaći preparati), prskanje ovim preparatom ne menja savet o zaštiti.'**
+  String get prepTargetsHelp;
+
+  /// No description provided for @prepRecipe.
+  ///
+  /// In sr, this message translates to:
+  /// **'Recept ili napomena'**
+  String get prepRecipe;
+
+  /// No description provided for @prepRecipeHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kako se pravi, koliko stoji, kako se razblažuje…'**
+  String get prepRecipeHint;
+
+  /// No description provided for @prepDelete.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obriši preparat'**
+  String get prepDelete;
+
+  /// No description provided for @prepDeleteQuestion.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obrisati „{name}“?'**
+  String prepDeleteQuestion(String name);
+
+  /// No description provided for @prepDeleteHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ranija prskanja ostaju u dnevniku.'**
+  String get prepDeleteHint;
+
+  /// No description provided for @prepSaved.
+  ///
+  /// In sr, this message translates to:
+  /// **'Preparat je sačuvan.'**
+  String get prepSaved;
+
+  /// No description provided for @prepDeleted.
+  ///
+  /// In sr, this message translates to:
+  /// **'Preparat je obrisan.'**
+  String get prepDeleted;
+
+  /// No description provided for @organicOnly.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upisujte samo preparate dozvoljene u organskoj proizvodnji.'**
+  String get organicOnly;
+
+  /// No description provided for @waterTotal.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ukupno vode'**
+  String get waterTotal;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

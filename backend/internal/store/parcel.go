@@ -101,7 +101,7 @@ func ParcelBlockID(parcelID int64) string { return "parcel:" + strconv.FormatInt
 // Journal returns all entries of a parcel, newest first.
 func (s *Store) Journal(ctx context.Context, parcelID int64) ([]journal.Entry, error) {
 	rows, err := s.DB.Query(ctx, `
-SELECT id, kind, start_at, end_at, area_ha, target, phenophase, note, products
+SELECT id, kind, start_at, end_at, area_ha, water_l, target, phenophase, note, products
 FROM journal_entries WHERE parcel_id = $1 ORDER BY start_at DESC, id DESC`, parcelID)
 	if err != nil {
 		return nil, err
@@ -112,10 +112,10 @@ FROM journal_entries WHERE parcel_id = $1 ORDER BY start_at DESC, id DESC`, parc
 		var id int64
 		var kind string
 		var end *time.Time
-		var area *float64
+		var area, water *float64
 		var products []byte
 		e := journal.Entry{BlockID: ParcelBlockID(parcelID)}
-		if err := rows.Scan(&id, &kind, &e.Start, &end, &area, &e.Target, &e.Phenophase, &e.Note, &products); err != nil {
+		if err := rows.Scan(&id, &kind, &e.Start, &end, &area, &water, &e.Target, &e.Phenophase, &e.Note, &products); err != nil {
 			return nil, err
 		}
 		e.ID = strconv.FormatInt(id, 10)
@@ -125,6 +125,9 @@ FROM journal_entries WHERE parcel_id = $1 ORDER BY start_at DESC, id DESC`, parc
 		}
 		if area != nil {
 			e.AreaHa = *area
+		}
+		if water != nil {
+			e.WaterL = *water
 		}
 		if err := json.Unmarshal(products, &e.Products); err != nil {
 			return nil, err
@@ -154,9 +157,12 @@ func (s *Store) AddJournal(ctx context.Context, parcelID int64, e journal.Entry)
 	if !e.End.IsZero() {
 		end = &e.End
 	}
-	var area *float64
+	var area, water *float64
 	if e.AreaHa > 0 {
 		area = &e.AreaHa
+	}
+	if e.WaterL > 0 {
+		water = &e.WaterL
 	}
 	var id int64
 	err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
@@ -167,9 +173,9 @@ func (s *Store) AddJournal(ctx context.Context, parcelID int64, e journal.Entry)
 			}
 		}
 		return tx.QueryRow(ctx, `
-INSERT INTO journal_entries (parcel_id, kind, start_at, end_at, area_ha, target, phenophase, note, products)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-			parcelID, string(e.Kind), e.Start, end, area, e.Target, e.Phenophase, e.Note, products).Scan(&id)
+INSERT INTO journal_entries (parcel_id, kind, start_at, end_at, area_ha, water_l, target, phenophase, note, products)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+			parcelID, string(e.Kind), e.Start, end, area, water, e.Target, e.Phenophase, e.Note, products).Scan(&id)
 	})
 	if err != nil {
 		return "", err

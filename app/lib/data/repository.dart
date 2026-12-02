@@ -60,6 +60,14 @@ abstract class VineyardRepository extends ChangeNotifier {
 
   /// Šta danas uraditi; [lang] je jezik aplikacije (sr ili en).
   TodayStatus today(String lang);
+
+  /// Biblioteka preparata, po vrsti i nazivu.
+  List<Preparation> preparations();
+
+  /// Sačuvaj preparat (novi ako nema broj).
+  Future<void> savePreparation(Preparation p);
+
+  Future<void> deletePreparation(int id);
 }
 
 /// Primer podaci u memoriji: zamišljen dan usred sezone.
@@ -70,9 +78,27 @@ class SampleRepository extends VineyardRepository {
     final d = DateTime(this.now.year, this.now.month, this.now.day);
     DateTime ago(int days) => d.subtract(Duration(days: days));
     _entries.addAll([
-      JournalEntry(kind: Kinds.protection, date: ago(9), product: Products.sulfur, doseKgHa: 3),
+      JournalEntry(
+        kind: Kinds.protection,
+        date: ago(9),
+        areaHa: 0.85,
+        waterL: 300,
+        items: [
+          SprayItem.of(_samplePreps[3], amount: 1.2, areaHa: 0.85, waterL: 300),
+          SprayItem.of(_samplePreps[8], amount: 1.7, areaHa: 0.85, waterL: 300),
+        ],
+      ),
       JournalEntry(kind: Kinds.greenPruning, date: ago(13)),
-      JournalEntry(kind: Kinds.protection, date: ago(19), product: Products.copper, doseKgHa: 1.5),
+      JournalEntry(
+        kind: Kinds.protection,
+        date: ago(19),
+        areaHa: 0.85,
+        waterL: 300,
+        items: [
+          SprayItem.of(_samplePreps[0], amount: 1.3, areaHa: 0.85, waterL: 300),
+          SprayItem.of(_samplePreps[11], amount: 15, areaHa: 0.85, waterL: 300),
+        ],
+      ),
       JournalEntry(
           kind: Kinds.fertilizing, date: ago(40), product: Fertilizer.manure.code, doseKgHa: 20000, nShare: 0.005),
       JournalEntry(kind: Kinds.pruning, date: ago(110)),
@@ -143,9 +169,7 @@ class SampleRepository extends VineyardRepository {
       varieties: h.varieties,
       stationOnline: _weather.station.online,
       lastDataMinutes: _weather.station.lastDataMinutes,
-      copperUsedKgHa: _entries
-          .where((e) => e.date.year == now.year && Products.hasCopper(e.product))
-          .fold(0.0, (a, e) => a + (e.doseKgHa ?? 0)),
+      copperUsedKgHa: _entries.where((e) => e.date.year == now.year).fold(0.0, (a, e) => a + e.copperKgHa),
       copperLimitKgHa: 4,
     );
   }
@@ -205,6 +229,65 @@ class SampleRepository extends VineyardRepository {
     await add(JournalEntry(kind: Kinds.observation, date: date, phase: phase));
   }
 
+  late List<Preparation> _preps = [
+    for (final (i, p) in _samplePreps.indexed)
+      Preparation(
+        id: i + 1,
+        code: p.code,
+        name: p.name,
+        category: p.category,
+        unit: p.unit,
+        activeSubstance: p.activeSubstance,
+        copperPct: p.copperPct,
+        nPct: p.nPct,
+        doseHa: p.doseHa,
+        concentrationPct: p.concentrationPct,
+        phiDays: p.phiDays,
+        targets: p.targets,
+        recipe: p.recipe,
+      ),
+  ];
+
+  @override
+  List<Preparation> preparations() => _preps;
+
+  @override
+  Future<void> savePreparation(Preparation p) async {
+    final list = [..._preps];
+    final i = p.id == null ? -1 : list.indexWhere((x) => x.id == p.id);
+    if (i >= 0) {
+      list[i] = p;
+    } else {
+      final id = list.fold(0, (a, x) => (x.id ?? 0) > a ? x.id! : a) + 1;
+      list.add(Preparation(
+        id: id,
+        name: p.name,
+        category: p.category,
+        unit: p.unit,
+        activeSubstance: p.activeSubstance,
+        copperPct: p.copperPct,
+        nPct: p.nPct,
+        doseHa: p.doseHa,
+        concentrationPct: p.concentrationPct,
+        phiDays: p.phiDays,
+        targets: p.targets,
+        recipe: p.recipe,
+      ));
+    }
+    list.sort((a, b) {
+      final c = PrepCategories.all.indexOf(a.category).compareTo(PrepCategories.all.indexOf(b.category));
+      return c != 0 ? c : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    });
+    _preps = list;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> deletePreparation(int id) async {
+    _preps = _preps.where((p) => p.id != id).toList();
+    notifyListeners();
+  }
+
   @override
   TodayStatus today(String lang) {
     final en = lang == 'en';
@@ -252,3 +335,107 @@ class SampleRepository extends VineyardRepository {
     );
   }
 }
+
+/// Početna biblioteka za primer podatke (ista kao journal.DefaultLibrary na serveru).
+const _samplePreps = [
+  Preparation(
+      code: 'bakar',
+      name: 'Bakar-hidroksid',
+      category: PrepCategories.disease,
+      activeSubstance: 'bakar-hidroksid',
+      copperPct: 50,
+      doseHa: 1.5,
+      phiDays: 21,
+      targets: [Targets.downy],
+      recipe: 'Proverite udeo bakra (Cu) na etiketi: od njega se računa bakar po hektaru.'),
+  Preparation(
+      name: 'Bakar-oksihlorid',
+      category: PrepCategories.disease,
+      activeSubstance: 'bakar-oksihlorid',
+      copperPct: 50,
+      doseHa: 1.5,
+      phiDays: 21,
+      targets: [Targets.downy],
+      recipe: 'Proverite udeo bakra (Cu) na etiketi.'),
+  Preparation(
+      name: 'Bordovska čorba',
+      category: PrepCategories.disease,
+      activeSubstance: 'bakar-sulfat i kreč',
+      copperPct: 20,
+      doseHa: 4,
+      phiDays: 21,
+      targets: [Targets.downy],
+      recipe: 'Gotova bordovska čorba ima oko 20 % bakra; proverite etiketu.'),
+  Preparation(
+      code: 'sumpor',
+      name: 'Sumpor (kvašljivi)',
+      category: PrepCategories.disease,
+      activeSubstance: 'sumpor',
+      concentrationPct: 0.4,
+      phiDays: 5,
+      targets: [Targets.powdery],
+      recipe: 'Ne prskati iznad 30 °C (ožegotine na lišću). Primer: 1 kg na 250 L vode.'),
+  Preparation(
+      code: 'kalijum_bikarbonat',
+      name: 'Kalijum-bikarbonat',
+      category: PrepCategories.disease,
+      activeSubstance: 'kalijum-hidrogenkarbonat',
+      doseHa: 3,
+      phiDays: 1,
+      targets: [Targets.powdery, Targets.grey],
+      recipe: 'Zamena za sumpor po vrućini.'),
+  Preparation(
+      code: 'bioloski_botritis',
+      name: 'Biološki preparat protiv sive truleži',
+      category: PrepCategories.disease,
+      activeSubstance: 'Bacillus / Aureobasidium pullulans',
+      targets: [Targets.grey],
+      recipe: 'Dozu upišite sa etikete preparata koji koristite.'),
+  Preparation(
+      code: 'cos_oga',
+      name: 'COS-OGA',
+      category: PrepCategories.disease,
+      unit: 'L',
+      activeSubstance: 'COS-OGA',
+      doseHa: 2,
+      targets: [Targets.downy, Targets.powdery],
+      recipe: 'Podstiče odbranu biljke; deluje preventivno.'),
+  Preparation(
+      name: 'Bacillus thuringiensis',
+      category: PrepCategories.pest,
+      activeSubstance: 'Bacillus thuringiensis',
+      doseHa: 1,
+      recipe: 'Protiv grožđanih moljaca, kada se pojave gusenice (pratite feromonske klopke).'),
+  Preparation(
+      name: 'Ekstrakt morskih algi',
+      category: PrepCategories.foliar,
+      unit: 'L',
+      activeSubstance: 'alge (Ascophyllum nodosum)',
+      doseHa: 2,
+      recipe: 'Folijarna prihrana i biostimulator; može u isti rezervoar sa bakrom i sumporom.'),
+  Preparation(
+      name: 'Aminokiseline (biljnog porekla)',
+      category: PrepCategories.foliar,
+      unit: 'L',
+      activeSubstance: 'aminokiseline',
+      doseHa: 2,
+      recipe: 'Upišite udeo azota (N) sa etikete, da se računa u prihranu.'),
+  Preparation(
+      name: 'Rastavić (preslica), čaj',
+      category: PrepCategories.homemade,
+      unit: 'L',
+      activeSubstance: 'Equisetum arvense',
+      concentrationPct: 20,
+      recipe: 'Primer: 150 g suve (ili 1 kg sveže) preslice potopiti u 10 L vode 24 sata, kuvati 30 minuta, '
+          'ohladiti i procediti. Prskati razblaženo 1 : 5. Jača otpornost lista; ne zamenjuje bakar i sumpor '
+          'kod velikog rizika.'),
+  Preparation(
+      name: 'Kopriva, macerat',
+      category: PrepCategories.homemade,
+      unit: 'L',
+      activeSubstance: 'Urtica dioica',
+      nPct: 0.1,
+      concentrationPct: 5,
+      recipe: 'Primer: 1 kg sveže koprive (bez semena) na 10 L kišnice, 1 do 2 nedelje uz svakodnevno mešanje, '
+          'dok ne prestane da peni. Procediti; na list prskati razblaženo 1 : 20.'),
+];

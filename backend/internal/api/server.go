@@ -5,6 +5,10 @@
 //	GET    /api/journal        work log, newest first
 //	POST   /api/journal        add an entry
 //	DELETE /api/journal/{id}   remove an entry
+//	GET    /api/products       preparations library (filled with defaults the first time)
+//	POST   /api/products       add a preparation (returns the library)
+//	PUT    /api/products/{id}  change a preparation (returns the library)
+//	DELETE /api/products/{id}  remove a preparation (returns the library)
 //	GET    /api/parcel         vineyard summary: area, varieties, station, copper used this year
 //	GET    /api/vineyard       all parcels with location, varieties and rows
 //	PUT    /api/vineyard       rename the vineyard ({"name": ...})
@@ -22,6 +26,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -44,6 +49,9 @@ type Store interface {
 	Journal(ctx context.Context, parcelID int64) ([]journal.Entry, error)
 	AddJournal(ctx context.Context, parcelID int64, e journal.Entry) (string, error)
 	DeleteJournal(ctx context.Context, parcelID int64, id string) error
+	Products(ctx context.Context, vineyardID int64) ([]journal.LibraryProduct, error)
+	SaveProduct(ctx context.Context, vineyardID int64, p journal.LibraryProduct) (int64, error)
+	DeleteProduct(ctx context.Context, vineyardID, id int64) error
 	HourlySeries(ctx context.Context, station string, from, to time.Time) ([]models.Hour, error)
 	LastMeasurement(ctx context.Context, stationID string) (time.Time, error)
 }
@@ -73,6 +81,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/journal", s.listJournal)
 	mux.HandleFunc("POST /api/journal", s.addJournal)
 	mux.HandleFunc("DELETE /api/journal/{id}", s.deleteJournal)
+	mux.HandleFunc("GET /api/products", s.listProducts)
+	mux.HandleFunc("POST /api/products", s.saveProduct)
+	mux.HandleFunc("PUT /api/products/{id}", s.saveProduct)
+	mux.HandleFunc("DELETE /api/products/{id}", s.deleteProduct)
 	mux.HandleFunc("GET /api/parcel", s.getParcel)
 	mux.HandleFunc("GET /api/vineyard", s.getVineyard)
 	mux.HandleFunc("PUT /api/vineyard", s.putVineyard)
@@ -220,16 +232,40 @@ func (s *Server) weather(w http.ResponseWriter, r *http.Request) {
 // ---------------------------------------------------------------------------
 // Journal
 
-// EntryJSON is a journal entry as the app sees it (one product per entry).
+// EntryJSON is a journal entry as the app sees it. A spraying (kind zastita)
+// lists everything that went into the tank in Products; other kinds (đubrenje)
+// use the single Product and DoseKgHa.
 type EntryJSON struct {
-	ID       string   `json:"id,omitempty"`
-	Kind     string   `json:"kind"`
-	Date     string   `json:"date"` // YYYY-MM-DD or RFC 3339
-	Product  string   `json:"product,omitempty"`
-	DoseKgHa *float64 `json:"dose_kg_ha,omitempty"`
-	NShare   *float64 `json:"n_share,omitempty"`
-	Note     string   `json:"note,omitempty"`
-	Phase    string   `json:"phase,omitempty"`
+	ID       string      `json:"id,omitempty"`
+	Kind     string      `json:"kind"`
+	Date     string      `json:"date"` // YYYY-MM-DD or RFC 3339
+	Product  string      `json:"product,omitempty"`
+	DoseKgHa *float64    `json:"dose_kg_ha,omitempty"`
+	NShare   *float64    `json:"n_share,omitempty"`
+	Note     string      `json:"note,omitempty"`
+	Phase    string      `json:"phase,omitempty"`
+	AreaHa   *float64    `json:"area_ha,omitempty"` // sprayed area
+	WaterL   *float64    `json:"water_l,omitempty"` // water used in total, L
+	Products []SprayJSON `json:"products,omitempty"`
+}
+
+// SprayJSON is one preparation in a spraying. The app sends the amount put in
+// the tank(s); the server computes dose per hectare, concentration and copper.
+type SprayJSON struct {
+	ProductID        int64    `json:"product_id,omitempty"` // library id, 0 = not from the library
+	Code             string   `json:"code,omitempty"`       // old entries: bakar, sumpor, bakar_sumpor, drugo
+	Name             string   `json:"name"`
+	Category         string   `json:"category,omitempty"`
+	Unit             string   `json:"unit"`   // kg or L
+	Amount           float64  `json:"amount"` // total, in Unit
+	DoseHa           float64  `json:"dose_ha"`
+	ConcentrationPct float64  `json:"concentration_pct"`
+	CopperPct        float64  `json:"copper_pct"`
+	CopperKgHa       float64  `json:"copper_kg_ha"`
+	NPct             float64  `json:"n_pct"`
+	PHIDays          int      `json:"phi_days"`
+	Targets          []string `json:"targets"`
+	ActiveSubstance  string   `json:"active_substance,omitempty"`
 }
 
 // The app's copper products are logged as kg of copper per hectare.
@@ -240,6 +276,55 @@ func copperShare(product string) float64 {
 	return 0
 }
 
+func r3(x float64) float64 { return math.Round(x*1000) / 1000 }
+
+// sprayProducts turns the tank mix into journal products: dose per hectare from
+// the amount and the sprayed area, concentration from the water.
+func sprayProducts(ps []SprayJSON, areaHa, waterL float64) ([]journal.Product, error) {
+	var out []journal.Product
+	for _, x := range ps {
+		cat := journal.Category(x.Category)
+		if cat == "" {
+			cat = journal.CatOtherPrep
+		}
+		name := strings.TrimSpace(x.Name)
+		switch {
+		case name == "" || len(name) > 80:
+			return nil, errors.New("journal: every preparation needs a name")
+		case !journal.ValidCategory(cat):
+			return nil, errors.New("journal: unknown preparation category")
+		case x.Unit != "kg" && x.Unit != "L":
+			return nil, errors.New("journal: unit must be kg or L")
+		case x.Amount < 0 || x.DoseHa < 0 || x.CopperPct < 0 || x.CopperPct > 100 || x.NPct < 0 || x.NPct > 100 || x.PHIDays < 0:
+			return nil, errors.New("journal: invalid amount or share")
+		}
+		for _, t := range x.Targets {
+			if !journal.ValidTarget(t) {
+				return nil, errors.New("journal: unknown target disease")
+			}
+		}
+		p := journal.Product{ProductID: x.ProductID, Name: name, ActiveSub: x.ActiveSubstance, Unit: x.Unit, Category: cat,
+			CopperShare: x.CopperPct / 100, NShare: x.NPct / 100, Organic: true, PHIDays: x.PHIDays, Targets: x.Targets, Amount: x.Amount}
+		switch {
+		case x.Amount > 0 && areaHa > 0:
+			p.DoseHa = x.Amount / areaHa
+		case x.Amount > 0:
+			return nil, errors.New("journal: sprayed area is required to compute the dose")
+		default: // only a dose per hectare was given
+			p.DoseHa = x.DoseHa
+			p.Amount = x.DoseHa * areaHa
+		}
+		if waterL > 0 {
+			p.ConcentrationPct = p.Amount / waterL * 100
+		}
+		if p.Targets == nil {
+			p.Targets = []string{}
+		}
+		out = append(out, p)
+	}
+	return out, nil
+}
+
 func (s *Server) toEntry(j EntryJSON) (journal.Entry, error) {
 	t, err := time.ParseInLocation(time.DateOnly, j.Date, s.Loc)
 	if err != nil {
@@ -248,6 +333,19 @@ func (s *Server) toEntry(j EntryJSON) (journal.Entry, error) {
 		}
 	}
 	e := journal.Entry{Kind: journal.Kind(j.Kind), Start: t, Note: j.Note, Phenophase: j.Phase}
+	if j.AreaHa != nil {
+		e.AreaHa = *j.AreaHa
+	}
+	if j.WaterL != nil {
+		e.WaterL = *j.WaterL
+	}
+	if len(j.Products) > 0 {
+		if len(j.Products) > 20 {
+			return e, errors.New("journal: at most 20 preparations per spraying")
+		}
+		e.Products, err = sprayProducts(j.Products, e.AreaHa, e.WaterL)
+		return e, err
+	}
 	if j.Product != "" {
 		p := journal.Product{Name: j.Product, CopperShare: copperShare(j.Product), Organic: true}
 		if j.DoseKgHa != nil {
@@ -263,6 +361,14 @@ func (s *Server) toEntry(j EntryJSON) (journal.Entry, error) {
 
 func (s *Server) fromEntry(e journal.Entry) EntryJSON {
 	j := EntryJSON{ID: e.ID, Kind: string(e.Kind), Date: e.Start.In(s.Loc).Format(time.DateOnly), Note: e.Note, Phase: e.Phenophase}
+	if e.AreaHa > 0 {
+		v := r3(e.AreaHa)
+		j.AreaHa = &v
+	}
+	if e.WaterL > 0 {
+		v := r3(e.WaterL)
+		j.WaterL = &v
+	}
 	if len(e.Products) > 0 {
 		p := e.Products[0]
 		j.Product = p.Name
@@ -273,6 +379,24 @@ func (s *Server) fromEntry(e journal.Entry) EntryJSON {
 		if p.NShare != 0 {
 			v := p.NShare
 			j.NShare = &v
+		}
+	}
+	if e.Kind == journal.Protection {
+		for _, p := range e.Products {
+			x := SprayJSON{ProductID: p.ProductID, Name: p.Name, Category: string(p.Category), Unit: p.Unit, Amount: r3(p.Amount),
+				DoseHa: r3(p.DoseHa), ConcentrationPct: r3(p.ConcentrationPct), CopperPct: r3(p.CopperShare * 100),
+				CopperKgHa: r3(p.DoseHa * p.CopperShare), NPct: r3(p.NShare * 100), PHIDays: p.PHIDays, Targets: p.Targets,
+				ActiveSubstance: p.ActiveSub}
+			if p.Category == "" { // logged before the library: the name is the app's product code
+				x.Code = p.Name
+			}
+			if x.Unit == "" {
+				x.Unit = "kg"
+			}
+			if x.Targets == nil {
+				x.Targets = []string{}
+			}
+			j.Products = append(j.Products, x)
 		}
 	}
 	return j
@@ -350,4 +474,80 @@ func rainBetween(hours []models.Hour) journal.RainFunc {
 		}
 		return sum
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Preparations library
+
+func (s *Server) writeProducts(w http.ResponseWriter, r *http.Request, vineyardID int64) {
+	ps, err := s.DB.Products(r.Context(), vineyardID)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, ps)
+}
+
+func (s *Server) listProducts(w http.ResponseWriter, r *http.Request) {
+	p, err := s.parcel(r.Context())
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	s.writeProducts(w, r, p.VineyardID)
+}
+
+func (s *Server) saveProduct(w http.ResponseWriter, r *http.Request) {
+	var lp journal.LibraryProduct
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&lp); err != nil {
+		badRequest(w, err)
+		return
+	}
+	lp.ID = 0
+	if id := r.PathValue("id"); id != "" {
+		n, err := strconv.ParseInt(id, 10, 64)
+		if err != nil {
+			badRequest(w, err)
+			return
+		}
+		lp.ID = n
+	}
+	if err := lp.Validate(); err != nil {
+		badRequest(w, err)
+		return
+	}
+	p, err := s.parcel(r.Context())
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	if _, err := s.DB.SaveProduct(r.Context(), p.VineyardID, lp); errors.Is(err, store.ErrNotFound) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+		return
+	} else if err != nil {
+		s.fail(w, err)
+		return
+	}
+	s.writeProducts(w, r, p.VineyardID)
+}
+
+func (s *Server) deleteProduct(w http.ResponseWriter, r *http.Request) {
+	n, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		badRequest(w, err)
+		return
+	}
+	p, err := s.parcel(r.Context())
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	if err := s.DB.DeleteProduct(r.Context(), p.VineyardID, n); errors.Is(err, store.ErrNotFound) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+		return
+	} else if err != nil {
+		s.fail(w, err)
+		return
+	}
+	s.writeProducts(w, r, p.VineyardID)
 }

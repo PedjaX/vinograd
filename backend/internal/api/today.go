@@ -42,8 +42,10 @@ type TodayJSON struct {
 	ProtectedUntil *string       `json:"protected_until"` // null: not protected
 }
 
-// Products the app's entry form knows; other recommendations open it with "drugo".
-var appProducts = map[string]bool{advice.ProductCopper: true, advice.ProductSulphur: true, advice.ProductCopperSulphur: true}
+// Advice codes the app's spraying form can start from: it picks the library
+// preparation with that code (bakar_sumpor: both). Others open it with "drugo".
+var appProducts = map[string]bool{advice.ProductCopper: true, advice.ProductSulphur: true, advice.ProductCopperSulphur: true,
+	advice.ProductKHCO3: true, advice.ProductBiological: true, advice.ProductCOSOGA: true}
 
 func (s *Server) today(w http.ResponseWriter, r *http.Request) {
 	pref := r.URL.Query().Get("lang")

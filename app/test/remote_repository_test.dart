@@ -113,6 +113,18 @@ void main() {
             },
           ],
         };
+    final products = <Map<String, dynamic>>[
+      {
+        'id': 1,
+        'code': 'sumpor',
+        'name': 'Sumpor',
+        'category': 'bolesti',
+        'unit': 'kg',
+        'concentration_pct': 0.4,
+        'targets': ['powdery_mildew'],
+        'recipe': ''
+      },
+    ];
     final client = MockClient((req) async {
       final body = switch (req.url.path) {
         '/api/weather' => weatherJson(),
@@ -140,11 +152,17 @@ void main() {
             return saved;
           }(),
         '/api/journal' => journal,
+        '/api/products' when req.method == 'POST' => () {
+            final p = jsonDecode(req.body) as Map<String, dynamic>;
+            products.add({...p, 'id': products.length + 1});
+            return products;
+          }(),
+        '/api/products' => products,
         '/api/today' => todayJson(req.url.queryParameters['lang']!),
         _ => null,
       };
       if (body == null) return http.Response('{"error":"not found"}', 404);
-      return http.Response(jsonEncode(body), req.method == 'POST' ? 201 : 200,
+      return http.Response(jsonEncode(body), req.method == 'POST' && req.url.path == '/api/journal' ? 201 : 200,
           headers: {'content-type': 'application/json; charset=utf-8'});
     });
 
@@ -192,6 +210,37 @@ void main() {
     expect(posted.single, {'kind': 'zastita', 'date': '2026-12-01', 'product': 'bakar', 'dose_kg_ha': 1.5});
     expect(repo.journal().first.id, '2');
 
+    // Prskanje: 1 kg sumpora i alge u 200 L vode na 0,5 ha.
+    final sulfur = repo.preparations().single;
+    expect(sulfur.suggestAmount(waterL: 200, areaHa: 0.5), closeTo(0.8, 1e-9));
+    await repo.savePreparation(
+        const Preparation(name: 'Alge', category: PrepCategories.foliar, unit: 'L', doseHa: 2, nPct: 1));
+    expect(repo.takeSaveError(), isNull);
+    final algae = repo.preparations().last;
+    expect(algae.id, 2);
+    await repo.add(JournalEntry(kind: Kinds.protection, date: DateTime(2026, 12, 2), areaHa: 0.5, waterL: 200, items: [
+      SprayItem.of(sulfur, amount: 1, areaHa: 0.5, waterL: 200),
+      SprayItem.of(algae, amount: 1, areaHa: 0.5, waterL: 200),
+    ]));
+    final spray = posted.last;
+    expect(spray['water_l'], 200);
+    expect(spray['area_ha'], 0.5);
+    expect((spray['products'] as List).first, {
+      'product_id': 1,
+      'name': 'Sumpor',
+      'category': 'bolesti',
+      'unit': 'kg',
+      'amount': 1.0,
+      'copper_pct': 0.0,
+      'n_pct': 0.0,
+      'phi_days': 0,
+      'targets': ['powdery_mildew'],
+      'active_substance': '',
+    });
+    final back = repo.journal().firstWhere((e) => e.items.length == 2);
+    expect(back.items.last.name, 'Alge');
+    expect(back.waterL, 200);
+
     // Promena jezika: Danas se učita na engleskom.
     repo.today('en');
     await Future<void>.delayed(Duration.zero);
@@ -223,6 +272,7 @@ void main() {
             'copper_limit_kg_ha': 4
           },
         '/api/journal' => <Object>[],
+        '/api/products' => <Object>[],
         _ => todayJson('sr'),
       };
       return http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json; charset=utf-8'});

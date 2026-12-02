@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/responsive.dart';
 import 'entry_form_screen.dart';
+import 'preparations_screen.dart';
 
 /// Upis rada: velike pločice za najčešće radove.
 class LogScreen extends StatelessWidget {
@@ -48,6 +49,12 @@ class LogScreen extends StatelessWidget {
           icon: const Icon(Icons.more_horiz_rounded),
           label: Text(l.otherWork),
           onPressed: () => _showOther(context, open),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.science_outlined),
+          label: Text(l.preparationsTitle),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PreparationsScreen())),
         ),
         if (last != null) ...[
           const SizedBox(height: 20),

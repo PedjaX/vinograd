@@ -1076,4 +1076,188 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apply => 'Apply';
+
+  @override
+  String get sprayWhere => 'Where did you spray?';
+
+  @override
+  String sprayArea(String area) {
+    return 'Sprayed $area ha';
+  }
+
+  @override
+  String get sprayAreaLabel => 'Sprayed area';
+
+  @override
+  String get sprayAreaMissing => 'Enter the sprayed area so the dose per hectare can be computed.';
+
+  @override
+  String get waterTitle => 'How much water?';
+
+  @override
+  String waterPerHa(String value) {
+    return 'That is $value L of water per hectare.';
+  }
+
+  @override
+  String get waterHint => 'In total for this spraying. If you filled the tank more than once, add it up.';
+
+  @override
+  String get tankTitle => 'What is in the tank?';
+
+  @override
+  String get tankEmpty => 'Add at least one product.';
+
+  @override
+  String get addPreparation => 'Add product';
+
+  @override
+  String get amountLabel => 'Amount put in';
+
+  @override
+  String get removeItem => 'Remove from the tank';
+
+  @override
+  String sprayConcentration(String value) {
+    return '$value % in water';
+  }
+
+  @override
+  String sprayCopper(String value) {
+    return 'copper $value kg/ha';
+  }
+
+  @override
+  String sprayNitrogen(String value) {
+    return 'nitrogen $value kg/ha';
+  }
+
+  @override
+  String sprayWaterLine(String water, String perHa, String area) {
+    return 'Water $water L ($perHa L/ha), $area ha';
+  }
+
+  @override
+  String andMore(String first, String count) {
+    return '$first and $count more';
+  }
+
+  @override
+  String get pickPreparation => 'Choose a product';
+
+  @override
+  String get editLibrary => 'Edit the product list';
+
+  @override
+  String get suggestedAmount => 'The amount is a suggestion from the product list. Check the label.';
+
+  @override
+  String get noDiseaseProtection => 'This spraying does not count as disease protection (no product is marked against downy mildew, powdery mildew or grey mould).';
+
+  @override
+  String get catDisease => 'Disease protection';
+
+  @override
+  String get catPest => 'Pest control';
+
+  @override
+  String get catFoliar => 'Foliar feeding and biostimulants';
+
+  @override
+  String get catHomemade => 'Homemade plant preparations';
+
+  @override
+  String get catOther => 'Other';
+
+  @override
+  String get preparationsTitle => 'Products';
+
+  @override
+  String get preparationsIntro => 'Everything that goes into the sprayer: protection, foliar feeding and homemade preparations. Algae and amino acids are foliar feeding: log them in the same spraying (e.g. with copper or sulfur); their nitrogen counts as feeding. Fertilizing is for what goes into the soil.';
+
+  @override
+  String get newPreparation => 'New product';
+
+  @override
+  String get editPreparation => 'Product';
+
+  @override
+  String get prepName => 'Name';
+
+  @override
+  String get prepNameHint => 'E.g. Nettle or the name on the label';
+
+  @override
+  String get prepCategory => 'Type';
+
+  @override
+  String get prepUnit => 'Unit';
+
+  @override
+  String get unitKg => 'kg (powder)';
+
+  @override
+  String get unitL => 'L (liquid)';
+
+  @override
+  String get prepActive => 'Active substance or contents';
+
+  @override
+  String get prepCopper => 'Copper (Cu) in the product';
+
+  @override
+  String get prepCopperHelp => 'Metallic copper from the label. E.g. 50 % for copper hydroxide 50 WP; for liquids 250 g/L is 25 %. Copper per hectare is computed from this.';
+
+  @override
+  String get prepN => 'Nitrogen (N) in the product';
+
+  @override
+  String get prepDose => 'Usual dose per hectare';
+
+  @override
+  String get prepConc => 'Usual concentration';
+
+  @override
+  String get prepConcHelp => 'E.g. 1 kg in 200 L of water is 0.5 %. If set, the app suggests the amount from the water; otherwise from the dose per hectare.';
+
+  @override
+  String get prepPhi => 'Pre-harvest interval';
+
+  @override
+  String get daysUnit => 'days';
+
+  @override
+  String get prepTargets => 'Counts as protection against';
+
+  @override
+  String get prepTargetsHelp => 'If nothing is marked (feeding, homemade preparations), spraying this product does not change the protection advice.';
+
+  @override
+  String get prepRecipe => 'Recipe or note';
+
+  @override
+  String get prepRecipeHint => 'How it is made, how long it stands, how to dilute…';
+
+  @override
+  String get prepDelete => 'Delete product';
+
+  @override
+  String prepDeleteQuestion(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get prepDeleteHint => 'Earlier sprayings stay in the journal.';
+
+  @override
+  String get prepSaved => 'Product saved.';
+
+  @override
+  String get prepDeleted => 'Product deleted.';
+
+  @override
+  String get organicOnly => 'Only add products allowed in organic production.';
+
+  @override
+  String get waterTotal => 'Total water';
 }

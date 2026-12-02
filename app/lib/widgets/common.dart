@@ -109,6 +109,13 @@ IconData kindIcon(String kind) => switch (kind) {
 /// Kratak opis upisa za liste: „Sumpor, 3,0 kg/ha" ili „Zelena rezidba".
 String entryTitle(AppLocalizations l, JournalEntry e) {
   if (e.phase != null) return l.phaseStarted(l.phase(e.phase!));
+  if (e.items.length == 1 && e.items.first.code != null && e.items.first.doseHa > 0) {
+    return l.doseWithUnit(l.itemName(e.items.first), l.num1(e.items.first.doseHa));
+  }
+  if (e.items.isNotEmpty) {
+    final names = e.items.map(l.itemName).toList();
+    return names.length <= 3 ? names.join(' + ') : l.andMore(names.take(2).join(' + '), '${names.length - 2}');
+  }
   if (e.product != null && e.doseKgHa != null && Fertilizer.isFertilizer(e.product)) {
     return l.doseTonnes(l.product(e.product!), l.num1(e.doseKgHa! / 1000));
   }
@@ -116,4 +123,24 @@ String entryTitle(AppLocalizations l, JournalEntry e) {
     return l.doseWithUnit(l.product(e.product!), l.num1(e.doseKgHa!));
   }
   return l.kind(e.kind);
+}
+
+/// Redovi ispod naslova prskanja: voda i svaki preparat sa dozom.
+List<String> sprayLines(AppLocalizations l, JournalEntry e) {
+  if (e.items.isEmpty || e.items.first.code != null) return const [];
+  final out = <String>[];
+  final area = e.areaHa ?? 0;
+  if ((e.waterL ?? 0) > 0 && area > 0) {
+    out.add(l.sprayWaterLine(l.numMax(e.waterL!, 0), l.numMax(e.waterL! / area, 0), l.num2(area)));
+  }
+  for (final i in e.items) {
+    final parts = <String>[
+      if (i.amount > 0) l.amount(i.amount, i.unit),
+      if (i.doseHa > 0) '${l.numMax(i.doseHa)} ${i.unit}/ha',
+      if (i.concentrationPct > 0) l.sprayConcentration(l.numMax(i.concentrationPct)),
+      if (i.copperKgHa > 0) l.sprayCopper(l.numMax(i.copperKgHa)),
+    ];
+    out.add('${i.name}: ${parts.join(' · ')}');
+  }
+  return out;
 }

@@ -26,6 +26,40 @@ type fakeStore struct {
 	parcel   store.Parcel
 	vineyard store.Vineyard
 	nextID   int
+	products []journal.LibraryProduct
+}
+
+func (f *fakeStore) Products(context.Context, int64) ([]journal.LibraryProduct, error) {
+	if f.products == nil {
+		for i, p := range journal.DefaultLibrary {
+			p.ID = int64(i + 1)
+			f.products = append(f.products, p)
+		}
+	}
+	return f.products, nil
+}
+func (f *fakeStore) SaveProduct(_ context.Context, _ int64, p journal.LibraryProduct) (int64, error) {
+	if p.ID == 0 {
+		p.ID = int64(1000 + len(f.products))
+		f.products = append(f.products, p)
+		return p.ID, nil
+	}
+	for i := range f.products {
+		if f.products[i].ID == p.ID {
+			f.products[i] = p
+			return p.ID, nil
+		}
+	}
+	return 0, store.ErrNotFound
+}
+func (f *fakeStore) DeleteProduct(_ context.Context, _, id int64) error {
+	for i, p := range f.products {
+		if p.ID == id {
+			f.products = append(f.products[:i], f.products[i+1:]...)
+			return nil
+		}
+	}
+	return store.ErrNotFound
 }
 
 func (f *fakeStore) Vineyard(context.Context, int64) (store.Vineyard, error) { return f.vineyard, nil }
@@ -209,6 +243,93 @@ func TestTodayAndJournal(t *testing.T) {
 
 	if rec := do(t, h, "DELETE", "/api/journal/"+es[0].ID, ""); rec.Code != 204 {
 		t.Fatalf("delete: %d", rec.Code)
+	}
+}
+
+// A tank mix: copper hydroxide (50 % Cu), sulphur and algae in 200 L of water on 0.5 ha.
+func TestSprayingTankMix(t *testing.T) {
+	s, fs := setup(t)
+	h := s.Handler()
+	body := `{"kind":"zastita","date":"2026-06-08","area_ha":0.5,"water_l":200,"products":[
+		{"product_id":1,"name":"Bakar-hidroksid","category":"bolesti","unit":"kg","amount":0.75,"copper_pct":50,"targets":["downy_mildew"]},
+		{"product_id":4,"name":"Sumpor","category":"bolesti","unit":"kg","amount":1,"targets":["powdery_mildew"]},
+		{"name":"Alge","category":"prihrana","unit":"L","amount":1,"n_pct":1}]}`
+	rec := do(t, h, "POST", "/api/journal", body)
+	if rec.Code != 201 {
+		t.Fatalf("add: %d %s", rec.Code, rec.Body)
+	}
+	var e EntryJSON
+	json.Unmarshal(rec.Body.Bytes(), &e)
+	if len(e.Products) != 3 || *e.WaterL != 200 || *e.AreaHa != 0.5 {
+		t.Fatalf("entry = %+v", e)
+	}
+	cu, su, al := e.Products[0], e.Products[1], e.Products[2]
+	if cu.DoseHa != 1.5 || cu.CopperKgHa != 0.75 || cu.ConcentrationPct != 0.375 {
+		t.Fatalf("copper = %+v", cu)
+	}
+	if su.DoseHa != 2 || su.ConcentrationPct != 0.5 || su.CopperKgHa != 0 {
+		t.Fatalf("sulphur = %+v (1 kg in 200 L must be 0.5 %%)", su)
+	}
+	if al.Unit != "L" || al.DoseHa != 2 || len(al.Targets) != 0 {
+		t.Fatalf("algae = %+v", al)
+	}
+	if got := journal.YearTotals(fs.entries, fs.entries[0].BlockID, 2026); math.Abs(got.CopperKgHa-0.75) > 1e-9 || math.Abs(got.NitrogenKgHa-0.02) > 1e-9 {
+		t.Fatalf("totals = %+v", got)
+	}
+
+	rec = do(t, h, "GET", "/api/parcel", "")
+	var p ParcelJSON
+	json.Unmarshal(rec.Body.Bytes(), &p)
+	if p.CopperUsedKgHa != 0.75 {
+		t.Fatalf("copper used = %v", p.CopperUsedKgHa)
+	}
+
+	// Only algae: not protection against any disease.
+	rec = do(t, h, "GET", "/api/today?lang=sr-Latn", "")
+	var td TodayJSON
+	json.Unmarshal(rec.Body.Bytes(), &td)
+	if td.ProtectedUntil == nil {
+		t.Fatalf("copper + sulphur should protect: %+v", td)
+	}
+
+	for _, bad := range []string{
+		`{"kind":"zastita","date":"2026-06-08","water_l":200,"products":[{"name":"Sumpor","unit":"kg","amount":1}]}`,
+		`{"kind":"zastita","date":"2026-06-08","area_ha":1,"products":[{"name":"","unit":"kg","amount":1}]}`,
+		`{"kind":"zastita","date":"2026-06-08","area_ha":1,"products":[{"name":"X","unit":"t","amount":1}]}`,
+		`{"kind":"zastita","date":"2026-06-08","area_ha":1,"products":[{"name":"X","unit":"kg","amount":1,"targets":["rak"]}]}`,
+	} {
+		if rec := do(t, h, "POST", "/api/journal", bad); rec.Code != 400 {
+			t.Fatalf("%s: want 400, got %d", bad, rec.Code)
+		}
+	}
+}
+
+func TestProducts(t *testing.T) {
+	s, _ := setup(t)
+	h := s.Handler()
+	rec := do(t, h, "GET", "/api/products", "")
+	var ps []journal.LibraryProduct
+	json.Unmarshal(rec.Body.Bytes(), &ps)
+	if rec.Code != 200 || len(ps) != len(journal.DefaultLibrary) {
+		t.Fatalf("products: %d %d", rec.Code, len(ps))
+	}
+	rec = do(t, h, "POST", "/api/products", `{"name":"Čaj od kamilice","category":"domaci","unit":"L","recipe":"100 g na 10 L"}`)
+	json.Unmarshal(rec.Body.Bytes(), &ps)
+	if rec.Code != 200 || ps[len(ps)-1].Name != "Čaj od kamilice" || ps[len(ps)-1].Targets == nil {
+		t.Fatalf("add: %d %s", rec.Code, rec.Body)
+	}
+	id := strconv.FormatInt(ps[len(ps)-1].ID, 10)
+	if rec := do(t, h, "PUT", "/api/products/"+id, `{"name":"Kamilica","category":"domaci","unit":"L","targets":["grey_mould"]}`); rec.Code != 200 {
+		t.Fatalf("put: %d %s", rec.Code, rec.Body)
+	}
+	if rec := do(t, h, "POST", "/api/products", `{"name":"X","category":"pesticid","unit":"kg"}`); rec.Code != 400 {
+		t.Fatalf("bad category: %d", rec.Code)
+	}
+	if rec := do(t, h, "DELETE", "/api/products/"+id, ""); rec.Code != 200 {
+		t.Fatalf("delete: %d", rec.Code)
+	}
+	if rec := do(t, h, "DELETE", "/api/products/"+id, ""); rec.Code != 404 {
+		t.Fatalf("delete twice: %d", rec.Code)
 	}
 }
 

@@ -44,6 +44,28 @@ extension Labels on AppLocalizations {
         _ => productOther,
       };
 
+  String category(String code) => switch (code) {
+        PrepCategories.disease => catDisease,
+        PrepCategories.pest => catPest,
+        PrepCategories.foliar => catFoliar,
+        PrepCategories.homemade => catHomemade,
+        _ => catOther,
+      };
+
+  /// Naziv preparata u prskanju (stari upisi imaju šifru: bakar, sumpor...).
+  String itemName(SprayItem i) => i.code != null ? product(i.code!) : i.name;
+
+  /// Količina sa jedinicom: ispod 1 kg ili 1 L u gramima ili mililitrima.
+  String amount(double v, String unit) {
+    final liquid = unit == 'L';
+    if (v > 0 && v < 1) return '${NumberFormat('0', localeName).format(v * 1000)} ${liquid ? 'ml' : 'g'}';
+    return '${NumberFormat('0.##', localeName).format(v)} ${liquid ? 'L' : 'kg'}';
+  }
+
+  /// Broj sa najviše [digits] decimala (0,375 ili 2).
+  String numMax(double v, [int digits = 2]) =>
+      NumberFormat(digits == 0 ? '0' : '0.${'#' * digits}', localeName).format(v);
+
   String phase(String code) => switch (code) {
         Phases.budbreak => phaseBudbreak,
         Phases.shoots => phaseShoots,

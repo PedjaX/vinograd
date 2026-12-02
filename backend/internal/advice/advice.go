@@ -412,8 +412,18 @@ func maxTemp(hours []models.Hour, now time.Time, window time.Duration) float64 {
 
 // Covers reports whether a product protects against a disease. Codes are the
 // app's (Products in models.dart): bakar, sumpor, bakar_sumpor; free-text names
-// are matched by their active substance.
+// are matched by their active substance. A preparation from the user's library
+// counts only against the diseases ticked for it, so foliar feeds and homemade
+// extracts never hide a real risk.
 func Covers(p journal.Product, disease string) bool {
+	if p.Category != "" {
+		for _, t := range p.Targets {
+			if t == disease {
+				return true
+			}
+		}
+		return false
+	}
 	text := strings.ToLower(p.ActiveSub + " " + p.Name)
 	has := func(words ...string) bool {
 		for _, w := range words {
