@@ -202,7 +202,15 @@ class SampleRepository extends VineyardRepository {
 
   @override
   Future<void> deleteVineyard(int id) async {
-    _holding = Holding(name: _holding.name, vineyards: _holding.vineyards.where((v) => v.id != id || v.main).toList());
+    final gone = _holding.vineyards.where((v) => v.id == id).firstOrNull;
+    final rest = _holding.vineyards.where((v) => v.id != id).toList();
+    if (gone == null || (gone.main && rest.isEmpty)) return;
+    if (gone.main) {
+      // Stanica i dnevnik prelaze na vinograd sa najmanjim brojem.
+      final heir = rest.reduce((a, b) => a.id! <= b.id! ? a : b);
+      rest[rest.indexOf(heir)] = heir.copyWith(main: true);
+    }
+    _holding = Holding(name: _holding.name, vineyards: rest);
     notifyListeners();
   }
 

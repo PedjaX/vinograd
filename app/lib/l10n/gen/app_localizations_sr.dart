@@ -889,6 +889,11 @@ class AppLocalizationsSr extends AppLocalizations {
   String get deleteVineyardHint => 'Brišu se njegovi redovi i parcele. Dnevnik ostaje.';
 
   @override
+  String deleteMainVineyardHint(String other) {
+    return 'Brišu se njegovi redovi i parcele. Stanica, dnevnik i fenofaze prelaze na vinograd „$other“.';
+  }
+
+  @override
   String get cancel => 'Odustani';
 
   @override

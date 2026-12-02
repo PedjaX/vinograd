@@ -68,7 +68,7 @@ type ParcelDetailJSON struct {
 	VineSpacingM    float64         `json:"vine_spacing_m"`
 	Varieties       []string        `json:"varieties"`
 	Rows            []RowJSON       `json:"rows"`
-	Main            bool            `json:"main"`          // station's planting; holds the journal, cannot be deleted
+	Main            bool            `json:"main"`          // station's planting; holds the journal
 	Boundary        []store.LatLon  `json:"boundary"`      // outline of the vines
 	BoundaryMode    string          `json:"boundary_mode"` // walk, satellite, manual or ""
 	RowBearingDeg   *float64        `json:"row_bearing_deg"`
@@ -418,7 +418,7 @@ func (s *Server) deleteParcel(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	case errors.Is(err, store.ErrMainParcel):
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "parcela sa stanicom i dnevnikom ne može da se obriše"})
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "poslednji vinograd ne može da se obriše"})
 		return
 	case err != nil:
 		s.fail(w, err)

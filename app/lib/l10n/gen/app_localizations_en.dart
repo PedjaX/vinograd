@@ -887,6 +887,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteVineyardHint => 'Its rows and parcels are deleted. The journal stays.';
 
   @override
+  String deleteMainVineyardHint(String other) {
+    return 'Its rows and parcels are deleted. The station, journal and phenophases move to the vineyard “$other”.';
+  }
+
+  @override
   String get cancel => 'Cancel';
 
   @override
