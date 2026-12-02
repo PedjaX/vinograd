@@ -1602,6 +1602,12 @@ abstract class AppLocalizations {
   /// **'Brišu se njegovi redovi i parcele. Dnevnik ostaje.'**
   String get deleteVineyardHint;
 
+  /// No description provided for @deleteMainVineyardHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Brišu se njegovi redovi i parcele. Stanica, dnevnik i fenofaze prelaze na vinograd „{other}“.'**
+  String deleteMainVineyardHint(String other);
+
   /// No description provided for @cancel.
   ///
   /// In sr, this message translates to:

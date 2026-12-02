@@ -681,6 +681,14 @@
     }
   },
   "deleteVineyardHint": "Brišu se njegovi redovi i parcele. Dnevnik ostaje.",
+  "deleteMainVineyardHint": "Brišu se njegovi redovi i parcele. Stanica, dnevnik i fenofaze prelaze na vinograd „{other}“.",
+  "@deleteMainVineyardHint": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      }
+    }
+  },
   "cancel": "Odustani",
   "delete": "Obriši",
   "vineyardDeleted": "Vinograd je obrisan",

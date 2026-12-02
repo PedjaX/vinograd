@@ -42,7 +42,7 @@ type ParcelDetail struct {
 	VineSpacingM float64 // usual distance between vines in a row, 0 = not entered
 	Varieties    []string
 	Rows         []Row
-	Main         bool // the station's parcel: holds the journal, cannot be deleted
+	Main         bool // the station's parcel: holds the journal
 
 	// Shape of the planting (all optional).
 	Boundary       []LatLon // outline of the vines, not of the cadastral parcel
@@ -61,8 +61,8 @@ type Vineyard struct {
 	Parcels []ParcelDetail
 }
 
-// ErrMainParcel: the station's parcel holds the journal and cannot be deleted.
-var ErrMainParcel = errors.New("store: the station's parcel cannot be deleted")
+// ErrMainParcel: the only parcel holds the station and the journal and cannot be deleted.
+var ErrMainParcel = errors.New("store: the last parcel cannot be deleted")
 
 // ErrNotFound: no such parcel in this vineyard.
 var ErrNotFound = errors.New("store: parcel not found")
@@ -291,21 +291,45 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`, id, i+1, variety, opt(r.Lengt
 	return id, err
 }
 
-// DeleteParcel removes a parcel and its rows. The station's parcel cannot be
-// deleted, because the journal belongs to it.
+// DeleteParcel removes a parcel and its rows. The station's parcel holds the
+// journal and phenophases: when it is deleted, the station and the journal move
+// to the remaining parcel with the lowest id. The last parcel cannot be deleted.
 func (s *Store) DeleteParcel(ctx context.Context, vineyardID, id int64) error {
-	var main bool
-	err := s.DB.QueryRow(ctx, `SELECT station_id IS NOT NULL OR EXISTS (SELECT 1 FROM journal_entries WHERE parcel_id = $1)
-FROM parcels WHERE id = $1 AND vineyard_id = $2`, id, vineyardID).Scan(&main)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return ErrNotFound
-	}
-	if err != nil {
+	return pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		var station *string
+		var journal bool
+		err := tx.QueryRow(ctx, `SELECT station_id, EXISTS (SELECT 1 FROM journal_entries WHERE parcel_id = $1)
+FROM parcels WHERE id = $1 AND vineyard_id = $2 FOR UPDATE`, id, vineyardID).Scan(&station, &journal)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		if station != nil || journal {
+			var heir int64
+			err := tx.QueryRow(ctx, `SELECT id FROM parcels WHERE vineyard_id = $1 AND id <> $2 ORDER BY id LIMIT 1`,
+				vineyardID, id).Scan(&heir)
+			if errors.Is(err, pgx.ErrNoRows) {
+				return ErrMainParcel
+			}
+			if err != nil {
+				return err
+			}
+			// The blocks (varieties) of the deleted parcel go away with it.
+			if _, err := tx.Exec(ctx, `UPDATE journal_entries SET parcel_id = $1, block_id = NULL WHERE parcel_id = $2`, heir, id); err != nil {
+				return err
+			}
+			if station != nil {
+				if _, err := tx.Exec(ctx, `UPDATE parcels SET station_id = NULL WHERE id = $1`, id); err != nil {
+					return err
+				}
+				if _, err := tx.Exec(ctx, `UPDATE parcels SET station_id = $1 WHERE id = $2`, *station, heir); err != nil {
+					return err
+				}
+			}
+		}
+		_, err = tx.Exec(ctx, `DELETE FROM parcels WHERE id = $1 AND vineyard_id = $2`, id, vineyardID)
 		return err
-	}
-	if main {
-		return ErrMainParcel
-	}
-	_, err = s.DB.Exec(ctx, `DELETE FROM parcels WHERE id = $1 AND vineyard_id = $2`, id, vineyardID)
-	return err
+	})
 }

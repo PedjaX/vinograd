@@ -251,6 +251,7 @@
   "deleteVineyard": "Delete vineyard",
   "deleteVineyardQuestion": "Delete the vineyard “{name}”?",
   "deleteVineyardHint": "Its rows and parcels are deleted. The journal stays.",
+  "deleteMainVineyardHint": "Its rows and parcels are deleted. The station, journal and phenophases move to the vineyard “{other}”.",
   "cancel": "Cancel",
   "delete": "Delete",
   "vineyardDeleted": "Vineyard deleted",

@@ -108,15 +108,28 @@ class _VineyardEditScreenState extends State<VineyardEditScreen> {
     messenger.showSnackBar(SnackBar(content: Text(err == null ? l.vineyardSaved : l.notSaved(err))));
   }
 
+  /// Vinograd koji preuzima stanicu, dnevnik i fenofaze kada se obriše
+  /// vinograd sa stanicom (isti izbor kao na serveru: najmanji broj).
+  Vineyard? _heir(Holding holding) {
+    final others = [for (final o in holding.vineyards) if (o.id != null && o.id != widget.vineyard.id) o]
+      ..sort((a, b) => a.id!.compareTo(b.id!));
+    return others.isEmpty ? null : others.first;
+  }
+
+  /// Vinograd sa stanicom može da se obriše samo ako postoji još neki.
+  bool _canDelete(Holding holding) =>
+      widget.vineyard.id != null && (!widget.vineyard.main || _heir(holding) != null);
+
   Future<void> _delete() async {
     final l = AppLocalizations.of(context);
     final repo = AppScope.of(context).repository;
+    final heir = widget.vineyard.main ? _heir(repo.holding()) : null;
     final messenger = ScaffoldMessenger.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
         title: Text(l.deleteVineyardQuestion(widget.vineyard.name)),
-        content: Text(l.deleteVineyardHint),
+        content: Text(heir == null ? l.deleteVineyardHint : l.deleteMainVineyardHint(heir.name)),
         actions: [
           TextButton(onPressed: () => Navigator.of(d).pop(false), child: Text(l.cancel)),
           TextButton(
@@ -150,7 +163,7 @@ class _VineyardEditScreenState extends State<VineyardEditScreen> {
         ),
         title: Text(widget.vineyard.id == null ? l.addVineyard : l.vineyardSettings),
         actions: [
-          if (widget.vineyard.id != null && !widget.vineyard.main)
+          if (_canDelete(AppScope.of(context).repository.holding()))
             IconButton(
               iconSize: 28,
               tooltip: l.deleteVineyard,

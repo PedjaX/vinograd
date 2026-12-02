@@ -73,14 +73,14 @@ func TestParcelAndJournal(t *testing.T) {
 	if p3, _ := s.EnsureParcel(ctx, "ST"); p3.ParcelLat == nil || *p3.ParcelLat != 45.1 {
 		t.Fatalf("position from cadastral parcel: %+v", p3)
 	}
-	if err := s.DeleteParcel(ctx, p.VineyardID, p.ID); err != ErrMainParcel {
-		t.Fatalf("delete main = %v", err)
-	}
 	if err := s.DeleteParcel(ctx, p.VineyardID, second); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.DeleteParcel(ctx, p.VineyardID+1, p.ID); err != ErrNotFound {
 		t.Fatalf("other vineyard = %v", err)
+	}
+	if err := s.DeleteParcel(ctx, p.VineyardID, p.ID); err != ErrMainParcel {
+		t.Fatalf("delete the only vineyard = %v", err)
 	}
 
 	d := time.Date(2026, 5, 1, 0, 0, 0, 0, time.UTC)
@@ -112,5 +112,27 @@ func TestParcelAndJournal(t *testing.T) {
 	}
 	if es, _ := s.Journal(ctx, p.ID); len(es) != 1 {
 		t.Fatalf("after delete = %+v", es)
+	}
+
+	// Deleting the station's vineyard moves the station and the journal to the next one.
+	third, err := s.SaveParcel(ctx, p.VineyardID, ParcelDetail{Name: "Pored kuće", RowSpacingM: 2.5, Rows: []Row{{LengthM: 60}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DeleteParcel(ctx, p.VineyardID, p.ID); err != nil {
+		t.Fatalf("delete main = %v", err)
+	}
+	moved, err := s.EnsureParcel(ctx, "ST")
+	if err != nil || moved.ID != third || moved.VineyardID != p.VineyardID {
+		t.Fatalf("station parcel after delete = %+v, %v", moved, err)
+	}
+	if es, _ := s.Journal(ctx, third); len(es) != 1 {
+		t.Fatalf("journal after moving = %+v", es)
+	}
+	if v, _ := s.Vineyard(ctx, p.VineyardID); len(v.Parcels) != 1 || !v.Parcels[0].Main || v.Parcels[0].Name != "Pored kuće" {
+		t.Fatalf("vineyard after moving = %+v", v)
+	}
+	if err := s.DeleteParcel(ctx, p.VineyardID, third); err != ErrMainParcel {
+		t.Fatalf("delete last = %v", err)
 	}
 }

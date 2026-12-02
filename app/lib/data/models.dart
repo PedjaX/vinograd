@@ -576,6 +576,7 @@ class Vineyard {
     double? headlandEndM,
     double? Function()? passageAtM,
     double? Function()? passageWidthM,
+    bool? main,
   }) =>
       Vineyard(
         id: id != null ? id() : this.id,
@@ -585,7 +586,7 @@ class Vineyard {
         vineSpacingM: vineSpacingM ?? this.vineSpacingM,
         varieties: varieties ?? this.varieties,
         rows: rows ?? this.rows,
-        main: main,
+        main: main ?? this.main,
         boundary: boundary ?? this.boundary,
         boundaryMode: boundaryMode ?? this.boundaryMode,
         rowBearingDeg: rowBearingDeg != null ? rowBearingDeg() : this.rowBearingDeg,
