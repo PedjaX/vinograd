@@ -46,6 +46,7 @@ extension Labels on AppLocalizations {
 
   String phase(String code) => switch (code) {
         Phases.budbreak => phaseBudbreak,
+        Phases.shoots => phaseShoots,
         Phases.flowering => phaseFlowering,
         Phases.fruitSet => phaseFruitSet,
         Phases.veraison => phaseVeraison,
@@ -53,9 +54,28 @@ extension Labels on AppLocalizations {
         _ => code,
       };
 
+  /// Pravac reda, ceo naziv.
+  String orientation(String code) => switch (code) {
+        Orientations.northSouth => orientNs,
+        Orientations.northeastSouthwest => orientNesw,
+        Orientations.eastWest => orientEw,
+        Orientations.southeastNorthwest => orientSenw,
+        _ => orientationUnknown,
+      };
+
+  /// Pravac reda, skraćeno (S–J).
+  String orientationShort(String code) => switch (code) {
+        Orientations.northSouth => orientNsShort,
+        Orientations.northeastSouthwest => orientNeswShort,
+        Orientations.eastWest => orientEwShort,
+        Orientations.southeastNorthwest => orientSenwShort,
+        _ => '',
+      };
+
   /// Na šta paziti u fazi.
   String phaseTip(String code) => switch (code) {
         Phases.budbreak => tipBudbreak,
+        Phases.shoots => tipShoots,
         Phases.flowering => tipFlowering,
         Phases.fruitSet => tipFruitSet,
         Phases.veraison => tipVeraison,

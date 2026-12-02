@@ -21,17 +21,51 @@ import (
 )
 
 type fakeStore struct {
-	hours   []models.Hour
-	entries []journal.Entry
-	parcel  store.Parcel
-	nextID  int
+	hours    []models.Hour
+	entries  []journal.Entry
+	parcel   store.Parcel
+	vineyard store.Vineyard
+	nextID   int
+}
+
+func (f *fakeStore) Vineyard(context.Context, int64) (store.Vineyard, error) { return f.vineyard, nil }
+func (f *fakeStore) RenameVineyard(_ context.Context, _ int64, name string) error {
+	f.vineyard.Name = name
+	return nil
+}
+func (f *fakeStore) SaveParcel(_ context.Context, _ int64, p store.ParcelDetail) (int64, error) {
+	if p.ID == 0 {
+		f.nextID++
+		p.ID = int64(100 + f.nextID)
+		f.vineyard.Parcels = append(f.vineyard.Parcels, p)
+		return p.ID, nil
+	}
+	for i := range f.vineyard.Parcels {
+		if f.vineyard.Parcels[i].ID == p.ID {
+			p.Main = f.vineyard.Parcels[i].Main
+			f.vineyard.Parcels[i] = p
+			return p.ID, nil
+		}
+	}
+	return 0, store.ErrNotFound
+}
+func (f *fakeStore) DeleteParcel(_ context.Context, _, id int64) error {
+	for i, p := range f.vineyard.Parcels {
+		if p.ID == id {
+			if p.Main {
+				return store.ErrMainParcel
+			}
+			f.vineyard.Parcels = append(f.vineyard.Parcels[:i], f.vineyard.Parcels[i+1:]...)
+			return nil
+		}
+	}
+	return store.ErrNotFound
 }
 
 func (f *fakeStore) FirstStation(context.Context) (string, error) { return "ST", nil }
 func (f *fakeStore) EnsureParcel(context.Context, string) (store.Parcel, error) {
 	return f.parcel, nil
 }
-func (f *fakeStore) UpdateParcel(_ context.Context, p store.Parcel) error { f.parcel = p; return nil }
 func (f *fakeStore) Journal(context.Context, int64) ([]journal.Entry, error) {
 	return f.entries, nil
 }
@@ -80,7 +114,8 @@ func setup(t *testing.T) (*Server, *fakeStore) {
 	t.Helper()
 	now := time.Date(2026, 6, 10, 12, 30, 0, 0, loc)
 	lat, lon := 45.1, 19.8
-	fs := &fakeStore{parcel: store.Parcel{ID: 1, Name: "Moj vinograd", StationID: "ST", Varieties: []string{"Panonija"}, Lat: &lat, Lon: &lon}}
+	fs := &fakeStore{parcel: store.Parcel{ID: 1, VineyardID: 1, Name: "Moj vinograd", StationID: "ST", Lat: &lat, Lon: &lon},
+		vineyard: store.Vineyard{ID: 1, Name: "Moj vinograd", Parcels: []store.ParcelDetail{{ID: 1, Name: "Parcela 1", Main: true, Varieties: []string{"Panonija"}}}}}
 	start := now.Add(-10 * 24 * time.Hour).Truncate(time.Hour)
 	for h := start; h.Before(now); h = h.Add(time.Hour) {
 		hr := models.NaNHour(h.UTC())
@@ -175,8 +210,64 @@ func TestTodayAndJournal(t *testing.T) {
 	if rec := do(t, h, "DELETE", "/api/journal/"+es[0].ID, ""); rec.Code != 204 {
 		t.Fatalf("delete: %d", rec.Code)
 	}
-	if rec := do(t, h, "PUT", "/api/parcel", `{"name":"Zapadna","rows":34,"row_length_m":100,"row_spacing_m":2.5}`); rec.Code != 200 || !strings.Contains(rec.Body.String(), "Zapadna") {
-		t.Fatalf("put parcel: %d %s", rec.Code, rec.Body)
+}
+
+func TestVineyard(t *testing.T) {
+	s, _ := setup(t)
+	h := s.Handler()
+	// 30 rows given by vines (80 × 1.25 m = 100 m) and 4 rows by length; spacing 2.5 m.
+	rows := []string{}
+	for i := 0; i < 30; i++ {
+		rows = append(rows, `{"variety":"Panonija","vines":80,"orientation":"ns","elev_start_m":120,"elev_end_m":131}`)
+	}
+	for i := 0; i < 4; i++ {
+		rows = append(rows, `{"variety":"Sremska  zelenika","length_m":100,"orientation":"ns"}`)
+	}
+	body := `{"name":" Gornji ","row_spacing_m":2.5,"vine_spacing_m":1.25,"varieties":["Panonija"],
+		"cadastral":[{"municipality":"Irig","number":"512/3","area_m2":6000,"lat":45.1,"lon":19.86},{"municipality":"Irig","number":"513","area_m2":3200}],
+		"rows":[` + strings.Join(rows, ",") + `]}`
+	rec := do(t, h, "PUT", "/api/parcels/1", body)
+	var v VineyardJSON
+	json.Unmarshal(rec.Body.Bytes(), &v)
+	if rec.Code != 200 || len(v.Parcels) != 1 {
+		t.Fatalf("put: %d %s", rec.Code, rec.Body)
+	}
+	p := v.Parcels[0]
+	if p.Name != "Gornji" || p.AreaHa != 0.85 || p.CadastralAreaHa != 0.92 || p.WidthM != 85 || p.AvgRowLengthM != 100 ||
+		p.Vines != 34*80 || p.Rows[30].Variety != "Sremska zelenika" || len(p.Cadastral) != 2 || !p.Main {
+		t.Fatalf("parcel = %+v", p)
+	}
+
+	rec = do(t, h, "POST", "/api/parcels", `{"name":"Donji","row_spacing_m":3,"rows":[{"length_m":50},{"length_m":70}]}`)
+	json.Unmarshal(rec.Body.Bytes(), &v)
+	if rec.Code != 200 || len(v.Parcels) != 2 || v.Parcels[1].AreaHa != 0.036 {
+		t.Fatalf("add: %d %s", rec.Code, rec.Body)
+	}
+	var sum ParcelJSON
+	json.Unmarshal(do(t, h, "GET", "/api/parcel", "").Body.Bytes(), &sum)
+	if sum.AreaHa != 0.886 || sum.CadastralAreaHa != 0.92 || sum.Rows != 36 || sum.Parcels != 2 {
+		t.Fatalf("summary = %+v", sum)
+	}
+	if rec := do(t, h, "DELETE", "/api/parcels/1", ""); rec.Code != 409 {
+		t.Fatalf("deleting the station's vineyard: %d", rec.Code)
+	}
+	if rec := do(t, h, "DELETE", "/api/parcels/"+strconv.FormatInt(v.Parcels[1].ID, 10), ""); rec.Code != 200 {
+		t.Fatalf("delete: %d", rec.Code)
+	}
+	if rec := do(t, h, "PUT", "/api/vineyard", `{"name":"Posed"}`); rec.Code != 200 || !strings.Contains(rec.Body.String(), `"Posed"`) {
+		t.Fatalf("rename: %d %s", rec.Code, rec.Body)
+	}
+	for _, bad := range []string{
+		`{"name":""}`,
+		`{"name":"A","row_spacing_m":250}`,
+		`{"name":"A","rows":[{"vines":10}]}`, // vines without vine spacing
+		`{"name":"A","rows":[{"length_m":10,"orientation":"up"}]}`,
+		`{"name":"A","cadastral":[{"lat":45}]}`,
+		`{"name":"A","cadastral":[{"lat":95,"lon":19}]}`,
+	} {
+		if rec := do(t, h, "POST", "/api/parcels", bad); rec.Code != 400 {
+			t.Errorf("POST %s = %d, want 400", bad, rec.Code)
+		}
 	}
 }
 

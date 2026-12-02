@@ -4,7 +4,7 @@
   "navToday": "Danas",
   "navLog": "Upiši",
   "navJournal": "Dnevnik",
-  "navParcel": "Parcela",
+  "navParcel": "Vinograd",
   "back": "Nazad",
   "todayDo": "Danas uradi",
   "done": "Urađeno",
@@ -519,5 +519,255 @@
     }
   },
   "noForecast": "Prognoza",
-  "forecastMissing": "Prognoza trenutno nije dostupna. Proverite internet vezu računara."
+  "forecastMissing": "Prognoza trenutno nije dostupna. Proverite internet vezu računara.",
+  "phaseShoots": "Lastari 10 cm",
+  "tipShoots": "Lastari od 10 cm su osetljivi na plamenjaču: kiša od 10 mm pri 10 °C može da izazove prvu zarazu (pravilo 3-10).",
+  "noPhasesYet": "Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Parcela.",
+  "phasesThisSeason": "Fenofaze, sezona {year}",
+  "@phasesThisSeason": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "phasesWhy": "Dodirnite fazu i označite dan kada je počela. Od faza zavise procena bolesti i saveti.",
+  "phaseNotMarked": "nije označeno",
+  "phaseMarkedOn": "Upisano: {phase}, {date}",
+  "@phaseMarkedOn": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "phaseStartedOn": "Počela je {date}. Izaberite drugi dan ako treba ispraviti.",
+  "@phaseStartedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "phaseWhenStarted": "Kada je počela?",
+  "shootsHint": "Označite dan kada su lastari dugi oko 10 cm (3 do 4 lista).",
+  "otherDay": "Drugi dan…",
+  "phaseRemove": "Obriši oznaku",
+  "phaseRemoved": "Obrisana oznaka: {phase}",
+  "@phaseRemoved": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "areaNotEntered": "Upišite redove i razmak",
+  "noVarieties": "Još nema upisanih sorti.",
+  "cadastralMunicipalityShort": "KO {name}",
+  "@cadastralMunicipalityShort": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "openInMaps": "Otvori u Google mapama",
+  "fixFields": "Proverite polja označena crveno.",
+  "badNumber": "Upišite broj, na primer 2,5",
+  "rowsUnit": "redova",
+  "rowLength": "Dužina jednog reda",
+  "rowSpacing": "Razmak između redova",
+  "rowSpacingHint": "na primer 2,5",
+  "vineSpacing": "Razmak čokota u redu",
+  "optional": "nije obavezno",
+  "removeVariety": "Ukloni sortu",
+  "addVariety": "Nova sorta",
+  "addVarietyHint": "na primer Tamjanika",
+  "add": "Dodaj",
+  "cadastralMunicipality": "Katastarska opština",
+  "cadastralMunicipalityHint": "na primer Sremski Karlovci",
+  "cadastralNumber": "Broj katastarske parcele",
+  "coordinates": "Koordinate sa Google mapa",
+  "coordinatesHelp": "Telefon: u Google mapama dugo pritisnite sredinu parcele i kopirajte brojeve iz polja za pretragu. Računar: desni klik na parcelu, pa klik na brojeve. Zatim ih nalepite ovde.",
+  "coordinatesInvalid": "Ne prepoznajem koordinate. Primer: 45.17950, 19.93060",
+  "checkOnMap": "Proveri na mapi",
+  "cadastreNote": "Granice parcela iz katastra za sada ne mogu da se preuzmu same, jer RGZ nema javni servis za to. Površinu prepišite iz lista nepokretnosti, a položaj iz Google mapa.",
+  "renameHolding": "Promeni naziv poseda",
+  "holdingName": "Naziv poseda",
+  "planted": "Zasađeno",
+  "ofCadastral": "od {ha} ha parcela ({percent}%)",
+  "@ofCadastral": {
+    "placeholders": {
+      "ha": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "rowsCount": "{n, plural, one{{n} red} few{{n} reda} other{{n} redova}}",
+  "@rowsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "vinesCount": "{n, plural, one{{n} čokot} few{{n} čokota} other{{n} čokota}}",
+  "@vinesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "vineyardsSection": "Vinogradi",
+  "addVineyard": "Dodaj vinograd",
+  "editVineyard": "Vinograd",
+  "deleteVineyard": "Obriši vinograd",
+  "deleteVineyardQuestion": "Obrisati vinograd „{name}“?",
+  "@deleteVineyardQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteVineyardHint": "Brišu se njegovi redovi i parcele. Dnevnik ostaje.",
+  "cancel": "Odustani",
+  "delete": "Obriši",
+  "vineyardDeleted": "Vinograd je obrisan",
+  "vineyardSaved": "Vinograd je sačuvan",
+  "noCadastralShort": "Katastarske parcele nisu upisane",
+  "vineyardName": "Naziv vinograda",
+  "vineyardNameHint": "na primer Vinograd kod kuće",
+  "nameRequired": "Upišite naziv.",
+  "spacingSection": "Razmaci",
+  "vineSpacingHint": "na primer 1,2",
+  "rowsSection": "Redovi ({n})",
+  "@rowsSection": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noRows": "Još nema upisanih redova. Redove sa istim podacima upišite odjednom.",
+  "rowSingle": "Red {n}",
+  "@rowSingle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rowRange": "Redovi {from}–{to}",
+  "@rowRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "addRows": "Dodaj redove",
+  "editRows": "Izmeni redove",
+  "cadastralSection": "Katastarske parcele",
+  "noCadastral": "Upišite parcele na kojima je vinograd, sa površinom iz katastra, da bi se videlo koliko je zasađeno.",
+  "addCadastral": "Dodaj katastarsku parcelu",
+  "cadastralParcel": "Katastarska parcela",
+  "cadastralUnnamed": "Parcela bez broja",
+  "removeCadastral": "Ukloni parcelu",
+  "cadastralArea": "Površina parcele",
+  "cadastralAreaHint": "Iz lista nepokretnosti, u kvadratnim metrima (1 ar = 100 m², 1 ha = 10.000 m²).",
+  "areaM2": "{m2} m²",
+  "@areaM2": {
+    "placeholders": {
+      "m2": {
+        "type": "String"
+      }
+    }
+  },
+  "sizeRows": "Redova",
+  "sizeVines": "Čokota",
+  "sizeLength": "Dužina (prosečan red)",
+  "sizeWidth": "Širina (redovi × razmak)",
+  "sizePlanted": "Zasađeno",
+  "sizeCadastral": "Površina parcela",
+  "plantedShare": "Vinograd zauzima {percent}% površine parcela.",
+  "@plantedShare": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "sizeHow": "Upišite razmak između redova i redove; dužina, širina i površina se računaju same.",
+  "rowNeedsLengthOrVines": "Upišite dužinu reda ili broj čokota.",
+  "rowNeedsVineSpacing": "Bez dužine reda treba upisati razmak čokota u redu (na prethodnom ekranu).",
+  "rowCountInvalid": "Upišite koliko redova dodajete (1 do 1000).",
+  "rowRangeInvalid": "Redovi moraju biti od 1 do {n}, a „od“ ne veći od „do“.",
+  "@rowRangeInvalid": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "computedLength": "Dužina reda: {m} m",
+  "@computedLength": {
+    "placeholders": {
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "computedVines": "{n, plural, one{U redu je oko {n} čokot} few{U redu su oko {n} čokota} other{U redu je oko {n} čokota}}",
+  "@computedVines": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "howManyRows": "Koliko redova",
+  "howManyRowsHint": "Redovi sa istim podacima upisuju se odjednom; kasnije svaki može da se izmeni.",
+  "fromRow": "Od reda",
+  "toRow": "Do reda",
+  "rangeHint": "Izmena važi za sve redove od–do. Za jedan red upišite isti broj u oba polja.",
+  "variety": "Sorta",
+  "varietyInRows": "Sorta u ovim redovima",
+  "rowSize": "Dužina reda",
+  "vinesPerRow": "Broj čokota u redu",
+  "lengthOrVinesHint": "Dovoljno je jedno: dužina se računa iz broja čokota × {spacing} m, i obrnuto.",
+  "@lengthOrVinesHint": {
+    "placeholders": {
+      "spacing": {
+        "type": "String"
+      }
+    }
+  },
+  "lengthOrVinesNoSpacing": "Upišite dužinu reda. Ako upišete razmak čokota, dovoljan je i broj čokota.",
+  "orientationSection": "Pravac reda",
+  "orientationUnknown": "ne znam",
+  "orientNs": "sever–jug",
+  "orientNesw": "severoistok–jugozapad",
+  "orientEw": "istok–zapad",
+  "orientSenw": "jugoistok–severozapad",
+  "orientNsShort": "S–J",
+  "orientNeswShort": "SI–JZ",
+  "orientEwShort": "I–Z",
+  "orientSenwShort": "JI–SZ",
+  "elevationSection": "Nadmorska visina",
+  "elevStart": "Početak reda",
+  "elevEnd": "Kraj reda",
+  "elevationHint": "U metrima; nije obavezno. Na Google mapama: sloj „Teren“ ili aplikacija za GPS.",
+  "deleteRows": "Obriši ove redove",
+  "apply": "Primeni"
 }

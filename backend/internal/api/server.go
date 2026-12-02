@@ -5,8 +5,12 @@
 //	GET    /api/journal        work log, newest first
 //	POST   /api/journal        add an entry
 //	DELETE /api/journal/{id}   remove an entry
-//	GET    /api/parcel         parcel, varieties, copper used this year
-//	PUT    /api/parcel         change name and dimensions
+//	GET    /api/parcel         vineyard summary: area, varieties, station, copper used this year
+//	GET    /api/vineyard       all parcels with location, varieties and rows
+//	PUT    /api/vineyard       rename the vineyard ({"name": ...})
+//	POST   /api/parcels        add a parcel (returns the vineyard)
+//	PUT    /api/parcels/{id}   change a parcel and its rows (returns the vineyard)
+//	DELETE /api/parcels/{id}   remove a parcel (not the station's)
 package api
 
 import (
@@ -26,7 +30,6 @@ import (
 	"vinograd/backend/internal/i18n"
 	"vinograd/backend/internal/journal"
 	"vinograd/backend/internal/models"
-	"vinograd/backend/internal/parcel"
 	"vinograd/backend/internal/store"
 )
 
@@ -34,7 +37,10 @@ import (
 type Store interface {
 	FirstStation(ctx context.Context) (string, error)
 	EnsureParcel(ctx context.Context, stationID string) (store.Parcel, error)
-	UpdateParcel(ctx context.Context, p store.Parcel) error
+	Vineyard(ctx context.Context, vineyardID int64) (store.Vineyard, error)
+	RenameVineyard(ctx context.Context, vineyardID int64, name string) error
+	SaveParcel(ctx context.Context, vineyardID int64, p store.ParcelDetail) (int64, error)
+	DeleteParcel(ctx context.Context, vineyardID, id int64) error
 	Journal(ctx context.Context, parcelID int64) ([]journal.Entry, error)
 	AddJournal(ctx context.Context, parcelID int64, e journal.Entry) (string, error)
 	DeleteJournal(ctx context.Context, parcelID int64, id string) error
@@ -68,7 +74,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/journal", s.addJournal)
 	mux.HandleFunc("DELETE /api/journal/{id}", s.deleteJournal)
 	mux.HandleFunc("GET /api/parcel", s.getParcel)
-	mux.HandleFunc("PUT /api/parcel", s.putParcel)
+	mux.HandleFunc("GET /api/vineyard", s.getVineyard)
+	mux.HandleFunc("PUT /api/vineyard", s.putVineyard)
+	mux.HandleFunc("POST /api/parcels", s.saveParcel)
+	mux.HandleFunc("PUT /api/parcels/{id}", s.saveParcel)
+	mux.HandleFunc("DELETE /api/parcels/{id}", s.deleteParcel)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	if s.WebDir != "" {
 		mux.Handle("/", spa(s.WebDir))
@@ -181,10 +191,11 @@ func (s *Server) load(ctx context.Context, from time.Time) (data, error) {
 }
 
 func (s *Server) forecast(ctx context.Context, p store.Parcel) []forecast.Day {
-	if s.Forecast == nil || p.Lat == nil || p.Lon == nil {
+	lat, lon := p.Position()
+	if s.Forecast == nil || lat == nil || lon == nil {
 		return nil
 	}
-	fc, err := s.Forecast.Get(ctx, *p.Lat, *p.Lon, s.Loc)
+	fc, err := s.Forecast.Get(ctx, *lat, *lon, s.Loc)
 	if err != nil {
 		s.logf("forecast: %v", err)
 		return nil
@@ -202,7 +213,8 @@ func (s *Server) weather(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, buildWeather(d.now, s.Loc, d.parcel.StationID, d.hours, d.last, d.parcel.Lat, s.forecast(r.Context(), d.parcel)))
+	lat, _ := d.parcel.Position()
+	writeJSON(w, http.StatusOK, buildWeather(d.now, s.Loc, d.parcel.StationID, d.hours, d.last, lat, s.forecast(r.Context(), d.parcel)))
 }
 
 // ---------------------------------------------------------------------------
@@ -325,91 +337,6 @@ func (s *Server) deleteJournal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
-}
-
-// ---------------------------------------------------------------------------
-// Parcel
-
-// ParcelJSON is the parcel screen.
-type ParcelJSON struct {
-	Name            string   `json:"name"`
-	Rows            int      `json:"rows"`
-	RowLengthM      float64  `json:"row_length_m"`
-	RowSpacingM     float64  `json:"row_spacing_m"`
-	Varieties       []string `json:"varieties"`
-	StationID       string   `json:"station_id"`
-	LastDataMinutes int      `json:"last_data_minutes"`
-	CopperUsedKgHa  float64  `json:"copper_used_kg_ha"` // this calendar year
-	CopperLimitKgHa float64  `json:"copper_limit_kg_ha"`
-	Copper7yKgHa    float64  `json:"copper_7y_kg_ha"` // used in the 7-year window
-}
-
-func copperApps(es []journal.Entry) []parcel.CopperApplication {
-	var out []parcel.CopperApplication
-	for _, e := range es {
-		for _, p := range e.Products {
-			if p.CopperShare > 0 {
-				out = append(out, parcel.CopperApplication{Date: e.Start, ProductKgHa: p.DoseHa, CopperShare: p.CopperShare})
-			}
-		}
-	}
-	return out
-}
-
-func (s *Server) getParcel(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	p, err := s.parcel(ctx)
-	if err != nil {
-		s.fail(w, err)
-		return
-	}
-	es, err := s.DB.Journal(ctx, p.ID)
-	if err != nil {
-		s.fail(w, err)
-		return
-	}
-	now := s.now()
-	out := ParcelJSON{Name: p.Name, Rows: p.Rows, RowLengthM: p.RowLengthM, RowSpacingM: p.RowSpacingM,
-		Varieties: p.Varieties, StationID: p.StationID, LastDataMinutes: -1,
-		CopperLimitKgHa: parcel.CopperLimitKgHa / parcel.CopperWindow}
-	if last, err := s.DB.LastMeasurement(ctx, p.StationID); err == nil && !last.IsZero() {
-		out.LastDataMinutes = int(now.Sub(last).Minutes())
-	}
-	apps := copperApps(es)
-	for _, a := range apps {
-		if a.Date.In(s.Loc).Year() == now.In(s.Loc).Year() {
-			out.CopperUsedKgHa += a.CopperKgHa()
-		}
-	}
-	out.CopperUsedKgHa = r2(out.CopperUsedKgHa)
-	out.Copper7yKgHa = r2(parcel.CopperUsedKgHa(apps, now))
-	if out.Varieties == nil {
-		out.Varieties = []string{}
-	}
-	writeJSON(w, http.StatusOK, out)
-}
-
-func (s *Server) putParcel(w http.ResponseWriter, r *http.Request) {
-	var in ParcelJSON
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&in); err != nil {
-		badRequest(w, err)
-		return
-	}
-	if strings.TrimSpace(in.Name) == "" || in.Rows < 0 || in.RowLengthM < 0 || in.RowSpacingM < 0 {
-		badRequest(w, errors.New("parcel: name required, dimensions must not be negative"))
-		return
-	}
-	p, err := s.parcel(r.Context())
-	if err != nil {
-		s.fail(w, err)
-		return
-	}
-	p.Name, p.Rows, p.RowLengthM, p.RowSpacingM = strings.TrimSpace(in.Name), in.Rows, in.RowLengthM, in.RowSpacingM
-	if err := s.DB.UpdateParcel(r.Context(), p); err != nil {
-		s.fail(w, err)
-		return
-	}
-	s.getParcel(w, r)
 }
 
 // rainBetween sums measured rain between two times.

@@ -123,7 +123,7 @@ abstract class AppLocalizations {
   /// No description provided for @navParcel.
   ///
   /// In sr, this message translates to:
-  /// **'Parcela'**
+  /// **'Vinograd'**
   String get navParcel;
 
   /// No description provided for @back.
@@ -1259,6 +1259,696 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Prognoza trenutno nije dostupna. Proverite internet vezu računara.'**
   String get forecastMissing;
+
+  /// No description provided for @phaseShoots.
+  ///
+  /// In sr, this message translates to:
+  /// **'Lastari 10 cm'**
+  String get phaseShoots;
+
+  /// No description provided for @tipShoots.
+  ///
+  /// In sr, this message translates to:
+  /// **'Lastari od 10 cm su osetljivi na plamenjaču: kiša od 10 mm pri 10 °C može da izazove prvu zarazu (pravilo 3-10).'**
+  String get tipShoots;
+
+  /// No description provided for @noPhasesYet.
+  ///
+  /// In sr, this message translates to:
+  /// **'Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Parcela.'**
+  String get noPhasesYet;
+
+  /// No description provided for @phasesThisSeason.
+  ///
+  /// In sr, this message translates to:
+  /// **'Fenofaze, sezona {year}'**
+  String phasesThisSeason(String year);
+
+  /// No description provided for @phasesWhy.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dodirnite fazu i označite dan kada je počela. Od faza zavise procena bolesti i saveti.'**
+  String get phasesWhy;
+
+  /// No description provided for @phaseNotMarked.
+  ///
+  /// In sr, this message translates to:
+  /// **'nije označeno'**
+  String get phaseNotMarked;
+
+  /// No description provided for @phaseMarkedOn.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upisano: {phase}, {date}'**
+  String phaseMarkedOn(String phase, String date);
+
+  /// No description provided for @phaseStartedOn.
+  ///
+  /// In sr, this message translates to:
+  /// **'Počela je {date}. Izaberite drugi dan ako treba ispraviti.'**
+  String phaseStartedOn(String date);
+
+  /// No description provided for @phaseWhenStarted.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kada je počela?'**
+  String get phaseWhenStarted;
+
+  /// No description provided for @shootsHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Označite dan kada su lastari dugi oko 10 cm (3 do 4 lista).'**
+  String get shootsHint;
+
+  /// No description provided for @otherDay.
+  ///
+  /// In sr, this message translates to:
+  /// **'Drugi dan…'**
+  String get otherDay;
+
+  /// No description provided for @phaseRemove.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obriši oznaku'**
+  String get phaseRemove;
+
+  /// No description provided for @phaseRemoved.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obrisana oznaka: {phase}'**
+  String phaseRemoved(String phase);
+
+  /// No description provided for @areaNotEntered.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upišite redove i razmak'**
+  String get areaNotEntered;
+
+  /// No description provided for @noVarieties.
+  ///
+  /// In sr, this message translates to:
+  /// **'Još nema upisanih sorti.'**
+  String get noVarieties;
+
+  /// No description provided for @cadastralMunicipalityShort.
+  ///
+  /// In sr, this message translates to:
+  /// **'KO {name}'**
+  String cadastralMunicipalityShort(String name);
+
+  /// No description provided for @openInMaps.
+  ///
+  /// In sr, this message translates to:
+  /// **'Otvori u Google mapama'**
+  String get openInMaps;
+
+  /// No description provided for @fixFields.
+  ///
+  /// In sr, this message translates to:
+  /// **'Proverite polja označena crveno.'**
+  String get fixFields;
+
+  /// No description provided for @badNumber.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upišite broj, na primer 2,5'**
+  String get badNumber;
+
+  /// No description provided for @rowsUnit.
+  ///
+  /// In sr, this message translates to:
+  /// **'redova'**
+  String get rowsUnit;
+
+  /// No description provided for @rowLength.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dužina jednog reda'**
+  String get rowLength;
+
+  /// No description provided for @rowSpacing.
+  ///
+  /// In sr, this message translates to:
+  /// **'Razmak između redova'**
+  String get rowSpacing;
+
+  /// No description provided for @rowSpacingHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'na primer 2,5'**
+  String get rowSpacingHint;
+
+  /// No description provided for @vineSpacing.
+  ///
+  /// In sr, this message translates to:
+  /// **'Razmak čokota u redu'**
+  String get vineSpacing;
+
+  /// No description provided for @optional.
+  ///
+  /// In sr, this message translates to:
+  /// **'nije obavezno'**
+  String get optional;
+
+  /// No description provided for @removeVariety.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ukloni sortu'**
+  String get removeVariety;
+
+  /// No description provided for @addVariety.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nova sorta'**
+  String get addVariety;
+
+  /// No description provided for @addVarietyHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'na primer Tamjanika'**
+  String get addVarietyHint;
+
+  /// No description provided for @add.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dodaj'**
+  String get add;
+
+  /// No description provided for @cadastralMunicipality.
+  ///
+  /// In sr, this message translates to:
+  /// **'Katastarska opština'**
+  String get cadastralMunicipality;
+
+  /// No description provided for @cadastralMunicipalityHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'na primer Sremski Karlovci'**
+  String get cadastralMunicipalityHint;
+
+  /// No description provided for @cadastralNumber.
+  ///
+  /// In sr, this message translates to:
+  /// **'Broj katastarske parcele'**
+  String get cadastralNumber;
+
+  /// No description provided for @coordinates.
+  ///
+  /// In sr, this message translates to:
+  /// **'Koordinate sa Google mapa'**
+  String get coordinates;
+
+  /// No description provided for @coordinatesHelp.
+  ///
+  /// In sr, this message translates to:
+  /// **'Telefon: u Google mapama dugo pritisnite sredinu parcele i kopirajte brojeve iz polja za pretragu. Računar: desni klik na parcelu, pa klik na brojeve. Zatim ih nalepite ovde.'**
+  String get coordinatesHelp;
+
+  /// No description provided for @coordinatesInvalid.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ne prepoznajem koordinate. Primer: 45.17950, 19.93060'**
+  String get coordinatesInvalid;
+
+  /// No description provided for @checkOnMap.
+  ///
+  /// In sr, this message translates to:
+  /// **'Proveri na mapi'**
+  String get checkOnMap;
+
+  /// No description provided for @cadastreNote.
+  ///
+  /// In sr, this message translates to:
+  /// **'Granice parcela iz katastra za sada ne mogu da se preuzmu same, jer RGZ nema javni servis za to. Površinu prepišite iz lista nepokretnosti, a položaj iz Google mapa.'**
+  String get cadastreNote;
+
+  /// No description provided for @renameHolding.
+  ///
+  /// In sr, this message translates to:
+  /// **'Promeni naziv poseda'**
+  String get renameHolding;
+
+  /// No description provided for @holdingName.
+  ///
+  /// In sr, this message translates to:
+  /// **'Naziv poseda'**
+  String get holdingName;
+
+  /// No description provided for @planted.
+  ///
+  /// In sr, this message translates to:
+  /// **'Zasađeno'**
+  String get planted;
+
+  /// No description provided for @ofCadastral.
+  ///
+  /// In sr, this message translates to:
+  /// **'od {ha} ha parcela ({percent}%)'**
+  String ofCadastral(String ha, String percent);
+
+  /// No description provided for @rowsCount.
+  ///
+  /// In sr, this message translates to:
+  /// **'{n, plural, one{{n} red} few{{n} reda} other{{n} redova}}'**
+  String rowsCount(int n);
+
+  /// No description provided for @vinesCount.
+  ///
+  /// In sr, this message translates to:
+  /// **'{n, plural, one{{n} čokot} few{{n} čokota} other{{n} čokota}}'**
+  String vinesCount(int n);
+
+  /// No description provided for @vineyardsSection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vinogradi'**
+  String get vineyardsSection;
+
+  /// No description provided for @addVineyard.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dodaj vinograd'**
+  String get addVineyard;
+
+  /// No description provided for @editVineyard.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vinograd'**
+  String get editVineyard;
+
+  /// No description provided for @deleteVineyard.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obriši vinograd'**
+  String get deleteVineyard;
+
+  /// No description provided for @deleteVineyardQuestion.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obrisati vinograd „{name}“?'**
+  String deleteVineyardQuestion(String name);
+
+  /// No description provided for @deleteVineyardHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Brišu se njegovi redovi i parcele. Dnevnik ostaje.'**
+  String get deleteVineyardHint;
+
+  /// No description provided for @cancel.
+  ///
+  /// In sr, this message translates to:
+  /// **'Odustani'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obriši'**
+  String get delete;
+
+  /// No description provided for @vineyardDeleted.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vinograd je obrisan'**
+  String get vineyardDeleted;
+
+  /// No description provided for @vineyardSaved.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vinograd je sačuvan'**
+  String get vineyardSaved;
+
+  /// No description provided for @noCadastralShort.
+  ///
+  /// In sr, this message translates to:
+  /// **'Katastarske parcele nisu upisane'**
+  String get noCadastralShort;
+
+  /// No description provided for @vineyardName.
+  ///
+  /// In sr, this message translates to:
+  /// **'Naziv vinograda'**
+  String get vineyardName;
+
+  /// No description provided for @vineyardNameHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'na primer Vinograd kod kuće'**
+  String get vineyardNameHint;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upišite naziv.'**
+  String get nameRequired;
+
+  /// No description provided for @spacingSection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Razmaci'**
+  String get spacingSection;
+
+  /// No description provided for @vineSpacingHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'na primer 1,2'**
+  String get vineSpacingHint;
+
+  /// No description provided for @rowsSection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Redovi ({n})'**
+  String rowsSection(int n);
+
+  /// No description provided for @noRows.
+  ///
+  /// In sr, this message translates to:
+  /// **'Još nema upisanih redova. Redove sa istim podacima upišite odjednom.'**
+  String get noRows;
+
+  /// No description provided for @rowSingle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Red {n}'**
+  String rowSingle(int n);
+
+  /// No description provided for @rowRange.
+  ///
+  /// In sr, this message translates to:
+  /// **'Redovi {from}–{to}'**
+  String rowRange(int from, int to);
+
+  /// No description provided for @addRows.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dodaj redove'**
+  String get addRows;
+
+  /// No description provided for @editRows.
+  ///
+  /// In sr, this message translates to:
+  /// **'Izmeni redove'**
+  String get editRows;
+
+  /// No description provided for @cadastralSection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Katastarske parcele'**
+  String get cadastralSection;
+
+  /// No description provided for @noCadastral.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upišite parcele na kojima je vinograd, sa površinom iz katastra, da bi se videlo koliko je zasađeno.'**
+  String get noCadastral;
+
+  /// No description provided for @addCadastral.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dodaj katastarsku parcelu'**
+  String get addCadastral;
+
+  /// No description provided for @cadastralParcel.
+  ///
+  /// In sr, this message translates to:
+  /// **'Katastarska parcela'**
+  String get cadastralParcel;
+
+  /// No description provided for @cadastralUnnamed.
+  ///
+  /// In sr, this message translates to:
+  /// **'Parcela bez broja'**
+  String get cadastralUnnamed;
+
+  /// No description provided for @removeCadastral.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ukloni parcelu'**
+  String get removeCadastral;
+
+  /// No description provided for @cadastralArea.
+  ///
+  /// In sr, this message translates to:
+  /// **'Površina parcele'**
+  String get cadastralArea;
+
+  /// No description provided for @cadastralAreaHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Iz lista nepokretnosti, u kvadratnim metrima (1 ar = 100 m², 1 ha = 10.000 m²).'**
+  String get cadastralAreaHint;
+
+  /// No description provided for @areaM2.
+  ///
+  /// In sr, this message translates to:
+  /// **'{m2} m²'**
+  String areaM2(String m2);
+
+  /// No description provided for @sizeRows.
+  ///
+  /// In sr, this message translates to:
+  /// **'Redova'**
+  String get sizeRows;
+
+  /// No description provided for @sizeVines.
+  ///
+  /// In sr, this message translates to:
+  /// **'Čokota'**
+  String get sizeVines;
+
+  /// No description provided for @sizeLength.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dužina (prosečan red)'**
+  String get sizeLength;
+
+  /// No description provided for @sizeWidth.
+  ///
+  /// In sr, this message translates to:
+  /// **'Širina (redovi × razmak)'**
+  String get sizeWidth;
+
+  /// No description provided for @sizePlanted.
+  ///
+  /// In sr, this message translates to:
+  /// **'Zasađeno'**
+  String get sizePlanted;
+
+  /// No description provided for @sizeCadastral.
+  ///
+  /// In sr, this message translates to:
+  /// **'Površina parcela'**
+  String get sizeCadastral;
+
+  /// No description provided for @plantedShare.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vinograd zauzima {percent}% površine parcela.'**
+  String plantedShare(String percent);
+
+  /// No description provided for @sizeHow.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upišite razmak između redova i redove; dužina, širina i površina se računaju same.'**
+  String get sizeHow;
+
+  /// No description provided for @rowNeedsLengthOrVines.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upišite dužinu reda ili broj čokota.'**
+  String get rowNeedsLengthOrVines;
+
+  /// No description provided for @rowNeedsVineSpacing.
+  ///
+  /// In sr, this message translates to:
+  /// **'Bez dužine reda treba upisati razmak čokota u redu (na prethodnom ekranu).'**
+  String get rowNeedsVineSpacing;
+
+  /// No description provided for @rowCountInvalid.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upišite koliko redova dodajete (1 do 1000).'**
+  String get rowCountInvalid;
+
+  /// No description provided for @rowRangeInvalid.
+  ///
+  /// In sr, this message translates to:
+  /// **'Redovi moraju biti od 1 do {n}, a „od“ ne veći od „do“.'**
+  String rowRangeInvalid(int n);
+
+  /// No description provided for @computedLength.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dužina reda: {m} m'**
+  String computedLength(String m);
+
+  /// No description provided for @computedVines.
+  ///
+  /// In sr, this message translates to:
+  /// **'{n, plural, one{U redu je oko {n} čokot} few{U redu su oko {n} čokota} other{U redu je oko {n} čokota}}'**
+  String computedVines(int n);
+
+  /// No description provided for @howManyRows.
+  ///
+  /// In sr, this message translates to:
+  /// **'Koliko redova'**
+  String get howManyRows;
+
+  /// No description provided for @howManyRowsHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Redovi sa istim podacima upisuju se odjednom; kasnije svaki može da se izmeni.'**
+  String get howManyRowsHint;
+
+  /// No description provided for @fromRow.
+  ///
+  /// In sr, this message translates to:
+  /// **'Od reda'**
+  String get fromRow;
+
+  /// No description provided for @toRow.
+  ///
+  /// In sr, this message translates to:
+  /// **'Do reda'**
+  String get toRow;
+
+  /// No description provided for @rangeHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Izmena važi za sve redove od–do. Za jedan red upišite isti broj u oba polja.'**
+  String get rangeHint;
+
+  /// No description provided for @variety.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sorta'**
+  String get variety;
+
+  /// No description provided for @varietyInRows.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sorta u ovim redovima'**
+  String get varietyInRows;
+
+  /// No description provided for @rowSize.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dužina reda'**
+  String get rowSize;
+
+  /// No description provided for @vinesPerRow.
+  ///
+  /// In sr, this message translates to:
+  /// **'Broj čokota u redu'**
+  String get vinesPerRow;
+
+  /// No description provided for @lengthOrVinesHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dovoljno je jedno: dužina se računa iz broja čokota × {spacing} m, i obrnuto.'**
+  String lengthOrVinesHint(String spacing);
+
+  /// No description provided for @lengthOrVinesNoSpacing.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upišite dužinu reda. Ako upišete razmak čokota, dovoljan je i broj čokota.'**
+  String get lengthOrVinesNoSpacing;
+
+  /// No description provided for @orientationSection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Pravac reda'**
+  String get orientationSection;
+
+  /// No description provided for @orientationUnknown.
+  ///
+  /// In sr, this message translates to:
+  /// **'ne znam'**
+  String get orientationUnknown;
+
+  /// No description provided for @orientNs.
+  ///
+  /// In sr, this message translates to:
+  /// **'sever–jug'**
+  String get orientNs;
+
+  /// No description provided for @orientNesw.
+  ///
+  /// In sr, this message translates to:
+  /// **'severoistok–jugozapad'**
+  String get orientNesw;
+
+  /// No description provided for @orientEw.
+  ///
+  /// In sr, this message translates to:
+  /// **'istok–zapad'**
+  String get orientEw;
+
+  /// No description provided for @orientSenw.
+  ///
+  /// In sr, this message translates to:
+  /// **'jugoistok–severozapad'**
+  String get orientSenw;
+
+  /// No description provided for @orientNsShort.
+  ///
+  /// In sr, this message translates to:
+  /// **'S–J'**
+  String get orientNsShort;
+
+  /// No description provided for @orientNeswShort.
+  ///
+  /// In sr, this message translates to:
+  /// **'SI–JZ'**
+  String get orientNeswShort;
+
+  /// No description provided for @orientEwShort.
+  ///
+  /// In sr, this message translates to:
+  /// **'I–Z'**
+  String get orientEwShort;
+
+  /// No description provided for @orientSenwShort.
+  ///
+  /// In sr, this message translates to:
+  /// **'JI–SZ'**
+  String get orientSenwShort;
+
+  /// No description provided for @elevationSection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nadmorska visina'**
+  String get elevationSection;
+
+  /// No description provided for @elevStart.
+  ///
+  /// In sr, this message translates to:
+  /// **'Početak reda'**
+  String get elevStart;
+
+  /// No description provided for @elevEnd.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kraj reda'**
+  String get elevEnd;
+
+  /// No description provided for @elevationHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'U metrima; nije obavezno. Na Google mapama: sloj „Teren“ ili aplikacija za GPS.'**
+  String get elevationHint;
+
+  /// No description provided for @deleteRows.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obriši ove redove'**
+  String get deleteRows;
+
+  /// No description provided for @apply.
+  ///
+  /// In sr, this message translates to:
+  /// **'Primeni'**
+  String get apply;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -9,6 +9,7 @@ import '../l10n/labels.dart';
 import '../theme.dart';
 import '../widgets/charts.dart';
 import '../widgets/common.dart';
+import '../widgets/phase_sheet.dart';
 import '../widgets/responsive.dart';
 
 /// Vreme u vinogradu: kiša po periodima, kiša od prskanja, fenofaze,
@@ -189,92 +190,66 @@ class _PhasesCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionLabel(l.phasesSection),
-      Panel(
-        padding: EdgeInsets.zero,
-        child: Column(children: [
-          for (final (i, p) in phases.reversed.indexed)
-            InkWell(
-              onTap: () => showPhaseSheet(context, p),
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 72),
-                padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
-                decoration: BoxDecoration(
-                  color: p.ongoing ? AppColors.primarySoft : null,
-                  borderRadius: i == 0 ? const BorderRadius.vertical(top: Radius.circular(18)) : null,
-                  border: i < phases.length - 1 ? const Border(bottom: BorderSide(color: AppColors.divider)) : null,
-                ),
-                child: Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        Flexible(
-                          child:
-                              Text(l.phase(p.phase), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                        ),
-                        if (p.ongoing) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration:
-                                BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(999)),
-                            child: Text(l.phaseNow,
-                                style: const TextStyle(
-                                    color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1)),
-                          ),
-                        ],
-                      ]),
-                      Text(_range(l, p), style: _small),
-                    ]),
+      if (phases.isEmpty) Panel(child: Text(l.noPhasesYet, style: Theme.of(context).textTheme.bodyLarge)),
+      if (phases.isNotEmpty)
+        Panel(
+          padding: EdgeInsets.zero,
+          child: Column(children: [
+            for (final (i, p) in phases.reversed.indexed)
+              InkWell(
+                onTap: () => showPhaseSheet(context, p),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 72),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
+                  decoration: BoxDecoration(
+                    color: p.ongoing ? AppColors.primarySoft : null,
+                    borderRadius: i == 0 ? const BorderRadius.vertical(top: Radius.circular(18)) : null,
+                    border: i < phases.length - 1 ? const Border(bottom: BorderSide(color: AppColors.divider)) : null,
                   ),
-                  _MiniStat(icon: Icons.water_drop_outlined, value: l.millimeters(l.num0(p.stats.rainMm))),
-                  const SizedBox(width: 10),
-                  _MiniStat(icon: Icons.thermostat_rounded, value: l.degrees(l.num0(p.stats.tMean))),
-                  const Icon(Icons.chevron_right_rounded, size: 28, color: AppColors.muted),
-                ]),
+                  child: Row(children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Flexible(
+                            child: Text(l.phase(p.phase),
+                                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                          ),
+                          if (p.ongoing) ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration:
+                                  BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(999)),
+                              child: Text(l.phaseNow,
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1)),
+                            ),
+                          ],
+                        ]),
+                        Text(_range(l, p), style: _small),
+                      ]),
+                    ),
+                    _MiniStat(icon: Icons.water_drop_outlined, value: l.millimeters(l.num0(p.stats.rainMm))),
+                    const SizedBox(width: 10),
+                    _MiniStat(icon: Icons.thermostat_rounded, value: l.degrees(l.num0(p.stats.tMean))),
+                    const Icon(Icons.chevron_right_rounded, size: 28, color: AppColors.muted),
+                  ]),
+                ),
               ),
-            ),
-        ]),
-      ),
+          ]),
+        ),
       const SizedBox(height: 8),
       Text(l.phasesHint, style: const TextStyle(fontSize: 15, color: AppColors.muted)),
       const SizedBox(height: 12),
       OutlinedButton.icon(
         icon: const Icon(Icons.flag_outlined, color: AppColors.primary),
         label: Text(l.markPhase),
-        onPressed: () => _markPhase(context),
+        onPressed: () => showPhasePicker(context),
       ),
     ]);
-  }
-
-  void _markPhase(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final repo = AppScope.of(context).repository;
-    final messenger = ScaffoldMessenger.of(context);
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: AppColors.surface,
-      builder: (sheet) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text(l.markPhaseHint, style: Theme.of(context).textTheme.titleLarge),
-          ),
-          for (final ph in Phases.all)
-            ListTile(
-              minTileHeight: 60,
-              leading: const Icon(Icons.flag_outlined, size: 28, color: AppColors.primary),
-              title: Text(l.phase(ph), style: Theme.of(context).textTheme.titleMedium),
-              onTap: () {
-                Navigator.of(sheet).pop();
-                repo.markPhase(ph, w.today);
-                messenger.showSnackBar(SnackBar(content: Text(l.phaseMarked(l.phase(ph)))));
-              },
-            ),
-          const SizedBox(height: 8),
-        ]),
-      ),
-    );
   }
 }
 

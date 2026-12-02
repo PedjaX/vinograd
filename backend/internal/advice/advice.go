@@ -20,16 +20,17 @@ import (
 const (
 	PhaseDormant   = "mirovanje"
 	PhaseBudbreak  = "pupanje"
+	PhaseShoots    = "lastari" // shoots about 10 cm long (BBCH 12-13)
 	PhaseFlowering = "cvetanje"
 	PhaseFruitSet  = "zametanje"
 	PhaseVeraison  = "sarak"
 	PhaseHarvest   = "berba"
 )
 
-var phaseOrder = map[string]int{PhaseDormant: 0, PhaseBudbreak: 1, PhaseFlowering: 2, PhaseFruitSet: 3, PhaseVeraison: 4, PhaseHarvest: 5}
+var phaseOrder = map[string]int{PhaseDormant: 0, PhaseBudbreak: 1, PhaseShoots: 2, PhaseFlowering: 3, PhaseFruitSet: 4, PhaseVeraison: 5, PhaseHarvest: 6}
 
 // ShootGDD is the heat sum after budbreak at which shoots are taken to be 10 cm
-// long (for the 3-10 rule). An approximation until shoot length is logged.
+// long (for the 3-10 rule). Used only until the grower marks PhaseShoots.
 const ShootGDD = 60.0
 
 // Lookback is how much history the assessment reads.
@@ -94,6 +95,16 @@ const SulphurMaxTempC = 30.0
 // CopperReserveKgHa: below this remaining 7-year budget, copper is no longer proposed.
 const CopperReserveKgHa = 1.0
 
+// thisSeason: phase marks count only in the calendar year they were made, so
+// last year's harvest does not hide this spring's risk.
+func thisSeason(in Input, e journal.Entry) bool {
+	if in.Loc == nil {
+		in.Loc = time.UTC
+	}
+	return e.BlockID == in.BlockID && e.Phenophase != "" && !e.Start.After(in.Now) &&
+		e.Start.In(in.Loc).Year() == in.Now.In(in.Loc).Year()
+}
+
 func phaseOf(in Input) (string, time.Time) {
 	if in.Phase != "" {
 		return in.Phase, time.Time{}
@@ -101,7 +112,7 @@ func phaseOf(in Input) (string, time.Time) {
 	var best *journal.Entry
 	for i := range in.Journal {
 		e := &in.Journal[i]
-		if e.BlockID != in.BlockID || e.Phenophase == "" || e.Start.After(in.Now) {
+		if !thisSeason(in, *e) {
 			continue
 		}
 		if best == nil || e.Start.After(best.Start) {
@@ -117,11 +128,17 @@ func phaseOf(in Input) (string, time.Time) {
 func budbreakDate(in Input) time.Time {
 	var d time.Time
 	for _, e := range in.Journal {
-		if e.BlockID == in.BlockID && e.Phenophase == PhaseBudbreak && !e.Start.After(in.Now) && (d.IsZero() || e.Start.After(d)) {
+		if thisSeason(in, e) && e.Phenophase == PhaseBudbreak && (d.IsZero() || e.Start.After(d)) {
 			d = e.Start
 		}
 	}
 	return d
+}
+
+// shootsReady: shoots are 10 cm long once the grower marks it; until then it is
+// estimated from the heat sum after budbreak (no budbreak mark: assume they are).
+func shootsReady(in Input, phase string, gddSinceBudbreak float64) bool {
+	return phaseOrder[phase] >= phaseOrder[PhaseShoots] || budbreakDate(in).IsZero() || gddSinceBudbreak >= ShootGDD
 }
 
 func maxLevel(a, b models.Level) models.Level {
@@ -185,7 +202,7 @@ func Assess(in Input) Assessment {
 	recent := func(e models.Event) bool {
 		return e.End.After(in.Now.Add(-RecentEvent))
 	}
-	shootsReady := !budbreakDate(in).IsZero() && a.GDDSinceBudbreak >= ShootGDD || phaseOrder[phase] >= phaseOrder[PhaseFlowering] || budbreakDate(in).IsZero()
+	shootsReady := shootsReady(in, phase, a.GDDSinceBudbreak)
 
 	// --- Downy mildew -------------------------------------------------------
 	downy := DiseaseRisk{Disease: models.DiseaseDowny}

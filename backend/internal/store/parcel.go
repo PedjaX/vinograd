@@ -12,23 +12,32 @@ import (
 	"vinograd/backend/internal/journal"
 )
 
-// Parcel is what the app shows on the parcel screen.
+// Parcel is the station's (main) parcel: the journal, phenophases and advice
+// belong to it. The whole vineyard with all parcels and rows is in Vineyard.
 type Parcel struct {
-	ID          int64
-	Name        string
-	StationID   string
-	Rows        int
-	RowLengthM  float64
-	RowSpacingM float64
-	Varieties   []string
-	Lat, Lon    *float64 // station position, for the forecast
+	ID         int64
+	VineyardID int64
+	Name       string // vineyard name
+	StationID  string
+	// ParcelLat/ParcelLon: the first cadastral parcel position the user entered (from Google Maps).
+	ParcelLat, ParcelLon *float64
+	Lat, Lon             *float64 // station position, for the forecast
+}
+
+// Position is where the vineyard is: the station if it reports a position,
+// otherwise the coordinates the user entered.
+func (p Parcel) Position() (lat, lon *float64) {
+	if p.Lat != nil && p.Lon != nil {
+		return p.Lat, p.Lon
+	}
+	return p.ParcelLat, p.ParcelLon
 }
 
 // Default names for the first parcel; the user can change them later in the app.
 const (
 	defaultUserEmail  = "vlasnik@vinograd.local"
 	defaultVineyard   = "Moj vinograd"
-	defaultParcelName = "Moj vinograd"
+	defaultParcelName = "Parcela 1"
 )
 
 var defaultVarieties = []string{"Sremska zelenika", "Panonija"}
@@ -74,37 +83,16 @@ func (s *Store) EnsureParcel(ctx context.Context, stationID string) (Parcel, err
 
 func (s *Store) parcelFor(ctx context.Context, stationID string) (Parcel, error) {
 	var p Parcel
-	var rows *int32
-	var length, spacing *float64
 	err := s.DB.QueryRow(ctx, `
-SELECT p.id, p.name, p.station_id, p.rows, p.row_length_m, p.row_spacing_m, st.lat, st.lon
-FROM parcels p JOIN stations st ON st.id = p.station_id
-WHERE p.station_id = $1 ORDER BY p.id LIMIT 1`, stationID).Scan(&p.ID, &p.Name, &p.StationID, &rows, &length, &spacing, &p.Lat, &p.Lon)
-	if err != nil {
-		return Parcel{}, err
-	}
-	if rows != nil {
-		p.Rows = int(*rows)
-	}
-	if length != nil {
-		p.RowLengthM = *length
-	}
-	if spacing != nil {
-		p.RowSpacingM = *spacing
-	}
-	r, err := s.DB.Query(ctx, `SELECT v.name FROM blocks b JOIN varieties v ON v.id = b.variety_id WHERE b.parcel_id = $1 ORDER BY b.id`, p.ID)
-	if err != nil {
-		return Parcel{}, err
-	}
-	p.Varieties, err = pgx.CollectRows(r, pgx.RowTo[string])
+SELECT p.id, v.id, v.name, p.station_id,
+       (SELECT c.lat FROM cadastral_parcels c JOIN parcels q ON q.id = c.parcel_id
+        WHERE q.vineyard_id = v.id AND c.lat IS NOT NULL ORDER BY q.station_id IS NULL, q.id, c.position LIMIT 1),
+       (SELECT c.lon FROM cadastral_parcels c JOIN parcels q ON q.id = c.parcel_id
+        WHERE q.vineyard_id = v.id AND c.lat IS NOT NULL ORDER BY q.station_id IS NULL, q.id, c.position LIMIT 1),
+       st.lat, st.lon
+FROM parcels p JOIN stations st ON st.id = p.station_id JOIN vineyards v ON v.id = p.vineyard_id
+WHERE p.station_id = $1 ORDER BY p.id LIMIT 1`, stationID).Scan(&p.ID, &p.VineyardID, &p.Name, &p.StationID, &p.ParcelLat, &p.ParcelLon, &p.Lat, &p.Lon)
 	return p, err
-}
-
-// UpdateParcel saves the name and dimensions of a parcel.
-func (s *Store) UpdateParcel(ctx context.Context, p Parcel) error {
-	_, err := s.DB.Exec(ctx, `UPDATE parcels SET name = $2, rows = $3, row_length_m = $4, row_spacing_m = $5 WHERE id = $1`,
-		p.ID, p.Name, p.Rows, p.RowLengthM, p.RowSpacingM)
-	return err
 }
 
 // ParcelBlockID is the BlockID used for journal entries that cover the whole parcel.

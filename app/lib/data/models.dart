@@ -59,12 +59,15 @@ class Fertilizer {
 /// Redosled je redosled u sezoni.
 class Phases {
   static const budbreak = 'pupanje';
+
+  /// Lastari dugi oko 10 cm (pravilo 3-10 za plamenjaču).
+  static const shoots = 'lastari';
   static const flowering = 'cvetanje';
   static const fruitSet = 'zametanje';
   static const veraison = 'sarak';
   static const harvest = 'berba';
 
-  static const all = [budbreak, flowering, fruitSet, veraison, harvest];
+  static const all = [budbreak, shoots, flowering, fruitSet, veraison, harvest];
 }
 
 enum RiskLevel { low, medium, high }
@@ -159,12 +162,15 @@ class JournalEntry {
       );
 }
 
+/// Sažetak celog poseda za ekrane Danas, Upiši i Vinograd.
 class Parcel {
   const Parcel({
     required this.name,
-    required this.rows,
-    required this.rowLengthM,
-    required this.rowSpacingM,
+    required this.areaHa,
+    this.cadastralAreaHa = 0,
+    this.vines = 0,
+    this.rowCount = 0,
+    this.vineyardCount = 1,
     required this.varieties,
     required this.stationOnline,
     required this.lastDataMinutes,
@@ -172,16 +178,168 @@ class Parcel {
     required this.copperLimitKgHa,
   });
 
+  /// Naziv poseda.
   final String name;
-  final int rows;
-  final double rowLengthM;
-  final double rowSpacingM;
+
+  /// Zasađeno: dužina redova × razmak između redova.
+  final double areaHa;
+
+  /// Zbir površina katastarskih parcela (0: nije upisano).
+  final double cadastralAreaHa;
+  final int vines;
+  final int rowCount;
+  final int vineyardCount;
   final List<String> varieties;
   final bool stationOnline;
   final int lastDataMinutes;
   final double copperUsedKgHa;
   final double copperLimitKgHa;
+}
 
-  /// Površina iz broja redova, dužine reda i razmaka.
-  double get areaHa => rows * rowLengthM * rowSpacingM / 10000;
+/// Pravac reda (osa reda): šifre su iste kao na serveru.
+class Orientations {
+  static const northSouth = 'ns';
+  static const northeastSouthwest = 'nesw';
+  static const eastWest = 'ew';
+  static const southeastNorthwest = 'senw';
+
+  static const all = [northSouth, northeastSouthwest, eastWest, southeastNorthwest];
+}
+
+/// Jedan red čokota. Dovoljna je dužina ili broj čokota; drugo se računa iz razmaka čokota.
+class VineRow {
+  const VineRow({
+    this.variety = '',
+    this.lengthM = 0,
+    this.vines,
+    this.orientation = '',
+    this.elevStartM,
+    this.elevEndM,
+  });
+
+  final String variety;
+
+  /// 0: broj čokota × razmak čokota.
+  final double lengthM;
+
+  /// null: dužina / razmak čokota.
+  final int? vines;
+  final String orientation;
+
+  /// Nadmorska visina početka i kraja reda, m.
+  final double? elevStartM;
+  final double? elevEndM;
+
+  double lengthFor(double vineSpacingM) => lengthM > 0 || vines == null ? lengthM : vines! * vineSpacingM;
+
+  int vinesFor(double vineSpacingM) =>
+      vines ?? (vineSpacingM > 0 && lengthM > 0 ? (lengthM / vineSpacingM + 1e-9).floor() : 0);
+
+  /// Isti podaci (za spajanje uzastopnih redova u grupu).
+  bool same(VineRow o) =>
+      variety == o.variety &&
+      lengthM == o.lengthM &&
+      vines == o.vines &&
+      orientation == o.orientation &&
+      elevStartM == o.elevStartM &&
+      elevEndM == o.elevEndM;
+}
+
+/// Katastarska parcela na kojoj leži vinograd.
+class CadastralParcel {
+  const CadastralParcel({this.municipality = '', this.number = '', this.areaM2 = 0, this.lat, this.lon});
+
+  final String municipality;
+  final String number;
+
+  /// Površina iz katastra (0: nije upisana).
+  final double areaM2;
+  final double? lat;
+  final double? lon;
+
+  bool get hasLocation => lat != null && lon != null;
+}
+
+/// Jedan vinograd: redovi i katastarske parcele na kojima leži.
+class Vineyard {
+  const Vineyard({
+    this.id,
+    required this.name,
+    this.cadastral = const [],
+    this.rowSpacingM = 0,
+    this.vineSpacingM = 0,
+    this.varieties = const [],
+    this.rows = const [],
+    this.main = false,
+  });
+
+  /// null: još nije sačuvan.
+  final int? id;
+  final String name;
+  final List<CadastralParcel> cadastral;
+
+  /// Razmak između redova i uobičajeni razmak čokota u redu, m.
+  final double rowSpacingM;
+  final double vineSpacingM;
+  final List<String> varieties;
+  final List<VineRow> rows;
+
+  /// Vinograd sa stanicom: dnevnik pripada njemu, ne može da se obriše.
+  final bool main;
+
+  double get rowsLengthM => rows.fold(0.0, (a, r) => a + r.lengthFor(vineSpacingM));
+  double get areaHa => rowsLengthM * rowSpacingM / 10000;
+  double get cadastralAreaHa => cadastral.fold(0.0, (a, c) => a + c.areaM2) / 10000;
+
+  /// Širina: broj redova × razmak između redova.
+  double get widthM => rows.length * rowSpacingM;
+  double get avgRowLengthM => rows.isEmpty ? 0 : rowsLengthM / rows.length;
+  int get vines => rows.fold(0, (a, r) => a + r.vinesFor(vineSpacingM));
+
+  /// Sorte iz spiska i iz redova, bez ponavljanja.
+  List<String> get allVarieties {
+    final out = <String>[];
+    for (final v in [...varieties, ...rows.map((r) => r.variety)]) {
+      if (v.isNotEmpty && !out.any((x) => x.toLowerCase() == v.toLowerCase())) out.add(v);
+    }
+    return out;
+  }
+
+  Vineyard copyWith({
+    String? name,
+    List<CadastralParcel>? cadastral,
+    double? rowSpacingM,
+    double? vineSpacingM,
+    List<String>? varieties,
+    List<VineRow>? rows,
+  }) =>
+      Vineyard(
+        id: id,
+        name: name ?? this.name,
+        cadastral: cadastral ?? this.cadastral,
+        rowSpacingM: rowSpacingM ?? this.rowSpacingM,
+        vineSpacingM: vineSpacingM ?? this.vineSpacingM,
+        varieties: varieties ?? this.varieties,
+        rows: rows ?? this.rows,
+        main: main,
+      );
+}
+
+/// Ceo posed: naziv i svi vinogradi.
+class Holding {
+  const Holding({required this.name, required this.vineyards});
+  final String name;
+  final List<Vineyard> vineyards;
+
+  double get areaHa => vineyards.fold(0.0, (a, v) => a + v.areaHa);
+  double get cadastralAreaHa => vineyards.fold(0.0, (a, v) => a + v.cadastralAreaHa);
+  int get vines => vineyards.fold(0, (a, v) => a + v.vines);
+  int get rowCount => vineyards.fold(0, (a, v) => a + v.rows.length);
+  List<String> get varieties {
+    final out = <String>[];
+    for (final v in vineyards.expand((v) => v.allVarieties)) {
+      if (!out.any((x) => x.toLowerCase() == v.toLowerCase())) out.add(v);
+    }
+    return out;
+  }
 }

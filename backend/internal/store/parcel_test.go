@@ -34,15 +34,45 @@ func TestParcelAndJournal(t *testing.T) {
 		t.Fatal(err)
 	}
 	p2, err := s.EnsureParcel(ctx, "ST")
-	if err != nil || p2.ID != p.ID || len(p2.Varieties) != 2 {
+	if err != nil || p2.ID != p.ID {
 		t.Fatalf("second EnsureParcel = %+v, %v", p2, err)
 	}
-	p.Rows, p.RowLengthM, p.RowSpacingM = 34, 100, 2.5
-	if err := s.UpdateParcel(ctx, p); err != nil {
+	v, err := s.Vineyard(ctx, p.VineyardID)
+	if err != nil || len(v.Parcels) != 1 || len(v.Parcels[0].Varieties) != 2 || !v.Parcels[0].Main {
+		t.Fatalf("vineyard = %+v, %v", v, err)
+	}
+	lat, lon := 45.1, 19.9
+	eighty := 80
+	main := v.Parcels[0]
+	main.RowSpacingM, main.VineSpacingM = 2.5, 1.25
+	main.Varieties = []string{"Panonija"} // Sremska zelenika removed, Tamjanika comes from a row
+	main.Cadastral = []Cadastral{{Municipality: "Irig", Number: "512/3", AreaM2: 6000, Lat: &lat, Lon: &lon}, {Number: "513"}}
+	main.Rows = []Row{{Variety: "Panonija", Vines: &eighty, Orientation: "ns"}, {Variety: "Tamjanika", LengthM: 98.5}}
+	if _, err := s.SaveParcel(ctx, p.VineyardID, main); err != nil {
 		t.Fatal(err)
 	}
-	if p3, _ := s.EnsureParcel(ctx, "ST"); p3.Rows != 34 || p3.RowSpacingM != 2.5 {
-		t.Fatalf("dimensions not saved: %+v", p3)
+	second, err := s.SaveParcel(ctx, p.VineyardID, ParcelDetail{Name: "Donji", RowSpacingM: 3, Rows: []Row{{LengthM: 50}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, _ = s.Vineyard(ctx, p.VineyardID)
+	got := v.Parcels[0]
+	if len(v.Parcels) != 2 || len(got.Rows) != 2 || got.Rows[0].Vines == nil || *got.Rows[0].Vines != 80 || got.Rows[0].LengthM != 0 ||
+		got.Rows[1].Variety != "Tamjanika" || len(got.Varieties) != 2 || got.Varieties[1] != "Tamjanika" ||
+		len(got.Cadastral) != 2 || got.Cadastral[0].AreaM2 != 6000 || got.Cadastral[1].Lat != nil || v.Parcels[1].Main {
+		t.Fatalf("saved vineyard = %+v", v)
+	}
+	if p3, _ := s.EnsureParcel(ctx, "ST"); p3.ParcelLat == nil || *p3.ParcelLat != 45.1 {
+		t.Fatalf("position from cadastral parcel: %+v", p3)
+	}
+	if err := s.DeleteParcel(ctx, p.VineyardID, p.ID); err != ErrMainParcel {
+		t.Fatalf("delete main = %v", err)
+	}
+	if err := s.DeleteParcel(ctx, p.VineyardID, second); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DeleteParcel(ctx, p.VineyardID+1, p.ID); err != ErrNotFound {
+		t.Fatalf("other vineyard = %v", err)
 	}
 
 	d := time.Date(2026, 5, 1, 0, 0, 0, 0, time.UTC)
