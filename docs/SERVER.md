@@ -51,7 +51,7 @@ Za prvo pravljenje aplikacije treba bar **3 GB RAM-a** (može i 2 GB ako ima swa
    - **Deployment mode**: **Manual**
    - **Deployment path**: obrišite ponuđeno (`httpdocs`...) i upišite `vinograd`
      (važno: kod ne sme da bude u `httpdocs`, jer bi tada bio javno vidljiv)
-7. **OK**. Kliknite **Deploy now** (ili **Pull Updates** pa **Deploy**).
+7. **OK**. Zatim obavezno **Deploy now**: u Manual načinu Plesk tek tada stavlja kod u folder `vinograd`.
 
 Kod je sada u folderu `/var/www/vhosts/vinovojo.com/vinograd`.
 
@@ -79,10 +79,17 @@ cd /var/www/vhosts/vinovojo.com/vinograd
 docker compose version
 ```
 
-Ako piše `docker: 'compose' is not a docker command`, prvo:
+Ako piše `Command 'docker' not found`: Plesk Docker ekstenzija je samo ekran, sam Docker nije instaliran
+(u Plesk Installer-u ga nema). Ne kucajte predloženo `apt install docker.io`, nego nalepite ceo blok
+(zvanični Docker za Ubuntu 20.04):
 
 ```
-apt-get update && apt-get install -y docker-compose-plugin
+apt-get update && apt-get install -y ca-certificates curl
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu focal stable" > /etc/apt/sources.list.d/docker.list
+apt-get update && apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 ```
 
 Zatim:
@@ -184,6 +191,7 @@ docker compose down
 | --- | --- |
 | **502 Bad Gateway** na app.vinovojo.com | Aplikacija ne radi: `docker compose ps`, pa `docker compose logs --tail 50 app` |
 | Ne pojavljuje se prijava, već prazna Plesk strana | Proverite korak 6 (nginx direktive) |
+| Aplikacija ili sakupljač bez interneta posle izmene Plesk Firewall-a | `systemctl restart docker` |
 | Sakupljač javlja `permission denied` | `chown -R 10001:10001 data` u folderu `vinograd` |
 | `station list: ... 401` | FieldClimate ključevi u `.env` nisu tačni |
 | Zaboravili ste lozinku | Promenite `APP_PASSWORD` u `.env`, pa `docker compose up -d` |
