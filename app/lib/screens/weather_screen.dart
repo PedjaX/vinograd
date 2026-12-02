@@ -206,37 +206,53 @@ class _PhasesCard extends StatelessWidget {
                     borderRadius: i == 0 ? const BorderRadius.vertical(top: Radius.circular(18)) : null,
                     border: i < phases.length - 1 ? const Border(bottom: BorderSide(color: AppColors.divider)) : null,
                   ),
-                  child: Row(children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Row(children: [
-                          Flexible(
-                            child: Text(l.phase(p.phase),
-                                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                          ),
-                          if (p.ongoing) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration:
-                                  BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(999)),
-                              child: Text(l.phaseNow,
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 1)),
+                  child: LayoutBuilder(builder: (context, box) {
+                    // Na uskom telefonu kiša i temperatura idu ispod datuma, da naziv faze ne puca.
+                    final narrow = box.maxWidth < 420;
+                    final rain = l.millimeters(l.num0(p.stats.rainMm));
+                    final temp = l.degrees(l.num0(p.stats.tMean));
+                    return Row(children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Row(children: [
+                            Flexible(
+                              child: Text(l.phase(p.phase),
+                                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                             ),
+                            if (p.ongoing) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                decoration:
+                                    BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(999)),
+                                child: Text(l.phaseNow,
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 1)),
+                              ),
+                            ],
+                          ]),
+                          Text(_range(l, p), style: _small),
+                          if (narrow) ...[
+                            const SizedBox(height: 4),
+                            Row(children: [
+                              _InlineStat(icon: Icons.water_drop_outlined, value: rain),
+                              const SizedBox(width: 16),
+                              _InlineStat(icon: Icons.thermostat_rounded, value: temp),
+                            ]),
                           ],
                         ]),
-                        Text(_range(l, p), style: _small),
-                      ]),
-                    ),
-                    _MiniStat(icon: Icons.water_drop_outlined, value: l.millimeters(l.num0(p.stats.rainMm))),
-                    const SizedBox(width: 10),
-                    _MiniStat(icon: Icons.thermostat_rounded, value: l.degrees(l.num0(p.stats.tMean))),
-                    const Icon(Icons.chevron_right_rounded, size: 28, color: AppColors.muted),
-                  ]),
+                      ),
+                      if (!narrow) ...[
+                        _MiniStat(icon: Icons.water_drop_outlined, value: rain),
+                        const SizedBox(width: 10),
+                        _MiniStat(icon: Icons.thermostat_rounded, value: temp),
+                      ],
+                      const Icon(Icons.chevron_right_rounded, size: 28, color: AppColors.muted),
+                    ]);
+                  }),
                 ),
               ),
           ]),
@@ -258,6 +274,19 @@ String _range(AppLocalizations l, PhaseSpan p) {
   final days = l.daysCount(p.stats.days);
   if (p.ongoing) return '${l.phaseOngoing(from)} · $days';
   return '${l.phaseRange(from, l.dayMonth(p.stats.to))} · $days';
+}
+
+class _InlineStat extends StatelessWidget {
+  const _InlineStat({required this.icon, required this.value});
+  final IconData icon;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 18, color: AppColors.muted),
+        const SizedBox(width: 4),
+        Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+      ]);
 }
 
 class _MiniStat extends StatelessWidget {
@@ -327,8 +356,14 @@ void showPhaseSheet(BuildContext context, PhaseSpan p) {
               child: Row(children: [
                 Icon(icon, size: 24, color: AppColors.primary),
                 const SizedBox(width: 12),
-                Expanded(child: Text(label, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
-                Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                Expanded(
+                  child: LabelValue(
+                    label: label,
+                    value: value,
+                    labelStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                    valueStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                  ),
+                ),
               ]),
             ),
         ]),
@@ -442,13 +477,7 @@ class _SeasonCard extends StatelessWidget {
     final frost = w.frostDays;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionLabel(l.seasonSection),
-      GridView.count(
-        crossAxisCount: 2,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: 2.1,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+      TileGrid(
         children: [
           StatTile(
             label: l.frostDays,
@@ -483,7 +512,9 @@ class _StationCard extends StatelessWidget {
       (
         Icons.solar_power_outlined,
         l.solarPanel,
-        station.solarV == null ? '–' : '${station.solarV! >= 1 ? l.solarCharging : l.solarIdle} · ${l.volts(l.num1(station.solarV!))}',
+        station.solarV == null
+            ? '–'
+            : '${station.solarV! >= 1 ? l.solarCharging : l.solarIdle} · ${l.volts(l.num1(station.solarV!))}',
         true
       ),
       (Icons.sensors_rounded, l.lastDataLabel, l.ago(station.lastDataMinutes), station.online),
@@ -509,10 +540,15 @@ class _StationCard extends StatelessWidget {
               child: Row(children: [
                 Icon(icon, size: 24, color: ok ? AppColors.lowFg : AppColors.mediumFg),
                 const SizedBox(width: 12),
-                Expanded(child: Text(label, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600))),
-                Text(value,
-                    style: TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.w800, color: ok ? AppColors.ink : AppColors.mediumFg)),
+                Expanded(
+                  child: LabelValue(
+                    label: label,
+                    value: value,
+                    labelStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                    valueStyle: TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w800, color: ok ? AppColors.ink : AppColors.mediumFg),
+                  ),
+                ),
               ]),
             ),
         ]),
@@ -542,43 +578,63 @@ class HourlyScreen extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(l.hourlyTitle),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(l.hourlyTitle)),
       ),
       body: CenteredBox(
         maxWidth: 760,
         child: ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 24), children: [
           Text(l.hourlyLegend, style: const TextStyle(fontSize: 15, color: AppColors.muted, height: 1.35)),
           const SizedBox(height: 12),
-          Panel(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            child: Column(children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(children: [
-                  SizedBox(width: 44, child: Text(cols.first, style: head)),
-                  for (final h in cols.skip(1)) c(h, style: head),
-                ]),
-              ),
-              for (final h in w.hours.reversed)
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.divider))),
+          // Osam kolona ne staje na uzak telefon: tada se tabela pomera levo-desno.
+          LayoutBuilder(builder: (context, box) {
+            const minWidth = 500.0;
+            final table = Panel(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Column(children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(children: [
-                    SizedBox(
-                        width: 44,
-                        child: Text(DateFormat('HH', l.localeName).format(h.time),
-                            style: cell.copyWith(fontWeight: FontWeight.w800))),
-                    c('${l.num0(h.tempC)}°'),
-                    c(l.num0(h.humidity)),
-                    c('${l.num0(h.dewPointC)}°'),
-                    c(h.rainMm > 0 ? l.num1(h.rainMm) : '–'),
-                    c(h.leafWetMin > 0 ? '${h.leafWetMin}' : '–'),
-                    c(l.num1(h.windMs)),
-                    c(l.num0(h.radiationW)),
+                    SizedBox(width: 44, child: Text(cols.first, style: head)),
+                    for (final h in cols.skip(1)) c(h, style: head),
                   ]),
                 ),
-            ]),
-          ),
+                for (final h in w.hours.reversed)
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.divider))),
+                    child: Row(children: [
+                      SizedBox(
+                          width: 44,
+                          child: Text(DateFormat('HH', l.localeName).format(h.time),
+                              style: cell.copyWith(fontWeight: FontWeight.w800))),
+                      c('${l.num0(h.tempC)}°'),
+                      c(l.num0(h.humidity)),
+                      c('${l.num0(h.dewPointC)}°'),
+                      c(h.rainMm > 0 ? l.num1(h.rainMm) : '–'),
+                      c(h.leafWetMin > 0 ? '${h.leafWetMin}' : '–'),
+                      c(l.num1(h.windMs)),
+                      c(l.num0(h.radiationW)),
+                    ]),
+                  ),
+              ]),
+            );
+            if (box.maxWidth >= minWidth) return table;
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                const Icon(Icons.swipe_rounded, size: 20, color: AppColors.muted),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(l.hourlySwipe,
+                      style: const TextStyle(fontSize: 15, color: AppColors.muted, fontWeight: FontWeight.w700)),
+                ),
+              ]),
+              const SizedBox(height: 6),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(width: minWidth, child: table),
+              ),
+            ]);
+          }),
         ]),
       ),
     );

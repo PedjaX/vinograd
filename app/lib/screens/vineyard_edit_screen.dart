@@ -284,10 +284,12 @@ class _SizeSummary extends StatelessWidget {
         for (final (label, value) in rows)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(children: [
-              Expanded(child: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
-              Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.primary)),
-            ]),
+            child: LabelValue(
+              label: label,
+              value: value,
+              labelStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              valueStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.primary),
+            ),
           ),
         if (v.cadastralAreaHa > 0 && v.areaHa > 0) ...[
           const SizedBox(height: 4),
