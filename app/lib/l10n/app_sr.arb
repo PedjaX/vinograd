@@ -932,5 +932,295 @@
   "prepSaved": "Preparat je sačuvan.",
   "prepDeleted": "Preparat je obrisan.",
   "organicOnly": "Upisujte samo preparate dozvoljene u organskoj proizvodnji.",
-  "waterTotal": "Ukupno vode"
+  "waterTotal": "Ukupno vode",
+  "vineyardsCount": "{n, plural, one{{n} vinograd} few{{n} vinograda} other{{n} vinograda}}",
+  "@vineyardsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mapHint": "Nacrtaj granicu vinograda da bi se video na mapi.",
+  "stationOnMap": "stanica",
+  "varietiesNotEntered": "Sorte nisu upisane",
+  "varietyShare": "{name} {percent}%",
+  "@varietyShare": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "rowsDirection": "Redovi {dir} · razmak {rows} × {vines} m",
+  "@rowsDirection": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      },
+      "rows": {
+        "type": "String"
+      },
+      "vines": {
+        "type": "String"
+      }
+    }
+  },
+  "colorVarieties": "Sorte",
+  "colorElevation": "Nadmorska visina",
+  "noVarietyLegend": "Sorta nije upisana",
+  "missingLegend": "Prazno mesto (izvađen čokot) · {n}",
+  "@missingLegend": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "elevationLegend": "{low} m → {high} m nadmorske visine",
+  "@elevationLegend": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "noElevationYet": "Visina se upisuje sama kad se redovi nacrtaju na mapi.",
+  "tapRowHint": "Dodirni red da ga urediš. Za više redova uključi „Označi više“.",
+  "selectFirstHint": "Dodirni prvi red koji označavaš.",
+  "selectLastHint": "Sad dodirni poslednji red.",
+  "selectMany": "Označi više",
+  "addPassage": "Prolaz",
+  "removePassage": "Ukloni prolaz",
+  "addRow": "Dodaj red",
+  "drawBoundary": "Nacrtaj granicu",
+  "redrawBoundary": "Nacrtaj granicu ponovo",
+  "factPlanted": "Zasađeno",
+  "factRowsVines": "Redova / čokota",
+  "factMissing": "Prazna mesta za dosađivanje",
+  "factRowLengths": "Dužina redova",
+  "rowLengthsValue": "{min}–{max} m, ukupno {total} m",
+  "@rowLengthsValue": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "factElevation": "Nadmorska visina",
+  "factHeadlands": "Uvratine",
+  "headlandsValue": "početak {start} m, kraj {end} m",
+  "@headlandsValue": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "factPassage": "Prolaz preko redova",
+  "passageValue": "{at} m od početka, širok {width} m",
+  "@passageValue": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      },
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "vineyardSettings": "Podešavanja vinograda",
+  "rowOf": "Red {n} od {total}",
+  "@rowOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rowFromMap": "Pravac {dir} · sa mape {len} m",
+  "@rowFromMap": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      },
+      "len": {
+        "type": "String"
+      }
+    }
+  },
+  "rowParts": "u {n} dela",
+  "@rowParts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lengthMeters": "Dužina (m)",
+  "emptyPlaces": "Prazna mesta",
+  "vinesOfPlaces": "{vines} čokota od {places} mesta",
+  "@vinesOfPlaces": {
+    "placeholders": {
+      "vines": {
+        "type": "String"
+      },
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "toReplant": "{n} za dosađivanje",
+  "@toReplant": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "placesNote": "Mesta se računaju iz dužine reda i razmaka čokota ({spacing} m). Kad čokot izvadiš, dužina ostaje ista, samo dodaš prazno mesto.",
+  "@placesNote": {
+    "placeholders": {
+      "spacing": {
+        "type": "String"
+      }
+    }
+  },
+  "rowElevation": "{start} → {end} m, nagib {slope}%",
+  "@rowElevation": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "slope": {
+        "type": "String"
+      }
+    }
+  },
+  "elevationAuto": "Visina se uzima sama iz karte terena.",
+  "sameAsPrevious": "Kao prethodni",
+  "previousRow": "Prethodni red",
+  "nextRow": "Sledeći red",
+  "varietyForSelected": "Sorta za sve označene",
+  "newVariety": "Nova sorta",
+  "newVineyard": "Novi vinograd",
+  "newBoundary": "Nova granica",
+  "boundaryStep": "1. Granica zasada",
+  "modeWalk": "Obiđi peške",
+  "modeSatellite": "Satelit",
+  "modeManual": "Bez mape",
+  "walkTipFirst": "Stani kod prvog čokota prvog reda i dodirni „Ovde sam“.",
+  "walkTipSecond": "Sad idi na kraj prvog reda, do poslednjeg čokota.",
+  "walkTipMore": "Idi duž krajeva redova do poslednjeg reda, pa nazad duž početaka. Dodaj tačku gde god se linija lomi.",
+  "pointsCount": "{n, plural, one{{n} tačka} few{{n} tačke} other{{n} tačaka}}",
+  "@pointsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "boundaryArea": "površina {ha} ha",
+  "@boundaryArea": {
+    "placeholders": {
+      "ha": {
+        "type": "String"
+      }
+    }
+  },
+  "walkWait": "Na svakoj tački postoj 5 do 10 sekundi.",
+  "hereIAm": "Ovde sam",
+  "measuring": "Merim…",
+  "gpsAccuracy": "GPS ±{m} m",
+  "@gpsAccuracy": {
+    "placeholders": {
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "gpsDenied": "Aplikacija nema dozvolu za položaj. Dozvoli je u podešavanjima telefona ili pregledača.",
+  "gpsUnavailable": "Položaj nije dostupan. Proveri da li je uključen GPS.",
+  "undoPoint": "Vrati tačku",
+  "startOver": "Počni iznova",
+  "satelliteTip": "Dodiruj uglove zasada na satelitskom snimku, redom.",
+  "manualTip": "Bez granice: upiši broj redova i dužinu prvog i poslednjeg, ostale redove aplikacija izjednači između njih. Na mapu ga možeš smestiti kasnije.",
+  "rowCountField": "Broj redova",
+  "firstRowLength": "Prvi red",
+  "lastRowLength": "Poslednji red",
+  "cadastralLater": "Katastarsku parcelu (KO, broj, površina) upisuješ posle u podešavanjima vinograda, samo radi evidencije.",
+  "rowsStep": "2. Redovi",
+  "directionFromFirstRow": "Pravac redova je uzet iz prvog reda: {dir} ({deg}°). Uvratine ne trebaju, jer si stajao kod čokota.",
+  "@directionFromFirstRow": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      },
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "directionLater": "Pravac redova biće uzet iz prvog reda.",
+  "exactDirection": "Tačan pravac: {deg}°",
+  "@exactDirection": {
+    "placeholders": {
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "headlandStart": "Uvratina na početku",
+  "headlandEnd": "Uvratina na kraju",
+  "hasPassage": "Ima prolaz preko redova",
+  "passageAt": "Prolaz od početka reda",
+  "passageWidth": "Širina prolaza",
+  "planResult": "Staje {rows}, od {min} do {max} m, ukupno {total} m i oko {vines}.",
+  "@planResult": {
+    "placeholders": {
+      "rows": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "vines": {
+        "type": "String"
+      }
+    }
+  },
+  "elevationFromTerrain": "Nadmorska visina se upisuje sama iz karte terena.",
+  "needThreePoints": "Treba bar 3 tačke.",
+  "makeVineyard": "Napravi vinograd",
+  "saveBoundary": "Sačuvaj novu granicu",
+  "varietiesLater": "Sorte se posle dodele na šemi, za više redova odjednom.",
+  "redrawNote": "Redovi se prave ponovo; sorte i prazna mesta ostaju po rednom broju reda.",
+  "rowsDeleted": "Redovi su obrisani"
 }

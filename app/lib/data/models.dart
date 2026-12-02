@@ -338,7 +338,11 @@ class Parcel {
     required this.lastDataMinutes,
     required this.copperUsedKgHa,
     required this.copperLimitKgHa,
+    this.position,
   });
+
+  /// Položaj stanice (za mapu); null: nepoznat.
+  final GeoPoint? position;
 
   /// Naziv poseda.
   final String name;
@@ -368,6 +372,30 @@ class Orientations {
   static const all = [northSouth, northeastSouthwest, eastWest, southeastNorthwest];
 }
 
+/// Tačka na Zemlji (WGS84), decimalni stepeni.
+class GeoPoint {
+  const GeoPoint(this.lat, this.lon);
+  final double lat;
+  final double lon;
+
+  @override
+  bool operator ==(Object other) => other is GeoPoint && other.lat == lat && other.lon == lon;
+  @override
+  int get hashCode => Object.hash(lat, lon);
+  @override
+  String toString() => 'GeoPoint($lat, $lon)';
+}
+
+/// Deo reda na mapi: od početka do kraja (red sa prolazom ima dva dela).
+typedef RowPart = (GeoPoint, GeoPoint);
+
+/// Način unosa granice vinograda.
+class BoundaryModes {
+  static const walk = 'walk'; // obilazak telefonom
+  static const satellite = 'satellite'; // crtanje na satelitskom snimku
+  static const manual = 'manual'; // bez mape: broj redova i dužine
+}
+
 /// Jedan red čokota. Dovoljna je dužina ili broj čokota; drugo se računa iz razmaka čokota.
 class VineRow {
   const VineRow({
@@ -377,6 +405,8 @@ class VineRow {
     this.orientation = '',
     this.elevStartM,
     this.elevEndM,
+    this.missing = 0,
+    this.line = const [],
   });
 
   final String variety;
@@ -388,14 +418,43 @@ class VineRow {
   final int? vines;
   final String orientation;
 
-  /// Nadmorska visina početka i kraja reda, m.
+  /// Nadmorska visina početka i kraja reda, m (iz karte terena kad je red na mapi).
   final double? elevStartM;
   final double? elevEndM;
 
+  /// Prazna mesta: izvađeni čokoti. Dužina reda ostaje ista.
+  final int missing;
+
+  /// Delovi reda na mapi; prazno: red nije nacrtan na mapi.
+  final List<RowPart> line;
+
   double lengthFor(double vineSpacingM) => lengthM > 0 || vines == null ? lengthM : vines! * vineSpacingM;
 
-  int vinesFor(double vineSpacingM) =>
+  /// Mesta za čokote: upisan broj čokota, inače dužina / razmak čokota.
+  int placesFor(double vineSpacingM) =>
       vines ?? (vineSpacingM > 0 && lengthM > 0 ? (lengthM / vineSpacingM + 1e-9).floor() : 0);
+
+  /// Čokoti u redu: mesta bez praznih.
+  int vinesFor(double vineSpacingM) => (placesFor(vineSpacingM) - missing).clamp(0, 1 << 30);
+
+  VineRow copyWith({
+    String? variety,
+    double? lengthM,
+    int? Function()? vines,
+    int? missing,
+    double? Function()? elevStartM,
+    double? Function()? elevEndM,
+  }) =>
+      VineRow(
+        variety: variety ?? this.variety,
+        lengthM: lengthM ?? this.lengthM,
+        vines: vines != null ? vines() : this.vines,
+        orientation: orientation,
+        elevStartM: elevStartM != null ? elevStartM() : this.elevStartM,
+        elevEndM: elevEndM != null ? elevEndM() : this.elevEndM,
+        missing: missing ?? this.missing,
+        line: line,
+      );
 
   /// Isti podaci (za spajanje uzastopnih redova u grupu).
   bool same(VineRow o) =>
@@ -404,7 +463,10 @@ class VineRow {
       vines == o.vines &&
       orientation == o.orientation &&
       elevStartM == o.elevStartM &&
-      elevEndM == o.elevEndM;
+      elevEndM == o.elevEndM &&
+      missing == o.missing &&
+      line.isEmpty &&
+      o.line.isEmpty;
 }
 
 /// Katastarska parcela na kojoj leži vinograd.
@@ -433,6 +495,13 @@ class Vineyard {
     this.varieties = const [],
     this.rows = const [],
     this.main = false,
+    this.boundary = const [],
+    this.boundaryMode = '',
+    this.rowBearingDeg,
+    this.headlandStartM = 0,
+    this.headlandEndM = 0,
+    this.passageAtM,
+    this.passageWidthM,
   });
 
   /// null: još nije sačuvan.
@@ -448,6 +517,31 @@ class Vineyard {
 
   /// Vinograd sa stanicom: dnevnik pripada njemu, ne može da se obriše.
   final bool main;
+
+  /// Granica zasada (ne katastarske parcele); prazno: nije nacrtana.
+  final List<GeoPoint> boundary;
+
+  /// Kako je granica uneta: [BoundaryModes].
+  final String boundaryMode;
+
+  /// Pravac reda od početka ka kraju, stepeni od severa.
+  final double? rowBearingDeg;
+
+  /// Uvratine: prostor za okretanje na početku i kraju redova.
+  final double headlandStartM;
+  final double headlandEndM;
+
+  /// Prolaz preko redova: udaljenost od početka redova i širina.
+  final double? passageAtM;
+  final double? passageWidthM;
+
+  bool get hasPassage => passageAtM != null && passageWidthM != null;
+
+  /// Redovi su nacrtani na mapi.
+  bool get onMap => rows.any((r) => r.line.isNotEmpty);
+
+  /// Prazna mesta u svim redovima.
+  int get missing => rows.fold(0, (a, r) => a + r.missing);
 
   double get rowsLengthM => rows.fold(0.0, (a, r) => a + r.lengthFor(vineSpacingM));
   double get areaHa => rowsLengthM * rowSpacingM / 10000;
@@ -468,15 +562,23 @@ class Vineyard {
   }
 
   Vineyard copyWith({
+    int? Function()? id,
     String? name,
     List<CadastralParcel>? cadastral,
     double? rowSpacingM,
     double? vineSpacingM,
     List<String>? varieties,
     List<VineRow>? rows,
+    List<GeoPoint>? boundary,
+    String? boundaryMode,
+    double? Function()? rowBearingDeg,
+    double? headlandStartM,
+    double? headlandEndM,
+    double? Function()? passageAtM,
+    double? Function()? passageWidthM,
   }) =>
       Vineyard(
-        id: id,
+        id: id != null ? id() : this.id,
         name: name ?? this.name,
         cadastral: cadastral ?? this.cadastral,
         rowSpacingM: rowSpacingM ?? this.rowSpacingM,
@@ -484,6 +586,13 @@ class Vineyard {
         varieties: varieties ?? this.varieties,
         rows: rows ?? this.rows,
         main: main,
+        boundary: boundary ?? this.boundary,
+        boundaryMode: boundaryMode ?? this.boundaryMode,
+        rowBearingDeg: rowBearingDeg != null ? rowBearingDeg() : this.rowBearingDeg,
+        headlandStartM: headlandStartM ?? this.headlandStartM,
+        headlandEndM: headlandEndM ?? this.headlandEndM,
+        passageAtM: passageAtM != null ? passageAtM() : this.passageAtM,
+        passageWidthM: passageWidthM != null ? passageWidthM() : this.passageWidthM,
       );
 }
 

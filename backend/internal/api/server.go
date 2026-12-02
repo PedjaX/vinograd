@@ -61,16 +61,22 @@ type Forecaster interface {
 	Get(ctx context.Context, lat, lon float64, loc *time.Location) ([]forecast.Day, error)
 }
 
+// Elevator returns the terrain elevation of [lat, lon] points.
+type Elevator interface {
+	Lookup(ctx context.Context, pts [][2]float64) ([]float64, error)
+}
+
 // Server serves the API and the web app.
 type Server struct {
-	DB       Store
-	Loc      *time.Location // vineyard time zone
-	Station  string         // "" = first station in the database
-	Forecast Forecaster     // nil = no forecast
-	Catalog  *i18n.Catalogs
-	WebDir   string // built Flutter web app; "" = API only
-	Now      func() time.Time
-	Log      *log.Logger
+	DB        Store
+	Loc       *time.Location // vineyard time zone
+	Station   string         // "" = first station in the database
+	Forecast  Forecaster     // nil = no forecast
+	Elevation Elevator       // nil = rows drawn on the map get no elevation
+	Catalog   *i18n.Catalogs
+	WebDir    string // built Flutter web app; "" = API only
+	Now       func() time.Time
+	Log       *log.Logger
 }
 
 // Handler returns the HTTP handler.

@@ -200,6 +200,8 @@ void main() {
       'orientation': 'ns',
       'elev_start_m': null,
       'elev_end_m': null,
+      'missing': 0,
+      'line': null,
     });
     expect(repo.holding().vineyards.single.rows.single.lengthFor(1.25), 100);
     expect(repo.lastOf(Kinds.pruning)?.note, 'kratka rezidba');

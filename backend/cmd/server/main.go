@@ -68,6 +68,7 @@ func main() {
 	s := &api.Server{DB: db, Loc: loc, Station: os.Getenv("STATION"), Catalog: i18n.MustLoad(), WebDir: env("WEB_DIR", "/app/web"), Log: logger}
 	if env("FORECAST", "on") != "off" {
 		s.Forecast = &forecast.Client{}
+		s.Elevation = &forecast.Elevation{}
 	}
 	if s.WebDir != "" {
 		if _, err := os.Stat(s.WebDir); err != nil {

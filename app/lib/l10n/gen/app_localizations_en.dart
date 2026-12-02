@@ -1291,4 +1291,325 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waterTotal => 'Total water';
+
+  @override
+  String vineyardsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n vineyards',
+      one: '$n vineyard',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mapHint => 'Draw a vineyard\'s boundary to see it on the map.';
+
+  @override
+  String get stationOnMap => 'station';
+
+  @override
+  String get varietiesNotEntered => 'No varieties entered';
+
+  @override
+  String varietyShare(String name, String percent) {
+    return '$name $percent%';
+  }
+
+  @override
+  String rowsDirection(String dir, String rows, String vines) {
+    return 'Rows $dir · spacing $rows × $vines m';
+  }
+
+  @override
+  String get colorVarieties => 'Varieties';
+
+  @override
+  String get colorElevation => 'Elevation';
+
+  @override
+  String get noVarietyLegend => 'Variety not entered';
+
+  @override
+  String missingLegend(int n) {
+    return 'Empty place (vine removed) · $n';
+  }
+
+  @override
+  String elevationLegend(String low, String high) {
+    return '$low m → $high m above sea level';
+  }
+
+  @override
+  String get noElevationYet => 'Elevation is filled in once the rows are drawn on the map.';
+
+  @override
+  String get tapRowHint => 'Tap a row to edit it. For several rows, turn on “Select several”.';
+
+  @override
+  String get selectFirstHint => 'Tap the first row to select.';
+
+  @override
+  String get selectLastHint => 'Now tap the last row.';
+
+  @override
+  String get selectMany => 'Select several';
+
+  @override
+  String get addPassage => 'Passage';
+
+  @override
+  String get removePassage => 'Remove passage';
+
+  @override
+  String get addRow => 'Add a row';
+
+  @override
+  String get drawBoundary => 'Draw the boundary';
+
+  @override
+  String get redrawBoundary => 'Redraw the boundary';
+
+  @override
+  String get factPlanted => 'Planted';
+
+  @override
+  String get factRowsVines => 'Rows / vines';
+
+  @override
+  String get factMissing => 'Empty places to replant';
+
+  @override
+  String get factRowLengths => 'Row length';
+
+  @override
+  String rowLengthsValue(String min, String max, String total) {
+    return '$min–$max m, $total m in total';
+  }
+
+  @override
+  String get factElevation => 'Elevation';
+
+  @override
+  String get factHeadlands => 'Headlands';
+
+  @override
+  String headlandsValue(String start, String end) {
+    return 'start $start m, end $end m';
+  }
+
+  @override
+  String get factPassage => 'Passage across the rows';
+
+  @override
+  String passageValue(String at, String width) {
+    return '$at m from the start, $width m wide';
+  }
+
+  @override
+  String get vineyardSettings => 'Vineyard settings';
+
+  @override
+  String rowOf(int n, int total) {
+    return 'Row $n of $total';
+  }
+
+  @override
+  String rowFromMap(String dir, String len) {
+    return 'Direction $dir · $len m from the map';
+  }
+
+  @override
+  String rowParts(int n) {
+    return 'in $n parts';
+  }
+
+  @override
+  String get lengthMeters => 'Length (m)';
+
+  @override
+  String get emptyPlaces => 'Empty places';
+
+  @override
+  String vinesOfPlaces(String vines, String places) {
+    return '$vines vines of $places places';
+  }
+
+  @override
+  String toReplant(int n) {
+    return '$n to replant';
+  }
+
+  @override
+  String placesNote(String spacing) {
+    return 'Places come from the row length and vine spacing ($spacing m). When a vine is removed the length stays the same; just add an empty place.';
+  }
+
+  @override
+  String rowElevation(String start, String end, String slope) {
+    return '$start → $end m, slope $slope%';
+  }
+
+  @override
+  String get elevationAuto => 'Elevation comes from the terrain map.';
+
+  @override
+  String get sameAsPrevious => 'Same as previous';
+
+  @override
+  String get previousRow => 'Previous row';
+
+  @override
+  String get nextRow => 'Next row';
+
+  @override
+  String get varietyForSelected => 'Variety for all selected';
+
+  @override
+  String get newVariety => 'New variety';
+
+  @override
+  String get newVineyard => 'New vineyard';
+
+  @override
+  String get newBoundary => 'New boundary';
+
+  @override
+  String get boundaryStep => '1. Boundary of the vines';
+
+  @override
+  String get modeWalk => 'Walk it';
+
+  @override
+  String get modeSatellite => 'Satellite';
+
+  @override
+  String get modeManual => 'No map';
+
+  @override
+  String get walkTipFirst => 'Stand at the first vine of the first row and tap “I\'m here”.';
+
+  @override
+  String get walkTipSecond => 'Now go to the end of the first row, to the last vine.';
+
+  @override
+  String get walkTipMore => 'Walk along the row ends to the last row, then back along the row starts. Add a point wherever the line bends.';
+
+  @override
+  String pointsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n points',
+      one: '$n point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boundaryArea(String ha) {
+    return 'area $ha ha';
+  }
+
+  @override
+  String get walkWait => 'Stand still for 5 to 10 seconds at each point.';
+
+  @override
+  String get hereIAm => 'I\'m here';
+
+  @override
+  String get measuring => 'Measuring…';
+
+  @override
+  String gpsAccuracy(String m) {
+    return 'GPS ±$m m';
+  }
+
+  @override
+  String get gpsDenied => 'The app has no permission to use your location. Allow it in the phone or browser settings.';
+
+  @override
+  String get gpsUnavailable => 'Location is not available. Check that GPS is on.';
+
+  @override
+  String get undoPoint => 'Undo point';
+
+  @override
+  String get startOver => 'Start over';
+
+  @override
+  String get satelliteTip => 'Tap the corners of the vines on the satellite image, in order.';
+
+  @override
+  String get manualTip => 'Without a boundary: enter the number of rows and the length of the first and last; the app spreads the rest evenly. You can place it on the map later.';
+
+  @override
+  String get rowCountField => 'Number of rows';
+
+  @override
+  String get firstRowLength => 'First row';
+
+  @override
+  String get lastRowLength => 'Last row';
+
+  @override
+  String get cadastralLater => 'Enter the cadastral parcel (municipality, number, area) later in the vineyard settings, for the records.';
+
+  @override
+  String get rowsStep => '2. Rows';
+
+  @override
+  String directionFromFirstRow(String dir, String deg) {
+    return 'The row direction comes from the first row: $dir ($deg°). No headlands needed, since you stood at the vines.';
+  }
+
+  @override
+  String get directionLater => 'The row direction will come from the first row.';
+
+  @override
+  String exactDirection(String deg) {
+    return 'Exact direction: $deg°';
+  }
+
+  @override
+  String get headlandStart => 'Headland at the start';
+
+  @override
+  String get headlandEnd => 'Headland at the end';
+
+  @override
+  String get hasPassage => 'There is a passage across the rows';
+
+  @override
+  String get passageAt => 'Passage from the row start';
+
+  @override
+  String get passageWidth => 'Passage width';
+
+  @override
+  String planResult(String rows, String min, String max, String total, String vines) {
+    return '$rows fit, from $min to $max m, $total m in total and about $vines.';
+  }
+
+  @override
+  String get elevationFromTerrain => 'Elevation is filled in from the terrain map.';
+
+  @override
+  String get needThreePoints => 'At least 3 points are needed.';
+
+  @override
+  String get makeVineyard => 'Create the vineyard';
+
+  @override
+  String get saveBoundary => 'Save the new boundary';
+
+  @override
+  String get varietiesLater => 'Assign varieties afterwards on the plan, several rows at once.';
+
+  @override
+  String get redrawNote => 'Rows are made again; varieties and empty places stay by row number.';
+
+  @override
+  String get rowsDeleted => 'Rows deleted';
 }
