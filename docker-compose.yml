@@ -26,7 +26,9 @@ services:
       DATABASE_URL: postgres://vinograd:${DB_PASSWORD}@db:5432/vinograd?sslmode=disable
       ARCHIVE_DIR: /archive
       INTERVAL: ${INTERVAL:-15m}
-      STATION_TZ: ${STATION_TZ:-UTC}
+      # FieldClimate šalje datume po lokalnom vremenu stanice. Stari STATION_TZ=UTC iz .env
+      # se namerno ne koristi (bio je pogrešan); po potrebi upišite FIELDCLIMATE_TZ.
+      STATION_TZ: ${FIELDCLIMATE_TZ:-Europe/Belgrade}
     volumes:
       - ./data/archive:/archive
 

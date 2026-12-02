@@ -381,6 +381,21 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
+  String warnFrostBodyDormant(String t) {
+    return 'Noću do $t°. Loza miruje, ali ovako jak mraz može da ošteti okca i stablo.';
+  }
+
+  @override
+  String warnFrostBodySwelling(String t) {
+    return 'Noću do $t°. Nabubrela okca mogu da stradaju.';
+  }
+
+  @override
+  String warnFrostBodyAutumn(String t) {
+    return 'Noću do $t°. Rani mraz može da ošteti lišće i nesazrelu lozu.';
+  }
+
+  @override
   String get warnSprayDay => 'Danas je dobar dan za prskanje';
 
   @override
@@ -602,6 +617,9 @@ class AppLocalizationsSr extends AppLocalizations {
   String get solarCharging => 'Puni';
 
   @override
+  String get solarIdle => 'Ne puni (noć ili oblačno)';
+
+  @override
   String volts(String value) {
     return '$value V';
   }
@@ -613,6 +631,19 @@ class AppLocalizationsSr extends AppLocalizations {
   String minutesAgo(int minutes) {
     return 'pre $minutes min';
   }
+
+  @override
+  String hoursAgo(int hours) {
+    return 'pre $hours h';
+  }
+
+  @override
+  String daysAgo(int days) {
+    return 'pre $days dana';
+  }
+
+  @override
+  String get noDataYet => 'još nema podataka';
 
   @override
   String get gaps30 => 'Prekidi u 30 dana';
@@ -685,7 +716,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get tipShoots => 'Lastari od 10 cm su osetljivi na plamenjaču: kiša od 10 mm pri 10 °C može da izazove prvu zarazu (pravilo 3-10).';
 
   @override
-  String get noPhasesYet => 'Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Parcela.';
+  String get noPhasesYet => 'Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Vinograd.';
 
   @override
   String phasesThisSeason(String year) {

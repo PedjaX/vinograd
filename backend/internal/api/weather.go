@@ -189,7 +189,7 @@ func buildWeather(now time.Time, loc *time.Location, station string, hours []mod
 func stationHealth(now time.Time, station string, hours []models.Hour, lastData time.Time) StationJSON {
 	st := StationJSON{ID: station, LastDataMinutes: -1}
 	if !lastData.IsZero() {
-		st.LastDataMinutes = int(now.Sub(lastData).Minutes())
+		st.LastDataMinutes = max(0, int(now.Sub(lastData).Minutes())) // never negative
 	}
 	for i := len(hours) - 1; i >= 0; i-- {
 		if st.BatteryV == nil && !math.IsNaN(hours[i].BatteryV) {

@@ -483,10 +483,10 @@ class _StationCard extends StatelessWidget {
       (
         Icons.solar_power_outlined,
         l.solarPanel,
-        station.solarV == null ? '–' : '${l.solarCharging} · ${l.volts(l.num1(station.solarV!))}',
+        station.solarV == null ? '–' : '${station.solarV! >= 1 ? l.solarCharging : l.solarIdle} · ${l.volts(l.num1(station.solarV!))}',
         true
       ),
-      (Icons.sensors_rounded, l.lastDataLabel, l.minutesAgo(station.lastDataMinutes), station.online),
+      (Icons.sensors_rounded, l.lastDataLabel, l.ago(station.lastDataMinutes), station.online),
       (
         Icons.signal_cellular_alt_rounded,
         l.gaps30,

@@ -19,6 +19,14 @@ extension Labels on AppLocalizations {
         _ => journalKindOstalo,
       };
 
+  /// Koliko je prošlo od poslednjeg podatka; manje od 0 znači da podataka još nema.
+  String ago(int minutes) {
+    if (minutes < 0) return noDataYet;
+    if (minutes < 120) return minutesAgo(minutes);
+    if (minutes < 48 * 60) return hoursAgo(minutes ~/ 60);
+    return daysAgo(minutes ~/ (24 * 60));
+  }
+
   String disease(String code) => switch (code) {
         'downy_mildew' => diseaseDownyMildew,
         'powdery_mildew' => diseasePowderyMildew,
@@ -105,12 +113,15 @@ extension Labels on AppLocalizations {
       };
 
   /// Broj sa jednom decimalom, po pravopisu jezika (2,0 ili 2.0).
-  String num1(double v) => NumberFormat('0.0', localeName).format(v);
+  String num1(double v) => NumberFormat('0.0', localeName).format(_noNegZero(v, 10));
 
   /// Površina u hektarima: dve decimale (0,85).
   String num2(double v) => NumberFormat('0.00', localeName).format(v);
 
-  String num0(double v) => NumberFormat('0', localeName).format(v);
+  String num0(double v) => NumberFormat('0', localeName).format(_noNegZero(v, 1));
+
+  /// -0,3 zaokruženo na ceo broj je 0, a ne "-0".
+  static double _noNegZero(double v, int scale) => (v * scale).round() == 0 ? 0 : v;
 
   bool get _en => localeName.startsWith('en');
 

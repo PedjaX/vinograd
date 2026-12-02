@@ -381,6 +381,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String warnFrostBodyDormant(String t) {
+    return 'Down to $t° at night. The vine is dormant, but frost this hard can damage buds and trunks.';
+  }
+
+  @override
+  String warnFrostBodySwelling(String t) {
+    return 'Down to $t° at night. Swelling buds can be damaged.';
+  }
+
+  @override
+  String warnFrostBodyAutumn(String t) {
+    return 'Down to $t° at night. Early frost can damage leaves and unripened canes.';
+  }
+
+  @override
   String get warnSprayDay => 'Today is a good day for spraying';
 
   @override
@@ -602,6 +617,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get solarCharging => 'Charging';
 
   @override
+  String get solarIdle => 'Not charging (night or cloudy)';
+
+  @override
   String volts(String value) {
     return '$value V';
   }
@@ -613,6 +631,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String minutesAgo(int minutes) {
     return '$minutes min ago';
   }
+
+  @override
+  String hoursAgo(int hours) {
+    return '$hours h ago';
+  }
+
+  @override
+  String daysAgo(int days) {
+    return '$days days ago';
+  }
+
+  @override
+  String get noDataYet => 'no data yet';
 
   @override
   String get gaps30 => 'Gaps in 30 days';
@@ -685,7 +716,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tipShoots => '10 cm shoots are susceptible to downy mildew: 10 mm of rain at 10 °C can start the first infection (3-10 rule).';
 
   @override
-  String get noPhasesYet => 'No stages marked this season yet. When a stage starts, mark it here or on the Parcel screen.';
+  String get noPhasesYet => 'No stages marked this season yet. When a stage starts, mark it here or on the Vineyard screen.';
 
   @override
   String phasesThisSeason(String year) {
