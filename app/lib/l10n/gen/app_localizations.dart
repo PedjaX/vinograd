@@ -1266,6 +1266,12 @@ abstract class AppLocalizations {
   /// **'Vlaga: vlažnost vazduha u %. Rosa: tačka rose u °C. List: minuta vlažnog lista u satu. Vetar u m/s. Sunce: zračenje u W/m².'**
   String get hourlyLegend;
 
+  /// No description provided for @hourlySwipe.
+  ///
+  /// In sr, this message translates to:
+  /// **'Povucite tabelu levo-desno za ostale kolone.'**
+  String get hourlySwipe;
+
   /// No description provided for @loading.
   ///
   /// In sr, this message translates to:

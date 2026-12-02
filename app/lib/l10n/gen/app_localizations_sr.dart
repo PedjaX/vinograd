@@ -690,6 +690,9 @@ class AppLocalizationsSr extends AppLocalizations {
   String get hourlyLegend => 'Vlaga: vlažnost vazduha u %. Rosa: tačka rose u °C. List: minuta vlažnog lista u satu. Vetar u m/s. Sunce: zračenje u W/m².';
 
   @override
+  String get hourlySwipe => 'Povucite tabelu levo-desno za ostale kolone.';
+
+  @override
   String get loading => 'Učitavam podatke iz vinograda…';
 
   @override

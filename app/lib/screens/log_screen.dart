@@ -32,13 +32,9 @@ class LogScreen extends StatelessWidget {
         const SizedBox(height: 16),
       ],
       first: [
-        GridView.count(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.35,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
+        TileGrid(
+          spacing: 12,
+          minHeight: 110,
           children: [
             for (final k in Kinds.main) _KindTile(kind: k, highlighted: k == Kinds.protection, onTap: () => open(k)),
           ],
@@ -134,6 +130,7 @@ class _KindTile extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Icon(kindIcon(kind), size: 40, color: highlighted ? Colors.white : AppColors.primary),
+                const SizedBox(height: 10),
                 Text(l.kind(kind), style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: fg, height: 1.1)),
               ]),
         ),

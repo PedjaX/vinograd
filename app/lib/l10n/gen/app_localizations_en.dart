@@ -690,6 +690,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hourlyLegend => 'Humid.: air humidity in %. Dew pt.: dew point in °C. Leaf: minutes of wet leaves in the hour. Wind in m/s. Sun: radiation in W/m².';
 
   @override
+  String get hourlySwipe => 'Swipe the table sideways for more columns.';
+
+  @override
   String get loading => 'Loading vineyard data…';
 
   @override

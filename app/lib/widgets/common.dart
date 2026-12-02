@@ -79,10 +79,14 @@ class StatTile extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label, style: const TextStyle(fontSize: 14, color: AppColors.muted, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text(value,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: valueColor ?? AppColors.ink),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis),
+          // Na uskom ekranu vrednost se smanji da stane, umesto da se odseče sa „…".
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value,
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: valueColor ?? AppColors.ink),
+                maxLines: 1),
+          ),
           if (sub != null) ...[
             const SizedBox(height: 2),
             Text(sub!, style: const TextStyle(fontSize: 14, color: AppColors.muted, fontWeight: FontWeight.w600)),
@@ -143,4 +147,58 @@ List<String> sprayLines(AppLocalizations l, JournalEntry e) {
     out.add('${i.name}: ${parts.join(' · ')}');
   }
   return out;
+}
+
+/// Mreža pločica bez fiksne visine: svaki red je visok koliko njegov najviši
+/// sadržaj, pa duži tekst na uskom telefonu ne ispada iz pločice.
+class TileGrid extends StatelessWidget {
+  const TileGrid({super.key, required this.children, this.columns = 2, this.spacing = 8, this.minHeight = 0});
+
+  final List<Widget> children;
+  final int columns;
+  final double spacing;
+  final double minHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < children.length; i += columns) {
+      if (rows.isNotEmpty) rows.add(SizedBox(height: spacing));
+      rows.add(IntrinsicHeight(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minHeight),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (var j = 0; j < columns; j++) ...[
+              if (j > 0) SizedBox(width: spacing),
+              Expanded(child: i + j < children.length ? children[i + j] : const SizedBox.shrink()),
+            ],
+          ]),
+        ),
+      ));
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+  }
+}
+
+/// Red „naziv ... vrednost". Kada oba ne staju u jedan red (uzak telefon, dug
+/// tekst), vrednost prelazi ispod naziva umesto da gura naziv slovo po slovo.
+class LabelValue extends StatelessWidget {
+  const LabelValue({super.key, required this.label, required this.value, this.labelStyle, this.valueStyle});
+
+  final String label;
+  final String value;
+  final TextStyle? labelStyle;
+  final TextStyle? valueStyle;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        runSpacing: 2,
+        children: [
+          Text(label, style: labelStyle),
+          Text(value, style: valueStyle),
+        ],
+      );
 }
