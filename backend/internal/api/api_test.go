@@ -392,6 +392,61 @@ func TestVineyard(t *testing.T) {
 	}
 }
 
+type fakeElevation struct{ calls int }
+
+func (f *fakeElevation) Lookup(_ context.Context, pts [][2]float64) ([]float64, error) {
+	f.calls++
+	out := make([]float64, len(pts))
+	for i, p := range pts {
+		out[i] = 100 + (p[0]-45)*10000 // 1 m per 0.0001° of latitude
+	}
+	return out, nil
+}
+
+func TestVineyardShape(t *testing.T) {
+	s, _ := setup(t)
+	el := &fakeElevation{}
+	s.Elevation = el
+	h := s.Handler()
+	body := `{"name":"Obilazak","row_spacing_m":2.8,"vine_spacing_m":1,"boundary_mode":"walk","row_bearing_deg":3.2,
+		"boundary":[[45.1,19.9],[45.1008,19.9],[45.1008,19.901],[45.1,19.901]],
+		"passage_at_m":40,"passage_width_m":4,
+		"rows":[
+		  {"length_m":80,"missing":2,"line":[[[45.1,19.9],[45.10036,19.9]],[[45.1004,19.9],[45.1008,19.9]]]},
+		  {"length_m":80,"elev_start_m":150,"elev_end_m":151,"line":[[[45.1,19.90004],[45.1008,19.90004]]]},
+		  {"length_m":50}]}`
+	rec := do(t, h, "POST", "/api/parcels", body)
+	var v VineyardJSON
+	json.Unmarshal(rec.Body.Bytes(), &v)
+	if rec.Code != 200 || len(v.Parcels) != 2 {
+		t.Fatalf("post: %d %s", rec.Code, rec.Body)
+	}
+	p := v.Parcels[1]
+	r := p.Rows
+	if p.Vines != 78+80+50 || r[0].Missing != 2 || len(r[0].Line) != 2 || p.BoundaryMode != "walk" || len(p.Boundary) != 4 ||
+		*p.PassageWidthM != 4 || *p.RowBearingDeg != 3.2 {
+		t.Fatalf("parcel = %+v", p)
+	}
+	// Elevation from the terrain model for drawn rows; entered values and rows without a line stay as they are.
+	if el.calls != 1 || r[0].ElevStartM == nil || *r[0].ElevStartM != 1100 || *r[0].ElevEndM != 1108 ||
+		*r[1].ElevStartM != 150 || r[2].ElevStartM != nil {
+		t.Fatalf("elevations: calls %d, rows %+v", el.calls, r)
+	}
+	for _, bad := range []string{
+		`{"name":"A","boundary":[[45,19],[45.1,19]]}`,
+		`{"name":"A","boundary":[[45,19],[45.1,19],[95,19]]}`,
+		`{"name":"A","boundary_mode":"fly"}`,
+		`{"name":"A","passage_at_m":10}`,
+		`{"name":"A","headland_start_m":-1}`,
+		`{"name":"A","rows":[{"length_m":10,"missing":-1}]}`,
+		`{"name":"A","rows":[{"length_m":10,"line":[[[45,19],[45,200]]]}]}`,
+	} {
+		if rec := do(t, h, "POST", "/api/parcels", bad); rec.Code != 400 {
+			t.Errorf("POST %s = %d, want 400", bad, rec.Code)
+		}
+	}
+}
+
 func TestWebApp(t *testing.T) {
 	dir := t.TempDir()
 	os.WriteFile(filepath.Join(dir, "index.html"), []byte("<html>app</html>"), 0o644)

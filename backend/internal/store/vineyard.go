@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"strings"
 
@@ -16,7 +17,12 @@ type Row struct {
 	Orientation string   // ns, nesw, ew, senw or ""
 	ElevStartM  *float64 // elevation at the start of the row, m above sea level
 	ElevEndM    *float64
+	Missing     int         // empty places (vines pulled out); the row keeps its length
+	Line        [][2]LatLon // parts of the row on the map (start, end); nil = not drawn
 }
+
+// LatLon is a WGS84 position, stored as [lat, lon].
+type LatLon [2]float64
 
 // Cadastral is one cadastral parcel a planting lies on.
 type Cadastral struct {
@@ -37,6 +43,15 @@ type ParcelDetail struct {
 	Varieties    []string
 	Rows         []Row
 	Main         bool // the station's parcel: holds the journal, cannot be deleted
+
+	// Shape of the planting (all optional).
+	Boundary       []LatLon // outline of the vines, not of the cadastral parcel
+	BoundaryMode   string   // walk, satellite, manual or ""
+	RowBearingDeg  *float64 // direction of a row from start to end, degrees from north
+	HeadlandStartM float64  // free space for turning at the start of the rows
+	HeadlandEndM   float64
+	PassageAtM     *float64 // passage across the rows: distance from the start of the rows
+	PassageWidthM  *float64
 }
 
 // Vineyard is the whole holding (table vineyards) with all plantings.
@@ -59,7 +74,8 @@ func (s *Store) Vineyard(ctx context.Context, vineyardID int64) (Vineyard, error
 		return v, err
 	}
 	rows, err := s.DB.Query(ctx, `
-SELECT id, name, row_spacing_m, vine_spacing_m, station_id IS NOT NULL
+SELECT id, name, row_spacing_m, vine_spacing_m, station_id IS NOT NULL,
+       boundary, boundary_mode, row_bearing_deg, headland_start_m, headland_end_m, passage_at_m, passage_width_m
 FROM parcels WHERE vineyard_id = $1 ORDER BY id`, vineyardID)
 	if err != nil {
 		return v, err
@@ -67,9 +83,17 @@ FROM parcels WHERE vineyard_id = $1 ORDER BY id`, vineyardID)
 	for rows.Next() {
 		var p ParcelDetail
 		var spacing, vine *float64
-		if err := rows.Scan(&p.ID, &p.Name, &spacing, &vine, &p.Main); err != nil {
+		var boundary []byte
+		if err := rows.Scan(&p.ID, &p.Name, &spacing, &vine, &p.Main, &boundary, &p.BoundaryMode, &p.RowBearingDeg,
+			&p.HeadlandStartM, &p.HeadlandEndM, &p.PassageAtM, &p.PassageWidthM); err != nil {
 			rows.Close()
 			return v, err
+		}
+		if len(boundary) > 0 {
+			if err := json.Unmarshal(boundary, &p.Boundary); err != nil {
+				rows.Close()
+				return v, err
+			}
 		}
 		if spacing != nil {
 			p.RowSpacingM = *spacing
@@ -105,7 +129,7 @@ SELECT municipality, number, coalesce(area_m2, 0), lat, lon FROM cadastral_parce
 			return v, err
 		}
 		r, err = s.DB.Query(ctx, `
-SELECT coalesce(v.name, ''), coalesce(r.length_m, 0), r.vines, r.orientation, r.elev_start_m, r.elev_end_m
+SELECT coalesce(v.name, ''), coalesce(r.length_m, 0), r.vines, r.orientation, r.elev_start_m, r.elev_end_m, r.missing, r.line
 FROM vine_rows r LEFT JOIN varieties v ON v.id = r.variety_id
 WHERE r.parcel_id = $1 ORDER BY r.position`, p.ID)
 		if err != nil {
@@ -113,8 +137,15 @@ WHERE r.parcel_id = $1 ORDER BY r.position`, p.ID)
 		}
 		p.Rows, err = pgx.CollectRows(r, func(row pgx.CollectableRow) (Row, error) {
 			var x Row
-			var vines *int32
-			err := row.Scan(&x.Variety, &x.LengthM, &vines, &x.Orientation, &x.ElevStartM, &x.ElevEndM)
+			var vines, missing *int32
+			var line []byte
+			err := row.Scan(&x.Variety, &x.LengthM, &vines, &x.Orientation, &x.ElevStartM, &x.ElevEndM, &missing, &line)
+			if err == nil && len(line) > 0 {
+				err = json.Unmarshal(line, &x.Line)
+			}
+			if missing != nil {
+				x.Missing = int(*missing)
+			}
 			if vines != nil {
 				n := int(*vines)
 				x.Vines = &n
@@ -158,6 +189,13 @@ func (s *Store) SaveParcel(ctx context.Context, vineyardID int64, p ParcelDetail
 		}
 		return nil
 	}
+	var boundary []byte
+	if len(p.Boundary) > 0 {
+		var err error
+		if boundary, err = json.Marshal(p.Boundary); err != nil {
+			return 0, err
+		}
+	}
 	id := p.ID
 	err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
 		var user int64
@@ -181,6 +219,12 @@ WHERE id = $1 AND vineyard_id = $2`,
 			if tag.RowsAffected() == 0 {
 				return ErrNotFound
 			}
+		}
+		if _, err := tx.Exec(ctx, `
+UPDATE parcels SET boundary = $2, boundary_mode = $3, row_bearing_deg = $4, headland_start_m = $5, headland_end_m = $6,
+  passage_at_m = $7, passage_width_m = $8
+WHERE id = $1`, id, boundary, p.BoundaryMode, p.RowBearingDeg, p.HeadlandStartM, p.HeadlandEndM, p.PassageAtM, p.PassageWidthM); err != nil {
+			return err
 		}
 
 		// Varieties: matched by name; a missing name removes its block
@@ -228,9 +272,17 @@ VALUES ($1, $2, $3, $4, $5, $6, $7)`, id, i+1, c.Municipality, c.Number, opt(c.A
 			if v, ok := ids[strings.ToLower(r.Variety)]; ok && r.Variety != "" {
 				variety = &v
 			}
+			var line []byte
+			if len(r.Line) > 0 {
+				var err error
+				if line, err = json.Marshal(r.Line); err != nil {
+					return err
+				}
+			}
 			if _, err := tx.Exec(ctx, `
-INSERT INTO vine_rows (parcel_id, position, variety_id, length_m, vines, orientation, elev_start_m, elev_end_m)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`, id, i+1, variety, opt(r.LengthM), r.Vines, r.Orientation, r.ElevStartM, r.ElevEndM); err != nil {
+INSERT INTO vine_rows (parcel_id, position, variety_id, length_m, vines, orientation, elev_start_m, elev_end_m, missing, line)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`, id, i+1, variety, opt(r.LengthM), r.Vines, r.Orientation, r.ElevStartM, r.ElevEndM,
+				r.Missing, line); err != nil {
 				return err
 			}
 		}

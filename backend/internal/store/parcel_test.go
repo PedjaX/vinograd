@@ -47,7 +47,12 @@ func TestParcelAndJournal(t *testing.T) {
 	main.RowSpacingM, main.VineSpacingM = 2.5, 1.25
 	main.Varieties = []string{"Panonija"} // Sremska zelenika removed, Tamjanika comes from a row
 	main.Cadastral = []Cadastral{{Municipality: "Irig", Number: "512/3", AreaM2: 6000, Lat: &lat, Lon: &lon}, {Number: "513"}}
-	main.Rows = []Row{{Variety: "Panonija", Vines: &eighty, Orientation: "ns"}, {Variety: "Tamjanika", LengthM: 98.5}}
+	main.Rows = []Row{{Variety: "Panonija", Vines: &eighty, Orientation: "ns", Missing: 3,
+		Line: [][2]LatLon{{{45.1, 19.9}, {45.1009, 19.9}}}}, {Variety: "Tamjanika", LengthM: 98.5}}
+	bearing, at, width := 2.5, 40.0, 4.0
+	main.Boundary = []LatLon{{45.1, 19.9}, {45.101, 19.9}, {45.101, 19.901}}
+	main.BoundaryMode, main.RowBearingDeg, main.HeadlandStartM, main.HeadlandEndM = "walk", &bearing, 5, 6
+	main.PassageAtM, main.PassageWidthM = &at, &width
 	if _, err := s.SaveParcel(ctx, p.VineyardID, main); err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +64,10 @@ func TestParcelAndJournal(t *testing.T) {
 	got := v.Parcels[0]
 	if len(v.Parcels) != 2 || len(got.Rows) != 2 || got.Rows[0].Vines == nil || *got.Rows[0].Vines != 80 || got.Rows[0].LengthM != 0 ||
 		got.Rows[1].Variety != "Tamjanika" || len(got.Varieties) != 2 || got.Varieties[1] != "Tamjanika" ||
-		len(got.Cadastral) != 2 || got.Cadastral[0].AreaM2 != 6000 || got.Cadastral[1].Lat != nil || v.Parcels[1].Main {
+		len(got.Cadastral) != 2 || got.Cadastral[0].AreaM2 != 6000 || got.Cadastral[1].Lat != nil || v.Parcels[1].Main ||
+		got.Rows[0].Missing != 3 || len(got.Rows[0].Line) != 1 || got.Rows[0].Line[0][1][0] != 45.1009 || got.Rows[1].Line != nil ||
+		len(got.Boundary) != 3 || got.BoundaryMode != "walk" || *got.RowBearingDeg != 2.5 || got.HeadlandEndM != 6 ||
+		*got.PassageWidthM != 4 || v.Parcels[1].Boundary != nil || v.Parcels[1].PassageAtM != nil {
 		t.Fatalf("saved vineyard = %+v", v)
 	}
 	if p3, _ := s.EnsureParcel(ctx, "ST"); p3.ParcelLat == nil || *p3.ParcelLat != 45.1 {

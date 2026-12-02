@@ -1,12 +1,14 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"math"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"vinograd/backend/internal/journal"
 	"vinograd/backend/internal/parcel"
@@ -35,12 +37,14 @@ type ParcelJSON struct {
 // RowJSON is one row of vines. Either the length or the vine count is
 // enough; the other follows from the planting's vine spacing.
 type RowJSON struct {
-	Variety     string   `json:"variety"`
-	LengthM     float64  `json:"length_m"` // 0: vines × vine spacing
-	Vines       *int     `json:"vines"`    // null: length / vine spacing
-	Orientation string   `json:"orientation"`
-	ElevStartM  *float64 `json:"elev_start_m"`
-	ElevEndM    *float64 `json:"elev_end_m"`
+	Variety     string            `json:"variety"`
+	LengthM     float64           `json:"length_m"` // 0: vines × vine spacing
+	Vines       *int              `json:"vines"`    // null: length / vine spacing
+	Orientation string            `json:"orientation"`
+	ElevStartM  *float64          `json:"elev_start_m"` // from the terrain model when the row has a line
+	ElevEndM    *float64          `json:"elev_end_m"`
+	Missing     int               `json:"missing"` // empty places (vines pulled out), the row keeps its length
+	Line        [][2]store.LatLon `json:"line"`    // parts of the row on the map, null = not drawn
 }
 
 // CadastralJSON is one cadastral parcel.
@@ -62,7 +66,14 @@ type ParcelDetailJSON struct {
 	VineSpacingM    float64         `json:"vine_spacing_m"`
 	Varieties       []string        `json:"varieties"`
 	Rows            []RowJSON       `json:"rows"`
-	Main            bool            `json:"main"` // station's planting; holds the journal, cannot be deleted
+	Main            bool            `json:"main"`          // station's planting; holds the journal, cannot be deleted
+	Boundary        []store.LatLon  `json:"boundary"`      // outline of the vines
+	BoundaryMode    string          `json:"boundary_mode"` // walk, satellite, manual or ""
+	RowBearingDeg   *float64        `json:"row_bearing_deg"`
+	HeadlandStartM  float64         `json:"headland_start_m"`
+	HeadlandEndM    float64         `json:"headland_end_m"`
+	PassageAtM      *float64        `json:"passage_at_m"`
+	PassageWidthM   *float64        `json:"passage_width_m"`
 	AreaHa          float64         `json:"area_ha"`
 	CadastralAreaHa float64         `json:"cadastral_area_ha"`
 	WidthM          float64         `json:"width_m"` // rows × distance between rows
@@ -76,12 +87,14 @@ type VineyardJSON struct {
 	Parcels []ParcelDetailJSON `json:"parcels"`
 }
 
-// rowVines: vines entered for the row, otherwise length / vine spacing.
+// rowVines: vines entered for the row, otherwise length / vine spacing, less
+// the empty places.
 func rowVines(r store.Row, vineSpacingM float64) int {
+	n := parcel.Planting{Rows: 1, RowLengthM: r.LengthM, VineSpacingM: vineSpacingM}.Vines()
 	if r.Vines != nil {
-		return *r.Vines
+		n = *r.Vines
 	}
-	return parcel.Planting{Rows: 1, RowLengthM: r.LengthM, VineSpacingM: vineSpacingM}.Vines()
+	return max(0, n-r.Missing)
 }
 
 // rowLength: length entered for the row, otherwise vines × vine spacing.
@@ -121,7 +134,9 @@ func parcelVines(p store.ParcelDetail) int {
 
 func toDetailJSON(p store.ParcelDetail) ParcelDetailJSON {
 	out := ParcelDetailJSON{ID: p.ID, Name: p.Name, Cadastral: []CadastralJSON{}, RowSpacingM: p.RowSpacingM, VineSpacingM: p.VineSpacingM,
-		Varieties: p.Varieties, Rows: []RowJSON{}, Main: p.Main, AreaHa: math.Round(parcelArea(p)) / 10000,
+		Varieties: p.Varieties, Rows: []RowJSON{}, Main: p.Main, Boundary: p.Boundary, BoundaryMode: p.BoundaryMode,
+		RowBearingDeg: p.RowBearingDeg, HeadlandStartM: p.HeadlandStartM, HeadlandEndM: p.HeadlandEndM,
+		PassageAtM: p.PassageAtM, PassageWidthM: p.PassageWidthM, AreaHa: math.Round(parcelArea(p)) / 10000,
 		CadastralAreaHa: math.Round(cadastralArea(p)) / 10000, WidthM: r2(float64(len(p.Rows)) * p.RowSpacingM), Vines: parcelVines(p)}
 	if len(p.Rows) > 0 {
 		out.AvgRowLengthM = r2(rowsLength(p) / float64(len(p.Rows)))
@@ -134,7 +149,7 @@ func toDetailJSON(p store.ParcelDetail) ParcelDetailJSON {
 	}
 	for _, r := range p.Rows {
 		out.Rows = append(out.Rows, RowJSON{Variety: r.Variety, LengthM: r.LengthM, Vines: r.Vines, Orientation: r.Orientation,
-			ElevStartM: r.ElevStartM, ElevEndM: r.ElevEndM})
+			ElevStartM: r.ElevStartM, ElevEndM: r.ElevEndM, Missing: r.Missing, Line: r.Line})
 	}
 	return out
 }
@@ -150,9 +165,36 @@ func toVineyardJSON(v store.Vineyard) VineyardJSON {
 // clean collapses spaces and trims.
 func clean(s string) string { return strings.Join(strings.Fields(s), " ") }
 
+var boundaryModes = map[string]bool{"": true, "walk": true, "satellite": true, "manual": true}
+
+func validLatLon(p store.LatLon) bool {
+	return p[0] >= -90 && p[0] <= 90 && p[1] >= -180 && p[1] <= 180
+}
+
 // fromDetailJSON validates and tidies a parcel sent by the app.
 func fromDetailJSON(in ParcelDetailJSON) (store.ParcelDetail, error) {
-	p := store.ParcelDetail{Name: clean(in.Name), RowSpacingM: in.RowSpacingM, VineSpacingM: in.VineSpacingM}
+	p := store.ParcelDetail{Name: clean(in.Name), RowSpacingM: in.RowSpacingM, VineSpacingM: in.VineSpacingM,
+		Boundary: in.Boundary, BoundaryMode: in.BoundaryMode, RowBearingDeg: in.RowBearingDeg,
+		HeadlandStartM: in.HeadlandStartM, HeadlandEndM: in.HeadlandEndM, PassageAtM: in.PassageAtM, PassageWidthM: in.PassageWidthM}
+	for _, b := range in.Boundary {
+		if !validLatLon(b) {
+			return p, errors.New("parcel: boundary point out of range")
+		}
+	}
+	switch {
+	case len(in.Boundary) > 500 || (len(in.Boundary) > 0 && len(in.Boundary) < 3):
+		return p, errors.New("parcel: the boundary needs 3 to 500 points")
+	case !boundaryModes[in.BoundaryMode]:
+		return p, errors.New("parcel: unknown boundary mode")
+	case in.RowBearingDeg != nil && (*in.RowBearingDeg < -360 || *in.RowBearingDeg > 360):
+		return p, errors.New("parcel: row direction out of range")
+	case in.HeadlandStartM < 0 || in.HeadlandStartM > 100 || in.HeadlandEndM < 0 || in.HeadlandEndM > 100:
+		return p, errors.New("parcel: headland must be between 0 and 100 m")
+	case (in.PassageAtM == nil) != (in.PassageWidthM == nil):
+		return p, errors.New("parcel: the passage needs its position and width")
+	case in.PassageAtM != nil && (*in.PassageAtM < 0 || *in.PassageAtM > 5000 || *in.PassageWidthM <= 0 || *in.PassageWidthM > 50):
+		return p, errors.New("parcel: passage out of range")
+	}
 	switch {
 	case p.Name == "" || len(p.Name) > 100:
 		return p, errors.New("parcel: name required (up to 100 characters)")
@@ -190,8 +232,17 @@ func fromDetailJSON(in ParcelDetailJSON) (store.ParcelDetail, error) {
 	}
 	for i, r := range in.Rows {
 		row := store.Row{Variety: clean(r.Variety), LengthM: r.LengthM, Vines: r.Vines, Orientation: r.Orientation,
-			ElevStartM: r.ElevStartM, ElevEndM: r.ElevEndM}
+			ElevStartM: r.ElevStartM, ElevEndM: r.ElevEndM, Missing: r.Missing, Line: r.Line}
+		for _, seg := range r.Line {
+			if !validLatLon(seg[0]) || !validLatLon(seg[1]) {
+				return p, errors.New("parcel: row " + strconv.Itoa(i+1) + ": line out of range")
+			}
+		}
 		switch {
+		case len(r.Line) > 20:
+			return p, errors.New("parcel: row " + strconv.Itoa(i+1) + ": too many parts")
+		case r.Missing < 0 || r.Missing > 10000:
+			return p, errors.New("parcel: row " + strconv.Itoa(i+1) + ": empty places must be between 0 and 10000")
 		case r.LengthM < 0 || r.LengthM > 5000:
 			return p, errors.New("parcel: row " + strconv.Itoa(i+1) + ": length must be between 0 and 5000 m")
 		case r.LengthM == 0 && (r.Vines == nil || *r.Vines == 0 || in.VineSpacingM == 0):
@@ -326,6 +377,7 @@ func (s *Server) saveParcel(w http.ResponseWriter, r *http.Request) {
 		badRequest(w, err)
 		return
 	}
+	s.fillElevations(r.Context(), &pd)
 	if id := r.PathValue("id"); id != "" {
 		if pd.ID, err = strconv.ParseInt(id, 10, 64); err != nil {
 			badRequest(w, err)
@@ -370,4 +422,39 @@ func (s *Server) deleteParcel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.writeVineyard(w, r, p.VineyardID)
+}
+
+// fillElevations sets the start and end elevation of rows drawn on the map
+// that have none yet, from the terrain model. Without the service the rows
+// are saved without elevation.
+func (s *Server) fillElevations(ctx context.Context, p *store.ParcelDetail) {
+	if s.Elevation == nil {
+		return
+	}
+	var pts [][2]float64
+	var idx []int
+	for i, r := range p.Rows {
+		if len(r.Line) == 0 || (r.ElevStartM != nil && r.ElevEndM != nil) {
+			continue
+		}
+		first, last := r.Line[0][0], r.Line[len(r.Line)-1][1]
+		pts = append(pts, [2]float64(first), [2]float64(last))
+		idx = append(idx, i)
+	}
+	if len(pts) == 0 {
+		return
+	}
+	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
+	el, err := s.Elevation.Lookup(ctx, pts)
+	if err != nil {
+		if s.Log != nil {
+			s.Log.Printf("elevation: %v", err)
+		}
+		return
+	}
+	for k, i := range idx {
+		a, b := math.Round(el[2*k]*10)/10, math.Round(el[2*k+1]*10)/10
+		p.Rows[i].ElevStartM, p.Rows[i].ElevEndM = &a, &b
+	}
 }
