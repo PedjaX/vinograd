@@ -306,6 +306,30 @@
       }
     }
   },
+  "warnFrostBodyDormant": "Noću do {t}°. Loza miruje, ali ovako jak mraz može da ošteti okca i stablo.",
+  "@warnFrostBodyDormant": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "warnFrostBodySwelling": "Noću do {t}°. Nabubrela okca mogu da stradaju.",
+  "@warnFrostBodySwelling": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "warnFrostBodyAutumn": "Noću do {t}°. Rani mraz može da ošteti lišće i nesazrelu lozu.",
+  "@warnFrostBodyAutumn": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
   "warnSprayDay": "Danas je dobar dan za prskanje",
   "warnSprayDayBody": "Vetar {wind} m/s, bez kiše danas i sutra.",
   "@warnSprayDayBody": {
@@ -466,6 +490,7 @@
   "batteryLow": "Slaba",
   "solarPanel": "Solarni panel",
   "solarCharging": "Puni",
+  "solarIdle": "Ne puni (noć ili oblačno)",
   "volts": "{value} V",
   "@volts": {
     "placeholders": {
@@ -483,6 +508,23 @@
       }
     }
   },
+  "hoursAgo": "pre {hours} h",
+  "@hoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "pre {days} dana",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "noDataYet": "još nema podataka",
   "gaps30": "Prekidi u 30 dana",
   "gapsValue": "{n}, najduži {h} h",
   "@gapsValue": {
@@ -522,7 +564,7 @@
   "forecastMissing": "Prognoza trenutno nije dostupna. Proverite internet vezu računara.",
   "phaseShoots": "Lastari 10 cm",
   "tipShoots": "Lastari od 10 cm su osetljivi na plamenjaču: kiša od 10 mm pri 10 °C može da izazove prvu zarazu (pravilo 3-10).",
-  "noPhasesYet": "Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Parcela.",
+  "noPhasesYet": "Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Vinograd.",
   "phasesThisSeason": "Fenofaze, sezona {year}",
   "@phasesThisSeason": {
     "placeholders": {

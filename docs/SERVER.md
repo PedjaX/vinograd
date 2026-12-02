@@ -67,7 +67,7 @@ Kod je sada u folderu `/var/www/vhosts/vinovojo.com/vinograd`.
    - `APP_USER=`: vaše korisničko ime za prijavu (npr. `pedja`).
    - `APP_PASSWORD=`: **duga lozinka za prijavu u aplikaciju** (bar 12 znakova). Bez nje aplikacija na
      internetu nema zaštitu, zato je obavezna.
-   - `STATION_TZ=` prepišite kako stoji na računaru.
+   - `FIELDCLIMATE_TZ=Europe/Belgrade` (lokalno vreme stanice; može i da se izostavi).
 4. **Save**.
 
 ## 5. Pokrenite

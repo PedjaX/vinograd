@@ -10,7 +10,7 @@
 //	DATABASE_URL                   e.g. postgres://vinograd:secret@db:5432/vinograd
 //	ARCHIVE_DIR                    archive root (default data/archive)
 //	INTERVAL                       pull interval (default 15m; 0 = run once and exit)
-//	STATION_TZ                     time zone of FieldClimate dates (default UTC)
+//	STATION_TZ                     time zone of FieldClimate dates (default Europe/Belgrade)
 //
 // Flags:
 //
@@ -60,7 +60,7 @@ func main() {
 		logger.Fatal(err)
 	}
 
-	loc, err := time.LoadLocation(env("STATION_TZ", "UTC"))
+	loc, err := time.LoadLocation(env("STATION_TZ", "Europe/Belgrade"))
 	if err != nil {
 		logger.Fatalf("STATION_TZ: %v", err)
 	}

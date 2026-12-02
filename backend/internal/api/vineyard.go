@@ -260,7 +260,7 @@ func (s *Server) getParcel(w http.ResponseWriter, r *http.Request) {
 	out.AreaHa = math.Round(area) / 10000
 	out.CadastralAreaHa = math.Round(cadastral) / 10000
 	if last, err := s.DB.LastMeasurement(ctx, p.StationID); err == nil && !last.IsZero() {
-		out.LastDataMinutes = int(now.Sub(last).Minutes())
+		out.LastDataMinutes = max(0, int(now.Sub(last).Minutes())) // never negative
 	}
 	apps := copperApps(es)
 	for _, a := range apps {

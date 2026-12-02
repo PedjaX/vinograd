@@ -25,7 +25,7 @@ class TodayScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final w = repo.weather();
     final lastSpray = repo.lastOf(Kinds.protection);
-    final warnings = w.warnings(lastSpray);
+    final warnings = w.warnings(lastSpray, frost: w.frostStage(repo.journal()));
 
     return ScreenScroll(
       header: [
@@ -192,7 +192,7 @@ class _StationLine extends StatelessWidget {
             child: Text(
               '${l.station}: ${station.online ? l.stationOk : l.stationOffline} · '
               '${l.battery} ${(station.batteryOk ? l.batteryGood : l.batteryLow).toLowerCase()} · '
-              '${l.minutesAgo(station.lastDataMinutes)}',
+              '${l.ago(station.lastDataMinutes)}',
               style: const TextStyle(fontSize: 15, color: AppColors.muted, fontWeight: FontWeight.w700),
             ),
           ),

@@ -414,7 +414,7 @@ Parcel parcelFromJson(Map<String, dynamic> j) {
     rowCount: (j['rows'] as num? ?? 0).toInt(),
     vineyardCount: (j['parcels'] as num? ?? 1).toInt(),
     varieties: [for (final v in j['varieties'] as List) v as String],
-    stationOnline: minutes >= 0 && minutes <= 60,
+    stationOnline: minutes >= 0 && minutes <= kStationQuietMin,
     lastDataMinutes: minutes < 0 ? 0 : minutes,
     copperUsedKgHa: _d(j['copper_used_kg_ha']),
     copperLimitKgHa: _d(j['copper_limit_kg_ha']),
@@ -522,7 +522,7 @@ WeatherSummary weatherFromJson(Map<String, dynamic> j) {
       id: st['id'] as String,
       batteryV: (st['battery_v'] as num?)?.toDouble(),
       solarV: (st['solar_v'] as num?)?.toDouble(),
-      lastDataMinutes: minutes < 0 ? 99999 : minutes,
+      lastDataMinutes: minutes, // -1: još nema podataka
       gaps30d: (st['gaps_30d'] as num).toInt(),
       longestGapHours: _d(st['longest_gap_hours']),
     ),

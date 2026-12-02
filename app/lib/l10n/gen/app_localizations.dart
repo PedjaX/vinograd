@@ -744,6 +744,24 @@ abstract class AppLocalizations {
   /// **'Noću do {t}°. Mladi lastari mogu da izmrznu.'**
   String warnFrostBody(String t);
 
+  /// No description provided for @warnFrostBodyDormant.
+  ///
+  /// In sr, this message translates to:
+  /// **'Noću do {t}°. Loza miruje, ali ovako jak mraz može da ošteti okca i stablo.'**
+  String warnFrostBodyDormant(String t);
+
+  /// No description provided for @warnFrostBodySwelling.
+  ///
+  /// In sr, this message translates to:
+  /// **'Noću do {t}°. Nabubrela okca mogu da stradaju.'**
+  String warnFrostBodySwelling(String t);
+
+  /// No description provided for @warnFrostBodyAutumn.
+  ///
+  /// In sr, this message translates to:
+  /// **'Noću do {t}°. Rani mraz može da ošteti lišće i nesazrelu lozu.'**
+  String warnFrostBodyAutumn(String t);
+
   /// No description provided for @warnSprayDay.
   ///
   /// In sr, this message translates to:
@@ -1122,6 +1140,12 @@ abstract class AppLocalizations {
   /// **'Puni'**
   String get solarCharging;
 
+  /// No description provided for @solarIdle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ne puni (noć ili oblačno)'**
+  String get solarIdle;
+
   /// No description provided for @volts.
   ///
   /// In sr, this message translates to:
@@ -1139,6 +1163,24 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'pre {minutes} min'**
   String minutesAgo(int minutes);
+
+  /// No description provided for @hoursAgo.
+  ///
+  /// In sr, this message translates to:
+  /// **'pre {hours} h'**
+  String hoursAgo(int hours);
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In sr, this message translates to:
+  /// **'pre {days} dana'**
+  String daysAgo(int days);
+
+  /// No description provided for @noDataYet.
+  ///
+  /// In sr, this message translates to:
+  /// **'još nema podataka'**
+  String get noDataYet;
 
   /// No description provided for @gaps30.
   ///
@@ -1275,7 +1317,7 @@ abstract class AppLocalizations {
   /// No description provided for @noPhasesYet.
   ///
   /// In sr, this message translates to:
-  /// **'Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Parcela.'**
+  /// **'Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Vinograd.'**
   String get noPhasesYet;
 
   /// No description provided for @phasesThisSeason.

@@ -43,7 +43,12 @@ class WarningCard extends StatelessWidget {
           const Color(0xFFDCE9F5),
           const Color(0xFF1F4E79),
           l.warnFrost(day(w.date)),
-          l.warnFrostBody(l.num1(w.value ?? 0)),
+          switch (w.frost) {
+            FrostStage.dormant => l.warnFrostBodyDormant(l.num1(w.value ?? 0)),
+            FrostStage.swelling => l.warnFrostBodySwelling(l.num1(w.value ?? 0)),
+            FrostStage.afterHarvest => l.warnFrostBodyAutumn(l.num1(w.value ?? 0)),
+            _ => l.warnFrostBody(l.num1(w.value ?? 0)),
+          },
         ),
       WarningKind.sprayDay => (
           Icons.check_circle_rounded,

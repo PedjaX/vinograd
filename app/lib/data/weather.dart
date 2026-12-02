@@ -94,7 +94,9 @@ class StationHealth {
   /// Ispod ovoga baterija je slaba (olovna 6 V baterija iMETOS stanice).
   static const lowBatteryV = 6.0;
   bool get batteryOk => batteryV == null || batteryV! >= lowBatteryV;
-  bool get online => lastDataMinutes <= 60;
+  /// Stanica šalje podatke na 15–60 min, pa se tek posle 90 min smatra da ćuti.
+  /// lastDataMinutes < 0: još nema nijednog podatka.
+  bool get online => lastDataMinutes >= 0 && lastDataMinutes <= kStationQuietMin;
 }
 
 /// Pragovi, na jednom mestu da se lako podese.
@@ -104,6 +106,23 @@ const double kRainWashMm = 25; // isto kao journal.WashOffRainMM na serveru
 const double kHeatC = 35;
 const double kSprayWindMs = 3;
 const double kSulfurMaxC = 30; // sumpor iznad 30 °C može da ožeže list
+const int kStationQuietMin = 90; // posle ovoliko minuta bez podatka stanica "ne javlja se"
+
+/// Pragovi mraza po stanju loze (°C, najniža noćna temperatura).
+const double kFrostGrowingC = 0; // mladi lastari, lišće
+const double kFrostSwellingC = -2; // nabubrela okca pred pupanje
+const double kFrostDormantC = -15; // zimsko mirovanje: tek jak mraz oštećuje okca i lozu
+
+/// U kom je stanju loza kada stiže mraz; od toga zavisi prag i tekst upozorenja.
+enum FrostStage { dormant, swelling, growing, afterHarvest }
+
+extension FrostStageLimit on FrostStage {
+  double get limitC => switch (this) {
+        FrostStage.dormant => kFrostDormantC,
+        FrostStage.swelling => kFrostSwellingC,
+        FrostStage.growing || FrostStage.afterHarvest => kFrostGrowingC,
+      };
+}
 
 /// Zbir za period.
 class PeriodStats {
@@ -172,8 +191,9 @@ class PhaseSpan {
 enum WarningKind { washedOff, rainWatch, heat, frost, sprayDay, noSprayDay }
 
 class WeatherWarning {
-  const WeatherWarning(this.kind, {this.date, this.value, this.value2});
+  const WeatherWarning(this.kind, {this.date, this.value, this.value2, this.frost});
   final WarningKind kind;
+  final FrostStage? frost;
   final DateTime? date;
   final double? value;
   final double? value2;
@@ -294,8 +314,22 @@ class WeatherSummary {
     return out;
   }
 
+  /// Stanje loze za upozorenje o mrazu, iz fenofaza upisanih ove godine.
+  /// Bez upisa: zimi mirovanje, od marta do maja okca bubre.
+  FrostStage frostStage(List<JournalEntry> journal) {
+    final marks = journal.where((e) => e.phase != null && e.date.year == today.year && !e.date.isAfter(today)).toList()
+      ..sort((a, b) => a.date.compareTo(b.date));
+    if (marks.isEmpty) {
+      return today.month >= 3 && today.month <= 5 ? FrostStage.swelling : FrostStage.dormant;
+    }
+    if (marks.last.phase == Phases.harvest) {
+      return today.month >= 11 ? FrostStage.dormant : FrostStage.afterHarvest;
+    }
+    return FrostStage.growing;
+  }
+
   /// Upozorenja za danas i sledećih nekoliko dana.
-  List<WeatherWarning> warnings(JournalEntry? lastSpray) {
+  List<WeatherWarning> warnings(JournalEntry? lastSpray, {FrostStage frost = FrostStage.growing}) {
     final out = <WeatherWarning>[];
     if (lastSpray != null) {
       final r = rainSince(lastSpray.date);
@@ -306,8 +340,8 @@ class WeatherSummary {
       }
     }
     for (final f in forecast) {
-      if (f.tMin <= 0) {
-        out.add(WeatherWarning(WarningKind.frost, date: f.date, value: f.tMin));
+      if (f.tMin <= frost.limitC) {
+        out.add(WeatherWarning(WarningKind.frost, date: f.date, value: f.tMin, frost: frost));
         break;
       }
     }
