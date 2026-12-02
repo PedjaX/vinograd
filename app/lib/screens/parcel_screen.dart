@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 
 import '../app_state.dart';
 import '../data/models.dart';
@@ -9,7 +10,11 @@ import '../widgets/common.dart';
 import '../widgets/forms.dart';
 import '../widgets/phase_sheet.dart';
 import '../widgets/responsive.dart';
+import '../widgets/sat_map.dart';
+import '../widgets/vineyard_plan.dart';
+import 'new_vineyard_screen.dart';
 import 'vineyard_edit_screen.dart';
+import 'vineyard_screen.dart';
 
 /// Posed: vinogradi (redovi, katastarske parcele), površina, fenofaze ove sezone,
 /// stanica, poslednji radovi i jezik.
@@ -71,6 +76,8 @@ class ParcelScreen extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         SectionLabel(l.vineyardsSection),
+        _HoldingMap(holding: holding, station: p.position),
+        const SizedBox(height: 10),
         for (final v in holding.vineyards) ...[
           _VineyardCard(v: v),
           const SizedBox(height: 10),
@@ -78,7 +85,7 @@ class ParcelScreen extends StatelessWidget {
         OutlinedButton.icon(
           icon: const Icon(Icons.add_rounded, color: AppColors.primary),
           label: Text(l.addVineyard),
-          onPressed: () => _open(context, Vineyard(name: '', rowSpacingM: _lastSpacing(holding))),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NewVineyardScreen())),
         ),
       ],
       second: [
@@ -127,8 +134,6 @@ class ParcelScreen extends StatelessWidget {
     );
   }
 
-  static double _lastSpacing(Holding h) => h.vineyards.isEmpty ? 0 : h.vineyards.last.rowSpacingM;
-
   Future<void> _rename(BuildContext context, String current) async {
     final l = AppLocalizations.of(context);
     final repo = AppScope.of(context).repository;
@@ -158,8 +163,80 @@ class ParcelScreen extends StatelessWidget {
   }
 }
 
-void _open(BuildContext context, Vineyard v) =>
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => VineyardEditScreen(vineyard: v)));
+void _open(BuildContext context, Vineyard v) => Navigator.of(context).push(MaterialPageRoute(
+    builder: (_) => v.id == null ? VineyardEditScreen(vineyard: v) : VineyardScreen(id: v.id!)));
+
+/// Svi vinogradi poseda na satelitskom snimku; dodir na vinograd ga otvara.
+class _HoldingMap extends StatelessWidget {
+  const _HoldingMap({required this.holding, required this.station});
+  final Holding holding;
+  final GeoPoint? station;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final drawn = holding.vineyards.where((v) => v.boundary.length >= 3).toList();
+    if (drawn.isEmpty && station == null) return const SizedBox.shrink();
+    final fit = [for (final v in drawn) ...v.boundary, if (station != null && drawn.isEmpty) station!];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SatMap(
+        height: 260,
+        fit: fit,
+        fallbackCenter: station,
+        onTap: (p) {
+          for (final v in drawn) {
+            if (insidePolygon(p, v.boundary)) {
+              _open(context, v);
+              return;
+            }
+          }
+        },
+        layers: [
+          for (final v in drawn) ...vineyardLayers(v, (r) => varietyColor(v, r.variety)),
+          MarkerLayer(markers: [
+            for (final v in drawn)
+              Marker(
+                point: ll(GeoPoint(v.boundary.map((p) => p.lat).reduce((a, b) => a > b ? a : b),
+                    v.boundary.map((p) => p.lon).reduce((a, b) => a + b) / v.boundary.length)),
+                width: 160,
+                height: 40,
+                alignment: Alignment.topCenter,
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(color: const Color(0xDDFFFFFF), borderRadius: BorderRadius.circular(8)),
+                    child: Text(v.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                  ),
+                ),
+              ),
+            if (station != null)
+              Marker(
+                point: ll(station!),
+                width: 22,
+                height: 22,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.primary, width: 3),
+                  ),
+                  child: const Icon(Icons.sensors_rounded, size: 12, color: AppColors.primary),
+                ),
+              ),
+          ]),
+        ],
+      ),
+      if (drawn.length < holding.vineyards.length)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(l.mapHint, style: const TextStyle(fontSize: 15, color: AppColors.muted)),
+        ),
+    ]);
+  }
+}
 
 /// Jedan vinograd: redovi, površina, sorte i parcele; dodir otvara izmenu.
 class _VineyardCard extends StatelessWidget {
@@ -182,14 +259,50 @@ class _VineyardCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         onTap: () => _open(context, v),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+          padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
           child: Row(children: [
+            if (v.rows.isNotEmpty) ...[
+              Container(
+                width: 76,
+                decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(12)),
+                child: VineyardPlan(vineyard: v, labels: false, height: 76),
+              ),
+              const SizedBox(width: 12),
+            ],
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(v.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
                 Text(facts, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                if (v.allVarieties.isNotEmpty) Text(v.allVarieties.join(', '), style: muted),
+                if (v.rows.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: SizedBox(
+                      height: 8,
+                      child: Row(children: [
+                        for (final name in [...v.allVarieties, ''])
+                          if (v.rows.any((r) => r.variety == name))
+                            Expanded(
+                              flex: v.rows.where((r) => r.variety == name).length,
+                              child: ColoredBox(color: varietyColor(v, name)),
+                            ),
+                      ]),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    v.rows.any((r) => r.variety.isNotEmpty)
+                        ? [
+                            for (final name in v.allVarieties)
+                              if (v.rows.any((r) => r.variety == name))
+                                l.varietyShare(name, l.num0(v.rows.where((r) => r.variety == name).length / v.rows.length * 100)),
+                          ].join(' · ')
+                        : l.varietiesNotEntered,
+                    style: muted,
+                  ),
+                ] else if (v.allVarieties.isNotEmpty)
+                  Text(v.allVarieties.join(', '), style: muted),
                 if (v.cadastral.isNotEmpty)
                   Text(v.cadastral.map((c) => cadastralTitle(l, c)).join('; '), style: muted)
                 else

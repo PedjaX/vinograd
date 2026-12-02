@@ -2285,6 +2285,540 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Ukupno vode'**
   String get waterTotal;
+
+  /// No description provided for @vineyardsCount.
+  ///
+  /// In sr, this message translates to:
+  /// **'{n, plural, one{{n} vinograd} few{{n} vinograda} other{{n} vinograda}}'**
+  String vineyardsCount(int n);
+
+  /// No description provided for @mapHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nacrtaj granicu vinograda da bi se video na mapi.'**
+  String get mapHint;
+
+  /// No description provided for @stationOnMap.
+  ///
+  /// In sr, this message translates to:
+  /// **'stanica'**
+  String get stationOnMap;
+
+  /// No description provided for @varietiesNotEntered.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sorte nisu upisane'**
+  String get varietiesNotEntered;
+
+  /// No description provided for @varietyShare.
+  ///
+  /// In sr, this message translates to:
+  /// **'{name} {percent}%'**
+  String varietyShare(String name, String percent);
+
+  /// No description provided for @rowsDirection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Redovi {dir} · razmak {rows} × {vines} m'**
+  String rowsDirection(String dir, String rows, String vines);
+
+  /// No description provided for @colorVarieties.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sorte'**
+  String get colorVarieties;
+
+  /// No description provided for @colorElevation.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nadmorska visina'**
+  String get colorElevation;
+
+  /// No description provided for @noVarietyLegend.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sorta nije upisana'**
+  String get noVarietyLegend;
+
+  /// No description provided for @missingLegend.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prazno mesto (izvađen čokot) · {n}'**
+  String missingLegend(int n);
+
+  /// No description provided for @elevationLegend.
+  ///
+  /// In sr, this message translates to:
+  /// **'{low} m → {high} m nadmorske visine'**
+  String elevationLegend(String low, String high);
+
+  /// No description provided for @noElevationYet.
+  ///
+  /// In sr, this message translates to:
+  /// **'Visina se upisuje sama kad se redovi nacrtaju na mapi.'**
+  String get noElevationYet;
+
+  /// No description provided for @tapRowHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dodirni red da ga urediš. Za više redova uključi „Označi više“.'**
+  String get tapRowHint;
+
+  /// No description provided for @selectFirstHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dodirni prvi red koji označavaš.'**
+  String get selectFirstHint;
+
+  /// No description provided for @selectLastHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sad dodirni poslednji red.'**
+  String get selectLastHint;
+
+  /// No description provided for @selectMany.
+  ///
+  /// In sr, this message translates to:
+  /// **'Označi više'**
+  String get selectMany;
+
+  /// No description provided for @addPassage.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prolaz'**
+  String get addPassage;
+
+  /// No description provided for @removePassage.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ukloni prolaz'**
+  String get removePassage;
+
+  /// No description provided for @addRow.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dodaj red'**
+  String get addRow;
+
+  /// No description provided for @drawBoundary.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nacrtaj granicu'**
+  String get drawBoundary;
+
+  /// No description provided for @redrawBoundary.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nacrtaj granicu ponovo'**
+  String get redrawBoundary;
+
+  /// No description provided for @factPlanted.
+  ///
+  /// In sr, this message translates to:
+  /// **'Zasađeno'**
+  String get factPlanted;
+
+  /// No description provided for @factRowsVines.
+  ///
+  /// In sr, this message translates to:
+  /// **'Redova / čokota'**
+  String get factRowsVines;
+
+  /// No description provided for @factMissing.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prazna mesta za dosađivanje'**
+  String get factMissing;
+
+  /// No description provided for @factRowLengths.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dužina redova'**
+  String get factRowLengths;
+
+  /// No description provided for @rowLengthsValue.
+  ///
+  /// In sr, this message translates to:
+  /// **'{min}–{max} m, ukupno {total} m'**
+  String rowLengthsValue(String min, String max, String total);
+
+  /// No description provided for @factElevation.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nadmorska visina'**
+  String get factElevation;
+
+  /// No description provided for @factHeadlands.
+  ///
+  /// In sr, this message translates to:
+  /// **'Uvratine'**
+  String get factHeadlands;
+
+  /// No description provided for @headlandsValue.
+  ///
+  /// In sr, this message translates to:
+  /// **'početak {start} m, kraj {end} m'**
+  String headlandsValue(String start, String end);
+
+  /// No description provided for @factPassage.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prolaz preko redova'**
+  String get factPassage;
+
+  /// No description provided for @passageValue.
+  ///
+  /// In sr, this message translates to:
+  /// **'{at} m od početka, širok {width} m'**
+  String passageValue(String at, String width);
+
+  /// No description provided for @vineyardSettings.
+  ///
+  /// In sr, this message translates to:
+  /// **'Podešavanja vinograda'**
+  String get vineyardSettings;
+
+  /// No description provided for @rowOf.
+  ///
+  /// In sr, this message translates to:
+  /// **'Red {n} od {total}'**
+  String rowOf(int n, int total);
+
+  /// No description provided for @rowFromMap.
+  ///
+  /// In sr, this message translates to:
+  /// **'Pravac {dir} · sa mape {len} m'**
+  String rowFromMap(String dir, String len);
+
+  /// No description provided for @rowParts.
+  ///
+  /// In sr, this message translates to:
+  /// **'u {n} dela'**
+  String rowParts(int n);
+
+  /// No description provided for @lengthMeters.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dužina (m)'**
+  String get lengthMeters;
+
+  /// No description provided for @emptyPlaces.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prazna mesta'**
+  String get emptyPlaces;
+
+  /// No description provided for @vinesOfPlaces.
+  ///
+  /// In sr, this message translates to:
+  /// **'{vines} čokota od {places} mesta'**
+  String vinesOfPlaces(String vines, String places);
+
+  /// No description provided for @toReplant.
+  ///
+  /// In sr, this message translates to:
+  /// **'{n} za dosađivanje'**
+  String toReplant(int n);
+
+  /// No description provided for @placesNote.
+  ///
+  /// In sr, this message translates to:
+  /// **'Mesta se računaju iz dužine reda i razmaka čokota ({spacing} m). Kad čokot izvadiš, dužina ostaje ista, samo dodaš prazno mesto.'**
+  String placesNote(String spacing);
+
+  /// No description provided for @rowElevation.
+  ///
+  /// In sr, this message translates to:
+  /// **'{start} → {end} m, nagib {slope}%'**
+  String rowElevation(String start, String end, String slope);
+
+  /// No description provided for @elevationAuto.
+  ///
+  /// In sr, this message translates to:
+  /// **'Visina se uzima sama iz karte terena.'**
+  String get elevationAuto;
+
+  /// No description provided for @sameAsPrevious.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kao prethodni'**
+  String get sameAsPrevious;
+
+  /// No description provided for @previousRow.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prethodni red'**
+  String get previousRow;
+
+  /// No description provided for @nextRow.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sledeći red'**
+  String get nextRow;
+
+  /// No description provided for @varietyForSelected.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sorta za sve označene'**
+  String get varietyForSelected;
+
+  /// No description provided for @newVariety.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nova sorta'**
+  String get newVariety;
+
+  /// No description provided for @newVineyard.
+  ///
+  /// In sr, this message translates to:
+  /// **'Novi vinograd'**
+  String get newVineyard;
+
+  /// No description provided for @newBoundary.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nova granica'**
+  String get newBoundary;
+
+  /// No description provided for @boundaryStep.
+  ///
+  /// In sr, this message translates to:
+  /// **'1. Granica zasada'**
+  String get boundaryStep;
+
+  /// No description provided for @modeWalk.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obiđi peške'**
+  String get modeWalk;
+
+  /// No description provided for @modeSatellite.
+  ///
+  /// In sr, this message translates to:
+  /// **'Satelit'**
+  String get modeSatellite;
+
+  /// No description provided for @modeManual.
+  ///
+  /// In sr, this message translates to:
+  /// **'Bez mape'**
+  String get modeManual;
+
+  /// No description provided for @walkTipFirst.
+  ///
+  /// In sr, this message translates to:
+  /// **'Stani kod prvog čokota prvog reda i dodirni „Ovde sam“.'**
+  String get walkTipFirst;
+
+  /// No description provided for @walkTipSecond.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sad idi na kraj prvog reda, do poslednjeg čokota.'**
+  String get walkTipSecond;
+
+  /// No description provided for @walkTipMore.
+  ///
+  /// In sr, this message translates to:
+  /// **'Idi duž krajeva redova do poslednjeg reda, pa nazad duž početaka. Dodaj tačku gde god se linija lomi.'**
+  String get walkTipMore;
+
+  /// No description provided for @pointsCount.
+  ///
+  /// In sr, this message translates to:
+  /// **'{n, plural, one{{n} tačka} few{{n} tačke} other{{n} tačaka}}'**
+  String pointsCount(int n);
+
+  /// No description provided for @boundaryArea.
+  ///
+  /// In sr, this message translates to:
+  /// **'površina {ha} ha'**
+  String boundaryArea(String ha);
+
+  /// No description provided for @walkWait.
+  ///
+  /// In sr, this message translates to:
+  /// **'Na svakoj tački postoj 5 do 10 sekundi.'**
+  String get walkWait;
+
+  /// No description provided for @hereIAm.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ovde sam'**
+  String get hereIAm;
+
+  /// No description provided for @measuring.
+  ///
+  /// In sr, this message translates to:
+  /// **'Merim…'**
+  String get measuring;
+
+  /// No description provided for @gpsAccuracy.
+  ///
+  /// In sr, this message translates to:
+  /// **'GPS ±{m} m'**
+  String gpsAccuracy(String m);
+
+  /// No description provided for @gpsDenied.
+  ///
+  /// In sr, this message translates to:
+  /// **'Aplikacija nema dozvolu za položaj. Dozvoli je u podešavanjima telefona ili pregledača.'**
+  String get gpsDenied;
+
+  /// No description provided for @gpsUnavailable.
+  ///
+  /// In sr, this message translates to:
+  /// **'Položaj nije dostupan. Proveri da li je uključen GPS.'**
+  String get gpsUnavailable;
+
+  /// No description provided for @undoPoint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vrati tačku'**
+  String get undoPoint;
+
+  /// No description provided for @startOver.
+  ///
+  /// In sr, this message translates to:
+  /// **'Počni iznova'**
+  String get startOver;
+
+  /// No description provided for @satelliteTip.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dodiruj uglove zasada na satelitskom snimku, redom.'**
+  String get satelliteTip;
+
+  /// No description provided for @manualTip.
+  ///
+  /// In sr, this message translates to:
+  /// **'Bez granice: upiši broj redova i dužinu prvog i poslednjeg, ostale redove aplikacija izjednači između njih. Na mapu ga možeš smestiti kasnije.'**
+  String get manualTip;
+
+  /// No description provided for @rowCountField.
+  ///
+  /// In sr, this message translates to:
+  /// **'Broj redova'**
+  String get rowCountField;
+
+  /// No description provided for @firstRowLength.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prvi red'**
+  String get firstRowLength;
+
+  /// No description provided for @lastRowLength.
+  ///
+  /// In sr, this message translates to:
+  /// **'Poslednji red'**
+  String get lastRowLength;
+
+  /// No description provided for @cadastralLater.
+  ///
+  /// In sr, this message translates to:
+  /// **'Katastarsku parcelu (KO, broj, površina) upisuješ posle u podešavanjima vinograda, samo radi evidencije.'**
+  String get cadastralLater;
+
+  /// No description provided for @rowsStep.
+  ///
+  /// In sr, this message translates to:
+  /// **'2. Redovi'**
+  String get rowsStep;
+
+  /// No description provided for @directionFromFirstRow.
+  ///
+  /// In sr, this message translates to:
+  /// **'Pravac redova je uzet iz prvog reda: {dir} ({deg}°). Uvratine ne trebaju, jer si stajao kod čokota.'**
+  String directionFromFirstRow(String dir, String deg);
+
+  /// No description provided for @directionLater.
+  ///
+  /// In sr, this message translates to:
+  /// **'Pravac redova biće uzet iz prvog reda.'**
+  String get directionLater;
+
+  /// No description provided for @exactDirection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Tačan pravac: {deg}°'**
+  String exactDirection(String deg);
+
+  /// No description provided for @headlandStart.
+  ///
+  /// In sr, this message translates to:
+  /// **'Uvratina na početku'**
+  String get headlandStart;
+
+  /// No description provided for @headlandEnd.
+  ///
+  /// In sr, this message translates to:
+  /// **'Uvratina na kraju'**
+  String get headlandEnd;
+
+  /// No description provided for @hasPassage.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ima prolaz preko redova'**
+  String get hasPassage;
+
+  /// No description provided for @passageAt.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prolaz od početka reda'**
+  String get passageAt;
+
+  /// No description provided for @passageWidth.
+  ///
+  /// In sr, this message translates to:
+  /// **'Širina prolaza'**
+  String get passageWidth;
+
+  /// No description provided for @planResult.
+  ///
+  /// In sr, this message translates to:
+  /// **'Staje {rows}, od {min} do {max} m, ukupno {total} m i oko {vines}.'**
+  String planResult(String rows, String min, String max, String total, String vines);
+
+  /// No description provided for @elevationFromTerrain.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nadmorska visina se upisuje sama iz karte terena.'**
+  String get elevationFromTerrain;
+
+  /// No description provided for @needThreePoints.
+  ///
+  /// In sr, this message translates to:
+  /// **'Treba bar 3 tačke.'**
+  String get needThreePoints;
+
+  /// No description provided for @makeVineyard.
+  ///
+  /// In sr, this message translates to:
+  /// **'Napravi vinograd'**
+  String get makeVineyard;
+
+  /// No description provided for @saveBoundary.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sačuvaj novu granicu'**
+  String get saveBoundary;
+
+  /// No description provided for @varietiesLater.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sorte se posle dodele na šemi, za više redova odjednom.'**
+  String get varietiesLater;
+
+  /// No description provided for @redrawNote.
+  ///
+  /// In sr, this message translates to:
+  /// **'Redovi se prave ponovo; sorte i prazna mesta ostaju po rednom broju reda.'**
+  String get redrawNote;
+
+  /// No description provided for @rowsDeleted.
+  ///
+  /// In sr, this message translates to:
+  /// **'Redovi su obrisani'**
+  String get rowsDeleted;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

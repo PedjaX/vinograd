@@ -418,6 +418,7 @@ Parcel parcelFromJson(Map<String, dynamic> j) {
     lastDataMinutes: minutes < 0 ? 0 : minutes,
     copperUsedKgHa: _d(j['copper_used_kg_ha']),
     copperLimitKgHa: _d(j['copper_limit_kg_ha']),
+    position: j['lat'] is num && j['lon'] is num ? GeoPoint(_d(j['lat']), _d(j['lon'])) : null,
   );
 }
 
@@ -429,6 +430,13 @@ Holding holdingFromJson(Map<String, dynamic> j) => Holding(
             id: (p['id'] as num).toInt(),
             name: p['name'] as String,
             main: p['main'] as bool? ?? false,
+            boundary: [for (final b in p['boundary'] as List? ?? const []) _geo(b as List)],
+            boundaryMode: p['boundary_mode'] as String? ?? '',
+            rowBearingDeg: (p['row_bearing_deg'] as num?)?.toDouble(),
+            headlandStartM: _d(p['headland_start_m']),
+            headlandEndM: _d(p['headland_end_m']),
+            passageAtM: (p['passage_at_m'] as num?)?.toDouble(),
+            passageWidthM: (p['passage_width_m'] as num?)?.toDouble(),
             rowSpacingM: _d(p['row_spacing_m']),
             vineSpacingM: _d(p['vine_spacing_m']),
             varieties: [for (final v in p['varieties'] as List) v as String],
@@ -451,14 +459,30 @@ Holding holdingFromJson(Map<String, dynamic> j) => Holding(
                   orientation: r['orientation'] as String? ?? '',
                   elevStartM: (r['elev_start_m'] as num?)?.toDouble(),
                   elevEndM: (r['elev_end_m'] as num?)?.toDouble(),
+                  missing: (r['missing'] as num?)?.toInt() ?? 0,
+                  line: [
+                    for (final seg in r['line'] as List? ?? const [])
+                      (_geo((seg as List)[0] as List), _geo(seg[1] as List)),
+                  ],
                 ),
             ],
           ),
       ],
     );
 
+GeoPoint _geo(List p) => GeoPoint((p[0] as num).toDouble(), (p[1] as num).toDouble());
+
+List<double> _ll(GeoPoint p) => [p.lat, p.lon];
+
 Map<String, dynamic> vineyardToJson(Vineyard v) => {
       'name': v.name,
+      'boundary': [for (final b in v.boundary) _ll(b)],
+      'boundary_mode': v.boundaryMode,
+      'row_bearing_deg': v.rowBearingDeg,
+      'headland_start_m': v.headlandStartM,
+      'headland_end_m': v.headlandEndM,
+      'passage_at_m': v.passageAtM,
+      'passage_width_m': v.passageWidthM,
       'row_spacing_m': v.rowSpacingM,
       'vine_spacing_m': v.vineSpacingM,
       'varieties': v.varieties,
@@ -475,6 +499,12 @@ Map<String, dynamic> vineyardToJson(Vineyard v) => {
             'orientation': r.orientation,
             'elev_start_m': r.elevStartM,
             'elev_end_m': r.elevEndM,
+            'missing': r.missing,
+            'line': r.line.isEmpty
+                ? null
+                : [
+                    for (final (a, b) in r.line) [_ll(a), _ll(b)],
+                  ],
           },
       ],
     };

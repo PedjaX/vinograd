@@ -1263,6 +1263,329 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get waterTotal => 'Ukupno vode';
+
+  @override
+  String vineyardsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n vinograda',
+      few: '$n vinograda',
+      one: '$n vinograd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mapHint => 'Nacrtaj granicu vinograda da bi se video na mapi.';
+
+  @override
+  String get stationOnMap => 'stanica';
+
+  @override
+  String get varietiesNotEntered => 'Sorte nisu upisane';
+
+  @override
+  String varietyShare(String name, String percent) {
+    return '$name $percent%';
+  }
+
+  @override
+  String rowsDirection(String dir, String rows, String vines) {
+    return 'Redovi $dir · razmak $rows × $vines m';
+  }
+
+  @override
+  String get colorVarieties => 'Sorte';
+
+  @override
+  String get colorElevation => 'Nadmorska visina';
+
+  @override
+  String get noVarietyLegend => 'Sorta nije upisana';
+
+  @override
+  String missingLegend(int n) {
+    return 'Prazno mesto (izvađen čokot) · $n';
+  }
+
+  @override
+  String elevationLegend(String low, String high) {
+    return '$low m → $high m nadmorske visine';
+  }
+
+  @override
+  String get noElevationYet => 'Visina se upisuje sama kad se redovi nacrtaju na mapi.';
+
+  @override
+  String get tapRowHint => 'Dodirni red da ga urediš. Za više redova uključi „Označi više“.';
+
+  @override
+  String get selectFirstHint => 'Dodirni prvi red koji označavaš.';
+
+  @override
+  String get selectLastHint => 'Sad dodirni poslednji red.';
+
+  @override
+  String get selectMany => 'Označi više';
+
+  @override
+  String get addPassage => 'Prolaz';
+
+  @override
+  String get removePassage => 'Ukloni prolaz';
+
+  @override
+  String get addRow => 'Dodaj red';
+
+  @override
+  String get drawBoundary => 'Nacrtaj granicu';
+
+  @override
+  String get redrawBoundary => 'Nacrtaj granicu ponovo';
+
+  @override
+  String get factPlanted => 'Zasađeno';
+
+  @override
+  String get factRowsVines => 'Redova / čokota';
+
+  @override
+  String get factMissing => 'Prazna mesta za dosađivanje';
+
+  @override
+  String get factRowLengths => 'Dužina redova';
+
+  @override
+  String rowLengthsValue(String min, String max, String total) {
+    return '$min–$max m, ukupno $total m';
+  }
+
+  @override
+  String get factElevation => 'Nadmorska visina';
+
+  @override
+  String get factHeadlands => 'Uvratine';
+
+  @override
+  String headlandsValue(String start, String end) {
+    return 'početak $start m, kraj $end m';
+  }
+
+  @override
+  String get factPassage => 'Prolaz preko redova';
+
+  @override
+  String passageValue(String at, String width) {
+    return '$at m od početka, širok $width m';
+  }
+
+  @override
+  String get vineyardSettings => 'Podešavanja vinograda';
+
+  @override
+  String rowOf(int n, int total) {
+    return 'Red $n od $total';
+  }
+
+  @override
+  String rowFromMap(String dir, String len) {
+    return 'Pravac $dir · sa mape $len m';
+  }
+
+  @override
+  String rowParts(int n) {
+    return 'u $n dela';
+  }
+
+  @override
+  String get lengthMeters => 'Dužina (m)';
+
+  @override
+  String get emptyPlaces => 'Prazna mesta';
+
+  @override
+  String vinesOfPlaces(String vines, String places) {
+    return '$vines čokota od $places mesta';
+  }
+
+  @override
+  String toReplant(int n) {
+    return '$n za dosađivanje';
+  }
+
+  @override
+  String placesNote(String spacing) {
+    return 'Mesta se računaju iz dužine reda i razmaka čokota ($spacing m). Kad čokot izvadiš, dužina ostaje ista, samo dodaš prazno mesto.';
+  }
+
+  @override
+  String rowElevation(String start, String end, String slope) {
+    return '$start → $end m, nagib $slope%';
+  }
+
+  @override
+  String get elevationAuto => 'Visina se uzima sama iz karte terena.';
+
+  @override
+  String get sameAsPrevious => 'Kao prethodni';
+
+  @override
+  String get previousRow => 'Prethodni red';
+
+  @override
+  String get nextRow => 'Sledeći red';
+
+  @override
+  String get varietyForSelected => 'Sorta za sve označene';
+
+  @override
+  String get newVariety => 'Nova sorta';
+
+  @override
+  String get newVineyard => 'Novi vinograd';
+
+  @override
+  String get newBoundary => 'Nova granica';
+
+  @override
+  String get boundaryStep => '1. Granica zasada';
+
+  @override
+  String get modeWalk => 'Obiđi peške';
+
+  @override
+  String get modeSatellite => 'Satelit';
+
+  @override
+  String get modeManual => 'Bez mape';
+
+  @override
+  String get walkTipFirst => 'Stani kod prvog čokota prvog reda i dodirni „Ovde sam“.';
+
+  @override
+  String get walkTipSecond => 'Sad idi na kraj prvog reda, do poslednjeg čokota.';
+
+  @override
+  String get walkTipMore => 'Idi duž krajeva redova do poslednjeg reda, pa nazad duž početaka. Dodaj tačku gde god se linija lomi.';
+
+  @override
+  String pointsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n tačaka',
+      few: '$n tačke',
+      one: '$n tačka',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boundaryArea(String ha) {
+    return 'površina $ha ha';
+  }
+
+  @override
+  String get walkWait => 'Na svakoj tački postoj 5 do 10 sekundi.';
+
+  @override
+  String get hereIAm => 'Ovde sam';
+
+  @override
+  String get measuring => 'Merim…';
+
+  @override
+  String gpsAccuracy(String m) {
+    return 'GPS ±$m m';
+  }
+
+  @override
+  String get gpsDenied => 'Aplikacija nema dozvolu za položaj. Dozvoli je u podešavanjima telefona ili pregledača.';
+
+  @override
+  String get gpsUnavailable => 'Položaj nije dostupan. Proveri da li je uključen GPS.';
+
+  @override
+  String get undoPoint => 'Vrati tačku';
+
+  @override
+  String get startOver => 'Počni iznova';
+
+  @override
+  String get satelliteTip => 'Dodiruj uglove zasada na satelitskom snimku, redom.';
+
+  @override
+  String get manualTip => 'Bez granice: upiši broj redova i dužinu prvog i poslednjeg, ostale redove aplikacija izjednači između njih. Na mapu ga možeš smestiti kasnije.';
+
+  @override
+  String get rowCountField => 'Broj redova';
+
+  @override
+  String get firstRowLength => 'Prvi red';
+
+  @override
+  String get lastRowLength => 'Poslednji red';
+
+  @override
+  String get cadastralLater => 'Katastarsku parcelu (KO, broj, površina) upisuješ posle u podešavanjima vinograda, samo radi evidencije.';
+
+  @override
+  String get rowsStep => '2. Redovi';
+
+  @override
+  String directionFromFirstRow(String dir, String deg) {
+    return 'Pravac redova je uzet iz prvog reda: $dir ($deg°). Uvratine ne trebaju, jer si stajao kod čokota.';
+  }
+
+  @override
+  String get directionLater => 'Pravac redova biće uzet iz prvog reda.';
+
+  @override
+  String exactDirection(String deg) {
+    return 'Tačan pravac: $deg°';
+  }
+
+  @override
+  String get headlandStart => 'Uvratina na početku';
+
+  @override
+  String get headlandEnd => 'Uvratina na kraju';
+
+  @override
+  String get hasPassage => 'Ima prolaz preko redova';
+
+  @override
+  String get passageAt => 'Prolaz od početka reda';
+
+  @override
+  String get passageWidth => 'Širina prolaza';
+
+  @override
+  String planResult(String rows, String min, String max, String total, String vines) {
+    return 'Staje $rows, od $min do $max m, ukupno $total m i oko $vines.';
+  }
+
+  @override
+  String get elevationFromTerrain => 'Nadmorska visina se upisuje sama iz karte terena.';
+
+  @override
+  String get needThreePoints => 'Treba bar 3 tačke.';
+
+  @override
+  String get makeVineyard => 'Napravi vinograd';
+
+  @override
+  String get saveBoundary => 'Sačuvaj novu granicu';
+
+  @override
+  String get varietiesLater => 'Sorte se posle dodele na šemi, za više redova odjednom.';
+
+  @override
+  String get redrawNote => 'Redovi se prave ponovo; sorte i prazna mesta ostaju po rednom broju reda.';
+
+  @override
+  String get rowsDeleted => 'Redovi su obrisani';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).

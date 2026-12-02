@@ -32,6 +32,8 @@ type ParcelJSON struct {
 	CopperUsedKgHa  float64  `json:"copper_used_kg_ha"` // this calendar year
 	CopperLimitKgHa float64  `json:"copper_limit_kg_ha"`
 	Copper7yKgHa    float64  `json:"copper_7y_kg_ha"` // used in the 7-year window
+	Lat             *float64 `json:"lat"`             // station position (or the first cadastral parcel), for the map
+	Lon             *float64 `json:"lon"`
 }
 
 // RowJSON is one row of vines. Either the length or the vine count is
@@ -308,6 +310,7 @@ func (s *Server) getParcel(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	out.Lat, out.Lon = p.Position()
 	out.AreaHa = math.Round(area) / 10000
 	out.CadastralAreaHa = math.Round(cadastral) / 10000
 	if last, err := s.DB.LastMeasurement(ctx, p.StationID); err == nil && !last.IsZero() {

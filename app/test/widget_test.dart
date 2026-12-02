@@ -69,8 +69,9 @@ void main() {
     expect(e.items.map((i) => i.name), ['Bakar-hidroksid', 'Kopriva, macerat']);
     expect(e.items.first.amount, 1);
     expect(e.items.first.concentrationPct, closeTo(0.5, 1e-9));
-    expect(e.items.first.copperKgHa, closeTo(0.5 / 0.85, 1e-9));
-    expect(e.copperKgHa, closeTo(0.5 / 0.85, 1e-9));
+    final ha = state.repository.parcel().areaHa;
+    expect(e.items.first.copperKgHa, closeTo(0.5 / ha, 1e-9));
+    expect(e.copperKgHa, closeTo(0.5 / ha, 1e-9));
     expect(e.items.last.amount, 10);
     expect(find.text('Sačuvano u dnevnik'), findsOneWidget);
   });
@@ -200,6 +201,6 @@ void main() {
 
   test('površina iz redova i razmaka', () {
     final p = VineyardRepository().parcel();
-    expect(p.areaHa, closeTo(0.85, 0.001));
+    expect(p.areaHa, closeTo(0.85, 0.02));
   });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'geometry.dart';
 import 'models.dart';
 import 'weather.dart';
 
@@ -129,28 +130,42 @@ class SampleRepository extends VineyardRepository {
   int _nextId = 2;
 
   static Holding _sampleHolding() {
-    const ns = Orientations.northSouth;
-    return Holding(name: 'Moj vinograd', vineyards: [
-      Vineyard(
-        id: 1,
-        name: 'Vinograd kod kuće',
-        main: true,
-        rowSpacingM: 2.5,
-        vineSpacingM: 1.25,
-        varieties: const ['Sremska zelenika', 'Panonija'],
-        cadastral: const [
-          CadastralParcel(
-              municipality: 'Sremski Karlovci', number: '1234/5', areaM2: 6000, lat: 45.17950, lon: 19.93060),
-          CadastralParcel(municipality: 'Sremski Karlovci', number: '1234/6', areaM2: 3200),
-        ],
-        rows: [
-          for (var i = 0; i < 20; i++)
-            const VineRow(variety: 'Sremska zelenika', vines: 80, orientation: ns, elevStartM: 118, elevEndM: 126),
-          for (var i = 0; i < 14; i++)
-            const VineRow(variety: 'Panonija', lengthM: 100, orientation: ns, elevStartM: 117, elevEndM: 124),
-        ],
-      ),
-    ]);
+    // Vinograd obiđen telefonom: prve dve tačke su početak i kraj prvog reda.
+    const walk = RowLayout(
+      mode: BoundaryModes.walk,
+      boundary: [
+        GeoPoint(45.17905, 19.930100),
+        GeoPoint(45.17985, 19.930194),
+        GeoPoint(45.17987, 19.930800),
+        GeoPoint(45.17960, 19.930854),
+        GeoPoint(45.17962, 19.931580),
+        GeoPoint(45.17903, 19.931513),
+      ],
+      rowSpacing: 2.5,
+      vineSpacing: 1.25,
+    );
+    final main = walk.applyTo(const Vineyard(
+      id: 1,
+      name: 'Vinograd kod kuće',
+      main: true,
+      varieties: ['Sremska zelenika', 'Panonija'],
+      cadastral: [
+        CadastralParcel(municipality: 'Sremski Karlovci', number: '1234/5', areaM2: 6000, lat: 45.17950, lon: 19.93060),
+        CadastralParcel(municipality: 'Sremski Karlovci', number: '1234/6', areaM2: 3200),
+      ],
+    ));
+    final rows = [
+      for (final (i, r) in main.rows.indexed)
+        _withElevation(r.copyWith(variety: i < 20 ? 'Sremska zelenika' : 'Panonija', missing: const {6: 3, 11: 2, 24: 4}[i] ?? 0)),
+    ];
+    return Holding(name: 'Moj vinograd', vineyards: [main.copyWith(rows: rows)]);
+  }
+
+  /// Visina iz „karte terena“ za primer: raste ka severu.
+  static VineRow _withElevation(VineRow r) {
+    if (r.line.isEmpty || (r.elevStartM != null && r.elevEndM != null)) return r;
+    double h(GeoPoint p) => ((118 + (p.lat - 45.179) * 9000 + (p.lon - 19.930) * 2000) * 10).round() / 10;
+    return r.copyWith(elevStartM: () => h(r.line.first.$1), elevEndM: () => h(r.line.last.$2));
   }
 
   @override
@@ -176,16 +191,8 @@ class SampleRepository extends VineyardRepository {
 
   @override
   Future<void> saveVineyard(Vineyard v) async {
-    final saved = Vineyard(
-      id: v.id ?? _nextId++,
-      name: v.name,
-      cadastral: v.cadastral,
-      rowSpacingM: v.rowSpacingM,
-      vineSpacingM: v.vineSpacingM,
-      varieties: v.allVarieties,
-      rows: v.rows,
-      main: v.main,
-    );
+    final id = v.id ?? _nextId++;
+    final saved = v.copyWith(id: () => id, varieties: v.allVarieties, rows: [for (final r in v.rows) _withElevation(r)]);
     final list = [..._holding.vineyards];
     final i = list.indexWhere((x) => x.id == saved.id);
     i >= 0 ? list[i] = saved : list.add(saved);
