@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -15,7 +16,12 @@ LatLng ll(GeoPoint p) => LatLng(p.lat, p.lon);
 GeoPoint geo(LatLng p) => GeoPoint(p.latitude, p.longitude);
 
 /// Mapa sa satelitskim snimkom i slojevima koje daje pozivalac.
-class SatMap extends StatelessWidget {
+///
+/// Dodir se prepoznaje ovde, a ne preko [MapOptions.onTap]: na telefonu prst
+/// ostane malo duže ili se malo pomeri, pa mapa to shvati kao dugi pritisak
+/// ili prevlačenje i tačka se ne postavi. Ovde se računa svaki dodir jednim
+/// prstom koji se nije pomerao više od [_tapSlop], koliko god dugo trajao.
+class SatMap extends StatefulWidget {
   const SatMap({
     super.key,
     required this.height,
@@ -36,51 +42,116 @@ class SatMap extends StatelessWidget {
   final MapController? controller;
 
   @override
+  State<SatMap> createState() => _SatMapState();
+}
+
+/// Koliko prst sme da se pomeri da bi to i dalje bio dodir (logički pikseli).
+const _tapSlop = 24.0;
+
+class _SatMapState extends State<SatMap> {
+  MapController? _own;
+  MapController get _controller => widget.controller ?? (_own ??= MapController());
+
+  // Prst koji je trenutno na mapi; null kad dodir ne važi (dva prsta, pomeranje).
+  int? _pointer;
+  Offset _down = Offset.zero;
+  int _fingers = 0;
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  void _pointerDown(PointerDownEvent e) {
+    _fingers++;
+    if (_fingers == 1 && e.buttons & kSecondaryButton == 0) {
+      _pointer = e.pointer;
+      _down = e.localPosition;
+    } else {
+      _pointer = null;
+    }
+  }
+
+  void _pointerMove(PointerMoveEvent e) {
+    if (e.pointer == _pointer && (e.localPosition - _down).distance > _tapSlop) _pointer = null;
+  }
+
+  void _pointerUp(PointerUpEvent e) {
+    _fingers = _fingers > 0 ? _fingers - 1 : 0;
+    if (e.pointer != _pointer) return;
+    _pointer = null;
+    if ((e.localPosition - _down).distance > _tapSlop) return;
+    widget.onTap?.call(geo(_controller.camera.offsetToCrs(e.localPosition)));
+  }
+
+  void _pointerCancel(PointerCancelEvent e) {
+    _fingers = _fingers > 0 ? _fingers - 1 : 0;
+    if (e.pointer == _pointer) _pointer = null;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final center = fit.isNotEmpty ? fit.first : fallbackCenter ?? const GeoPoint(45.2, 19.85);
+    final fit = widget.fit;
+    final center = fit.isNotEmpty ? fit.first : widget.fallbackCenter ?? const GeoPoint(45.2, 19.85);
+    final tappable = widget.onTap != null;
+    Widget map = FlutterMap(
+      mapController: _controller,
+      options: MapOptions(
+        initialCenter: ll(center),
+        initialZoom: 17,
+        maxZoom: 20,
+        initialCameraFit: fit.length >= 2
+            ? CameraFit.coordinates(
+                coordinates: [for (final p in fit) ll(p)], padding: const EdgeInsets.all(28), maxZoom: 19)
+            : null,
+        // Bez okretanja; kad se dodirom postavljaju tačke, ni dupli dodir ne
+        // uvećava (inače bi dva brza dodira i postavila tačke i uvećala).
+        interactionOptions: InteractionOptions(
+          flags: InteractiveFlag.all &
+              ~InteractiveFlag.rotate &
+              (tappable ? ~(InteractiveFlag.doubleTapZoom | InteractiveFlag.doubleTapDragZoom) : InteractiveFlag.all),
+          cursorKeyboardRotationOptions: CursorKeyboardRotationOptions.disabled(),
+        ),
+      ),
+      children: [
+        if (MapTiles.enabled)
+          TileLayer(
+            urlTemplate: MapTiles.url,
+            maxNativeZoom: 19,
+            userAgentPackageName: 'com.vinovojo.vinograd',
+          ),
+        ...widget.layers,
+        const Align(
+          alignment: Alignment.bottomRight,
+          child: Padding(
+            padding: EdgeInsets.all(4),
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: Color(0xCCFFFFFF)),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                child: Text('Esri, Maxar, Earthstar Geographics', style: TextStyle(fontSize: 10)),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+    if (tappable) {
+      map = Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: _pointerDown,
+        onPointerMove: _pointerMove,
+        onPointerUp: _pointerUp,
+        onPointerCancel: _pointerCancel,
+        child: map,
+      );
+    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(18),
       child: SizedBox(
-        height: height,
-        child: ColoredBox(
-          color: AppColors.mapFill,
-          child: FlutterMap(
-            mapController: controller,
-            options: MapOptions(
-              initialCenter: ll(center),
-              initialZoom: 17,
-              maxZoom: 20,
-              initialCameraFit: fit.length >= 2
-                  ? CameraFit.coordinates(
-                      coordinates: [for (final p in fit) ll(p)], padding: const EdgeInsets.all(28), maxZoom: 19)
-                  : null,
-              interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
-              onTap: onTap == null ? null : (_, p) => onTap!(geo(p)),
-            ),
-            children: [
-              if (MapTiles.enabled)
-                TileLayer(
-                  urlTemplate: MapTiles.url,
-                  maxNativeZoom: 19,
-                  userAgentPackageName: 'com.vinovojo.vinograd',
-                ),
-              ...layers,
-              const Align(
-                alignment: Alignment.bottomRight,
-                child: Padding(
-                  padding: EdgeInsets.all(4),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(color: Color(0xCCFFFFFF)),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                      child: Text('Esri, Maxar, Earthstar Geographics', style: TextStyle(fontSize: 10)),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        height: widget.height,
+        child: ColoredBox(color: AppColors.mapFill, child: map),
       ),
     );
   }
