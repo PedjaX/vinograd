@@ -12,24 +12,66 @@ Map<String, Object?> weatherJson() => {
       'now': '2026-12-01T21:20:00Z',
       'season_start': '2026-04-01',
       'days': [
-        {'date': '2026-11-23', 't_min': 1.3, 't_max': 9.4, 't_mean': 5, 'rain_mm': 11.8, 'leaf_wet_hours': 14,
-         'sun_hours': null, 'radiation_kwh': null, 'wind_max_ms': 4.2, 'humidity_mean': 88, 'et0_mm': 0.6, 'hours_measured': 24},
-        {'date': '2026-12-01', 't_min': -5.9, 't_max': 0, 't_mean': -3, 'rain_mm': 0.2, 'leaf_wet_hours': 0,
-         'sun_hours': 2, 'radiation_kwh': 0.4, 'wind_max_ms': 2, 'humidity_mean': 80, 'et0_mm': 0.3, 'hours_measured': 13},
+        {
+          'date': '2026-11-23',
+          't_min': 1.3,
+          't_max': 9.4,
+          't_mean': 5,
+          'rain_mm': 11.8,
+          'leaf_wet_hours': 14,
+          'sun_hours': null,
+          'radiation_kwh': null,
+          'wind_max_ms': 4.2,
+          'humidity_mean': 88,
+          'et0_mm': 0.6,
+          'hours_measured': 24
+        },
+        {
+          'date': '2026-12-01',
+          't_min': -5.9,
+          't_max': 0,
+          't_mean': -3,
+          'rain_mm': 0.2,
+          'leaf_wet_hours': 0,
+          'sun_hours': 2,
+          'radiation_kwh': 0.4,
+          'wind_max_ms': 2,
+          'humidity_mean': 80,
+          'et0_mm': 0.3,
+          'hours_measured': 13
+        },
       ],
       'hours': [
-        {'time': '2026-12-01T20:00:00Z', 'temp_c': -2.5, 'humidity': 85, 'dew_point_c': -4.7, 'rain_mm': 0,
-         'leaf_wet_min': null, 'wind_ms': 1.1, 'radiation_w': 0},
+        {
+          'time': '2026-12-01T20:00:00Z',
+          'temp_c': -2.5,
+          'humidity': 85,
+          'dew_point_c': -4.7,
+          'rain_mm': 0,
+          'leaf_wet_min': null,
+          'wind_ms': 1.1,
+          'radiation_w': 0
+        },
       ],
       'forecast': <Object>[],
-      'station': {'id': '050171DA', 'battery_v': null, 'solar_v': 19.1, 'last_data_minutes': 20, 'gaps_30d': 1, 'longest_gap_hours': 160},
+      'station': {
+        'id': '050171DA',
+        'battery_v': null,
+        'solar_v': 19.1,
+        'last_data_minutes': 20,
+        'gaps_30d': 1,
+        'longest_gap_hours': 160
+      },
     };
 
 Map<String, Object?> todayJson(String lang) => {
       'date': '2026-12-01T21:20:00Z',
       'phase': 'mirovanje',
       'temperature_c': -2.5,
-      'action_title': {'key': 'advice.action.none.title', 'text': lang == 'en' ? 'No protection needed today' : 'Danas nije potrebna zaštita'},
+      'action_title': {
+        'key': 'advice.action.none.title',
+        'text': lang == 'en' ? 'No protection needed today' : 'Danas nije potrebna zaštita'
+      },
       'action_reason': {'key': 'advice.action.none.dormant', 'text': 'Loza je u mirovanju.'},
       'why': [
         {'key': 'advice.why.out_of_season', 'text': 'Vinova loza miruje.'},
@@ -53,13 +95,42 @@ void main() {
       {'id': '1', 'kind': 'rezidba', 'date': '2026-11-20', 'note': 'kratka rezidba'},
     ];
     final posted = <Map<String, dynamic>>[];
+    Map<String, dynamic>? savedVineyard;
+    Map<String, Object?> vineyard(List rows) => {
+          'name': 'Moj vinograd',
+          'parcels': [
+            {
+              'id': 1,
+              'name': 'Kod kuće',
+              'main': true,
+              'row_spacing_m': 2.5,
+              'vine_spacing_m': 1.25,
+              'varieties': ['Panonija'],
+              'rows': rows,
+              'cadastral': [
+                {'municipality': 'Irig', 'number': '512/3', 'area_m2': 6000, 'lat': 45.1, 'lon': 19.8},
+              ],
+            },
+          ],
+        };
     final client = MockClient((req) async {
       final body = switch (req.url.path) {
         '/api/weather' => weatherJson(),
+        '/api/parcels/1' when req.method == 'PUT' => () {
+            savedVineyard = jsonDecode(req.body) as Map<String, dynamic>;
+            return vineyard(savedVineyard!['rows'] as List);
+          }(),
+        '/api/vineyard' => vineyard(savedVineyard?['rows'] as List? ?? const []),
         '/api/parcel' => {
-            'name': 'Moj vinograd', 'rows': 0, 'row_length_m': 0, 'row_spacing_m': 0,
-            'varieties': ['Sremska zelenika', 'Panonija'], 'station_id': '050171DA',
-            'last_data_minutes': 20, 'copper_used_kg_ha': 0, 'copper_limit_kg_ha': 4, 'copper_7y_kg_ha': 0,
+            'name': 'Moj vinograd',
+            'area_ha': 0.85,
+            'rows': 34,
+            'varieties': ['Sremska zelenika', 'Panonija'],
+            'station_id': '050171DA',
+            'last_data_minutes': 20,
+            'copper_used_kg_ha': 0,
+            'copper_limit_kg_ha': 4,
+            'copper_7y_kg_ha': 0,
           },
         '/api/journal' when req.method == 'POST' => () {
             final e = jsonDecode(req.body) as Map<String, dynamic>;
@@ -97,9 +168,26 @@ void main() {
     expect(t.rainDate, isNull);
     expect(t.protectedUntil, DateTime(2026, 12, 5));
     expect(repo.parcel().varieties, contains('Panonija'));
+    expect(repo.parcel().areaHa, 0.85);
+    final v = repo.holding().vineyards.single;
+    expect(v.cadastral.single.number, '512/3');
+    expect(v.main, isTrue);
+
+    await repo.saveVineyard(v.copyWith(rows: const [VineRow(variety: 'Panonija', vines: 80, orientation: 'ns')]));
+    expect(repo.takeSaveError(), isNull);
+    expect((savedVineyard!['rows'] as List).single, {
+      'variety': 'Panonija',
+      'length_m': 0.0,
+      'vines': 80,
+      'orientation': 'ns',
+      'elev_start_m': null,
+      'elev_end_m': null,
+    });
+    expect(repo.holding().vineyards.single.rows.single.lengthFor(1.25), 100);
     expect(repo.lastOf(Kinds.pruning)?.note, 'kratka rezidba');
 
-    await repo.add(JournalEntry(kind: Kinds.protection, date: DateTime(2026, 12, 1), product: Products.copper, doseKgHa: 1.5));
+    await repo.add(
+        JournalEntry(kind: Kinds.protection, date: DateTime(2026, 12, 1), product: Products.copper, doseKgHa: 1.5));
     expect(repo.takeSaveError(), isNull);
     expect(posted.single, {'kind': 'zastita', 'date': '2026-12-01', 'product': 'bakar', 'dose_kg_ha': 1.5});
     expect(repo.journal().first.id, '2');
@@ -125,8 +213,15 @@ void main() {
       if (req.method == 'POST' && fail) return http.Response('{"error":"journal: invalid"}', 400);
       final body = switch (req.url.path) {
         '/api/weather' => weatherJson(),
-        '/api/parcel' => {'name': 'P', 'rows': 0, 'row_length_m': 0, 'row_spacing_m': 0, 'varieties': <String>[],
-            'last_data_minutes': -1, 'copper_used_kg_ha': 0, 'copper_limit_kg_ha': 4},
+        '/api/vineyard' => {'name': 'P', 'parcels': <Object>[]},
+        '/api/parcel' => {
+            'name': 'P',
+            'area_ha': 0,
+            'varieties': <String>[],
+            'last_data_minutes': -1,
+            'copper_used_kg_ha': 0,
+            'copper_limit_kg_ha': 4
+          },
         '/api/journal' => <Object>[],
         _ => todayJson('sr'),
       };

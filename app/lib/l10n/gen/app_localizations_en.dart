@@ -729,14 +729,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get areaNotEntered => 'Enter rows and spacing';
 
   @override
-  String vinesAbout(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return 'about $countString vines';
-  }
-
-  @override
   String get noVarieties => 'No varieties entered yet.';
 
   @override
@@ -745,45 +737,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String cadastralNumberShort(String number) {
-    return 'parcel $number';
-  }
-
-  @override
-  String get locationSection => 'Location';
-
-  @override
-  String get locationMissing => 'Location not entered';
-
-  @override
-  String get locationMissingHint => 'Enter the cadastral parcel and coordinates from Google Maps.';
-
-  @override
   String get openInMaps => 'Open in Google Maps';
-
-  @override
-  String get enterLocation => 'Enter location';
 
   @override
   String get fixFields => 'Check the fields marked in red.';
 
   @override
   String get badNumber => 'Enter a number, for example 2.5';
-
-  @override
-  String get parcelName => 'Parcel name';
-
-  @override
-  String get parcelNameRequired => 'Enter a name.';
-
-  @override
-  String get parcelSaved => 'Parcel saved';
-
-  @override
-  String get areaSection => 'Rows and area';
-
-  @override
-  String get rowCount => 'Number of rows';
 
   @override
   String get rowsUnit => 'rows';
@@ -802,14 +762,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get optional => 'optional';
-
-  @override
-  String areaResult(String ha, String m2) {
-    return 'Area $ha ha ($m2 m²)';
-  }
-
-  @override
-  String get areaHow => 'Area = number of rows × row length × distance between rows.';
 
   @override
   String get removeVariety => 'Remove variety';
@@ -845,5 +797,283 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkOnMap => 'Check on the map';
 
   @override
-  String get cadastreNote => 'The parcel boundary cannot be fetched from the cadastre yet, because RGZ offers no public service for it. The parcel number is kept for your records; the position comes from the coordinates.';
+  String get cadastreNote => 'Parcel boundaries cannot be fetched from the cadastre yet, because RGZ offers no public service. Copy the area from the land register and the position from Google Maps.';
+
+  @override
+  String get renameHolding => 'Rename the holding';
+
+  @override
+  String get holdingName => 'Holding name';
+
+  @override
+  String get planted => 'Planted';
+
+  @override
+  String ofCadastral(String ha, String percent) {
+    return 'of $ha ha of parcels ($percent%)';
+  }
+
+  @override
+  String rowsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n rows',
+      one: '$n row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vinesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n vines',
+      one: '$n vine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vineyardsSection => 'Vineyards';
+
+  @override
+  String get addVineyard => 'Add a vineyard';
+
+  @override
+  String get editVineyard => 'Vineyard';
+
+  @override
+  String get deleteVineyard => 'Delete vineyard';
+
+  @override
+  String deleteVineyardQuestion(String name) {
+    return 'Delete the vineyard “$name”?';
+  }
+
+  @override
+  String get deleteVineyardHint => 'Its rows and parcels are deleted. The journal stays.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get vineyardDeleted => 'Vineyard deleted';
+
+  @override
+  String get vineyardSaved => 'Vineyard saved';
+
+  @override
+  String get noCadastralShort => 'No cadastral parcels entered';
+
+  @override
+  String get vineyardName => 'Vineyard name';
+
+  @override
+  String get vineyardNameHint => 'for example Home vineyard';
+
+  @override
+  String get nameRequired => 'Enter a name.';
+
+  @override
+  String get spacingSection => 'Spacing';
+
+  @override
+  String get vineSpacingHint => 'for example 1.2';
+
+  @override
+  String rowsSection(int n) {
+    return 'Rows ($n)';
+  }
+
+  @override
+  String get noRows => 'No rows yet. Rows with the same data can be added at once.';
+
+  @override
+  String rowSingle(int n) {
+    return 'Row $n';
+  }
+
+  @override
+  String rowRange(int from, int to) {
+    return 'Rows $from–$to';
+  }
+
+  @override
+  String get addRows => 'Add rows';
+
+  @override
+  String get editRows => 'Edit rows';
+
+  @override
+  String get cadastralSection => 'Cadastral parcels';
+
+  @override
+  String get noCadastral => 'Enter the parcels the vineyard lies on, with the cadastral area, to see how much of them is planted.';
+
+  @override
+  String get addCadastral => 'Add a cadastral parcel';
+
+  @override
+  String get cadastralParcel => 'Cadastral parcel';
+
+  @override
+  String get cadastralUnnamed => 'Parcel without a number';
+
+  @override
+  String get removeCadastral => 'Remove the parcel';
+
+  @override
+  String get cadastralArea => 'Parcel area';
+
+  @override
+  String get cadastralAreaHint => 'From the land register, in square metres (1 ha = 10,000 m²).';
+
+  @override
+  String areaM2(String m2) {
+    return '$m2 m²';
+  }
+
+  @override
+  String get sizeRows => 'Rows';
+
+  @override
+  String get sizeVines => 'Vines';
+
+  @override
+  String get sizeLength => 'Length (average row)';
+
+  @override
+  String get sizeWidth => 'Width (rows × spacing)';
+
+  @override
+  String get sizePlanted => 'Planted';
+
+  @override
+  String get sizeCadastral => 'Parcel area';
+
+  @override
+  String plantedShare(String percent) {
+    return 'The vineyard covers $percent% of the parcels.';
+  }
+
+  @override
+  String get sizeHow => 'Enter the row spacing and the rows; length, width and area are calculated.';
+
+  @override
+  String get rowNeedsLengthOrVines => 'Enter the row length or the number of vines.';
+
+  @override
+  String get rowNeedsVineSpacing => 'Without a row length, enter the vine spacing (on the previous screen).';
+
+  @override
+  String get rowCountInvalid => 'Enter how many rows to add (1 to 1000).';
+
+  @override
+  String rowRangeInvalid(int n) {
+    return 'Rows must be between 1 and $n, with “from” not after “to”.';
+  }
+
+  @override
+  String computedLength(String m) {
+    return 'Row length: $m m';
+  }
+
+  @override
+  String computedVines(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'About $n vines per row',
+      one: 'About $n vine per row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get howManyRows => 'How many rows';
+
+  @override
+  String get howManyRowsHint => 'Rows with the same data are added at once; each can be changed later.';
+
+  @override
+  String get fromRow => 'From row';
+
+  @override
+  String get toRow => 'To row';
+
+  @override
+  String get rangeHint => 'The change applies to all rows in the range. For one row, enter the same number twice.';
+
+  @override
+  String get variety => 'Variety';
+
+  @override
+  String get varietyInRows => 'Variety in these rows';
+
+  @override
+  String get rowSize => 'Row length';
+
+  @override
+  String get vinesPerRow => 'Vines per row';
+
+  @override
+  String lengthOrVinesHint(String spacing) {
+    return 'One is enough: the length is vines × $spacing m, and the other way round.';
+  }
+
+  @override
+  String get lengthOrVinesNoSpacing => 'Enter the row length. With a vine spacing, the number of vines is enough.';
+
+  @override
+  String get orientationSection => 'Row direction';
+
+  @override
+  String get orientationUnknown => 'not known';
+
+  @override
+  String get orientNs => 'north–south';
+
+  @override
+  String get orientNesw => 'northeast–southwest';
+
+  @override
+  String get orientEw => 'east–west';
+
+  @override
+  String get orientSenw => 'southeast–northwest';
+
+  @override
+  String get orientNsShort => 'N–S';
+
+  @override
+  String get orientNeswShort => 'NE–SW';
+
+  @override
+  String get orientEwShort => 'E–W';
+
+  @override
+  String get orientSenwShort => 'SE–NW';
+
+  @override
+  String get elevationSection => 'Elevation';
+
+  @override
+  String get elevStart => 'Start of row';
+
+  @override
+  String get elevEnd => 'End of row';
+
+  @override
+  String get elevationHint => 'In metres; optional. Google Maps “Terrain” layer or a GPS app shows it.';
+
+  @override
+  String get deleteRows => 'Delete these rows';
+
+  @override
+  String get apply => 'Apply';
 }

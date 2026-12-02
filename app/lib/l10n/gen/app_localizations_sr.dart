@@ -21,7 +21,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get navJournal => 'Dnevnik';
 
   @override
-  String get navParcel => 'Parcela';
+  String get navParcel => 'Vinograd';
 
   @override
   String get back => 'Nazad';
@@ -729,14 +729,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get areaNotEntered => 'Upišite redove i razmak';
 
   @override
-  String vinesAbout(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return 'oko $countString čokota';
-  }
-
-  @override
   String get noVarieties => 'Još nema upisanih sorti.';
 
   @override
@@ -745,45 +737,13 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
-  String cadastralNumberShort(String number) {
-    return 'parcela $number';
-  }
-
-  @override
-  String get locationSection => 'Položaj';
-
-  @override
-  String get locationMissing => 'Položaj nije upisan';
-
-  @override
-  String get locationMissingHint => 'Upišite katastarsku parcelu i koordinate sa Google mapa.';
-
-  @override
   String get openInMaps => 'Otvori u Google mapama';
-
-  @override
-  String get enterLocation => 'Upiši položaj';
 
   @override
   String get fixFields => 'Proverite polja označena crveno.';
 
   @override
   String get badNumber => 'Upišite broj, na primer 2,5';
-
-  @override
-  String get parcelName => 'Naziv parcele';
-
-  @override
-  String get parcelNameRequired => 'Upišite naziv.';
-
-  @override
-  String get parcelSaved => 'Parcela je sačuvana';
-
-  @override
-  String get areaSection => 'Redovi i površina';
-
-  @override
-  String get rowCount => 'Broj redova';
 
   @override
   String get rowsUnit => 'redova';
@@ -802,14 +762,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get optional => 'nije obavezno';
-
-  @override
-  String areaResult(String ha, String m2) {
-    return 'Površina $ha ha ($m2 m²)';
-  }
-
-  @override
-  String get areaHow => 'Površina = broj redova × dužina reda × razmak između redova.';
 
   @override
   String get removeVariety => 'Ukloni sortu';
@@ -845,7 +797,288 @@ class AppLocalizationsSr extends AppLocalizations {
   String get checkOnMap => 'Proveri na mapi';
 
   @override
-  String get cadastreNote => 'Granice parcele iz katastra za sada ne mogu da se preuzmu same, jer RGZ nema javni servis za to. Broj parcele čuvamo za evidenciju, a položaj uzimamo iz koordinata.';
+  String get cadastreNote => 'Granice parcela iz katastra za sada ne mogu da se preuzmu same, jer RGZ nema javni servis za to. Površinu prepišite iz lista nepokretnosti, a položaj iz Google mapa.';
+
+  @override
+  String get renameHolding => 'Promeni naziv poseda';
+
+  @override
+  String get holdingName => 'Naziv poseda';
+
+  @override
+  String get planted => 'Zasađeno';
+
+  @override
+  String ofCadastral(String ha, String percent) {
+    return 'od $ha ha parcela ($percent%)';
+  }
+
+  @override
+  String rowsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n redova',
+      few: '$n reda',
+      one: '$n red',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vinesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n čokota',
+      few: '$n čokota',
+      one: '$n čokot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vineyardsSection => 'Vinogradi';
+
+  @override
+  String get addVineyard => 'Dodaj vinograd';
+
+  @override
+  String get editVineyard => 'Vinograd';
+
+  @override
+  String get deleteVineyard => 'Obriši vinograd';
+
+  @override
+  String deleteVineyardQuestion(String name) {
+    return 'Obrisati vinograd „$name“?';
+  }
+
+  @override
+  String get deleteVineyardHint => 'Brišu se njegovi redovi i parcele. Dnevnik ostaje.';
+
+  @override
+  String get cancel => 'Odustani';
+
+  @override
+  String get delete => 'Obriši';
+
+  @override
+  String get vineyardDeleted => 'Vinograd je obrisan';
+
+  @override
+  String get vineyardSaved => 'Vinograd je sačuvan';
+
+  @override
+  String get noCadastralShort => 'Katastarske parcele nisu upisane';
+
+  @override
+  String get vineyardName => 'Naziv vinograda';
+
+  @override
+  String get vineyardNameHint => 'na primer Vinograd kod kuće';
+
+  @override
+  String get nameRequired => 'Upišite naziv.';
+
+  @override
+  String get spacingSection => 'Razmaci';
+
+  @override
+  String get vineSpacingHint => 'na primer 1,2';
+
+  @override
+  String rowsSection(int n) {
+    return 'Redovi ($n)';
+  }
+
+  @override
+  String get noRows => 'Još nema upisanih redova. Redove sa istim podacima upišite odjednom.';
+
+  @override
+  String rowSingle(int n) {
+    return 'Red $n';
+  }
+
+  @override
+  String rowRange(int from, int to) {
+    return 'Redovi $from–$to';
+  }
+
+  @override
+  String get addRows => 'Dodaj redove';
+
+  @override
+  String get editRows => 'Izmeni redove';
+
+  @override
+  String get cadastralSection => 'Katastarske parcele';
+
+  @override
+  String get noCadastral => 'Upišite parcele na kojima je vinograd, sa površinom iz katastra, da bi se videlo koliko je zasađeno.';
+
+  @override
+  String get addCadastral => 'Dodaj katastarsku parcelu';
+
+  @override
+  String get cadastralParcel => 'Katastarska parcela';
+
+  @override
+  String get cadastralUnnamed => 'Parcela bez broja';
+
+  @override
+  String get removeCadastral => 'Ukloni parcelu';
+
+  @override
+  String get cadastralArea => 'Površina parcele';
+
+  @override
+  String get cadastralAreaHint => 'Iz lista nepokretnosti, u kvadratnim metrima (1 ar = 100 m², 1 ha = 10.000 m²).';
+
+  @override
+  String areaM2(String m2) {
+    return '$m2 m²';
+  }
+
+  @override
+  String get sizeRows => 'Redova';
+
+  @override
+  String get sizeVines => 'Čokota';
+
+  @override
+  String get sizeLength => 'Dužina (prosečan red)';
+
+  @override
+  String get sizeWidth => 'Širina (redovi × razmak)';
+
+  @override
+  String get sizePlanted => 'Zasađeno';
+
+  @override
+  String get sizeCadastral => 'Površina parcela';
+
+  @override
+  String plantedShare(String percent) {
+    return 'Vinograd zauzima $percent% površine parcela.';
+  }
+
+  @override
+  String get sizeHow => 'Upišite razmak između redova i redove; dužina, širina i površina se računaju same.';
+
+  @override
+  String get rowNeedsLengthOrVines => 'Upišite dužinu reda ili broj čokota.';
+
+  @override
+  String get rowNeedsVineSpacing => 'Bez dužine reda treba upisati razmak čokota u redu (na prethodnom ekranu).';
+
+  @override
+  String get rowCountInvalid => 'Upišite koliko redova dodajete (1 do 1000).';
+
+  @override
+  String rowRangeInvalid(int n) {
+    return 'Redovi moraju biti od 1 do $n, a „od“ ne veći od „do“.';
+  }
+
+  @override
+  String computedLength(String m) {
+    return 'Dužina reda: $m m';
+  }
+
+  @override
+  String computedVines(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'U redu je oko $n čokota',
+      few: 'U redu su oko $n čokota',
+      one: 'U redu je oko $n čokot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get howManyRows => 'Koliko redova';
+
+  @override
+  String get howManyRowsHint => 'Redovi sa istim podacima upisuju se odjednom; kasnije svaki može da se izmeni.';
+
+  @override
+  String get fromRow => 'Od reda';
+
+  @override
+  String get toRow => 'Do reda';
+
+  @override
+  String get rangeHint => 'Izmena važi za sve redove od–do. Za jedan red upišite isti broj u oba polja.';
+
+  @override
+  String get variety => 'Sorta';
+
+  @override
+  String get varietyInRows => 'Sorta u ovim redovima';
+
+  @override
+  String get rowSize => 'Dužina reda';
+
+  @override
+  String get vinesPerRow => 'Broj čokota u redu';
+
+  @override
+  String lengthOrVinesHint(String spacing) {
+    return 'Dovoljno je jedno: dužina se računa iz broja čokota × $spacing m, i obrnuto.';
+  }
+
+  @override
+  String get lengthOrVinesNoSpacing => 'Upišite dužinu reda. Ako upišete razmak čokota, dovoljan je i broj čokota.';
+
+  @override
+  String get orientationSection => 'Pravac reda';
+
+  @override
+  String get orientationUnknown => 'ne znam';
+
+  @override
+  String get orientNs => 'sever–jug';
+
+  @override
+  String get orientNesw => 'severoistok–jugozapad';
+
+  @override
+  String get orientEw => 'istok–zapad';
+
+  @override
+  String get orientSenw => 'jugoistok–severozapad';
+
+  @override
+  String get orientNsShort => 'S–J';
+
+  @override
+  String get orientNeswShort => 'SI–JZ';
+
+  @override
+  String get orientEwShort => 'I–Z';
+
+  @override
+  String get orientSenwShort => 'JI–SZ';
+
+  @override
+  String get elevationSection => 'Nadmorska visina';
+
+  @override
+  String get elevStart => 'Početak reda';
+
+  @override
+  String get elevEnd => 'Kraj reda';
+
+  @override
+  String get elevationHint => 'U metrima; nije obavezno. Na Google mapama: sloj „Teren“ ili aplikacija za GPS.';
+
+  @override
+  String get deleteRows => 'Obriši ove redove';
+
+  @override
+  String get apply => 'Primeni';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).

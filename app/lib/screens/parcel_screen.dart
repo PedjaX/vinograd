@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
 
-import 'package:url_launcher/url_launcher.dart';
-
 import '../app_state.dart';
-import '../data/coordinates.dart';
 import '../data/models.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/forms.dart';
 import '../widgets/phase_sheet.dart';
 import '../widgets/responsive.dart';
-import 'parcel_edit_screen.dart';
+import 'vineyard_edit_screen.dart';
 
-/// Parcela: položaj, površina, sorte, fenofaze ove sezone, stanica, poslednji radovi i jezik.
+/// Posed: vinogradi (redovi, katastarske parcele), površina, fenofaze ove sezone,
+/// stanica, poslednji radovi i jezik.
 class ParcelScreen extends StatelessWidget {
   const ParcelScreen({super.key});
 
@@ -22,6 +21,7 @@ class ParcelScreen extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final app = AppScope.of(context);
     final p = app.repository.parcel();
+    final holding = app.repository.holding();
     final recent = app.repository.journal().take(3).toList();
     final text = Theme.of(context).textTheme;
 
@@ -37,28 +37,25 @@ class ParcelScreen extends StatelessWidget {
               side: const BorderSide(color: AppColors.outline, width: 2),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
-            tooltip: l.editParcel,
+            tooltip: l.renameHolding,
             icon: const Icon(Icons.edit_outlined),
-            onPressed: () => _edit(context, p),
+            onPressed: () => _rename(context, p.name),
           ),
         ]),
         const SizedBox(height: 14),
       ],
       first: [
-        _LocationCard(parcel: p, onEdit: () => _edit(context, p)),
-        const SizedBox(height: 14),
         IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(
               child: StatTile(
-                label: l.area,
+                label: l.planted,
                 value: '${l.num2(p.areaHa)} ha',
-                sub: p.areaHa > 0
-                    ? [
-                        l.rowsTimesLength(p.rows, l.num0(p.rowLengthM)),
-                        if (p.vines > 0) l.vinesAbout(p.vines),
-                      ].join('\n')
-                    : l.areaNotEntered,
+                sub: p.cadastralAreaHa > 0
+                    ? l.ofCadastral(l.num2(p.cadastralAreaHa), l.num0(p.areaHa / p.cadastralAreaHa * 100))
+                    : p.rowCount > 0
+                        ? '${l.rowsCount(p.rowCount)}\n${l.vinesCount(p.vines)}'
+                        : l.areaNotEntered,
               ),
             ),
             const SizedBox(width: 10),
@@ -72,23 +69,23 @@ class ParcelScreen extends StatelessWidget {
             ),
           ]),
         ),
+        const SizedBox(height: 20),
+        SectionLabel(l.vineyardsSection),
+        for (final v in holding.vineyards) ...[
+          _VineyardCard(v: v),
+          const SizedBox(height: 10),
+        ],
+        OutlinedButton.icon(
+          icon: const Icon(Icons.add_rounded, color: AppColors.primary),
+          label: Text(l.addVineyard),
+          onPressed: () => _open(context, Vineyard(name: '', rowSpacingM: _lastSpacing(holding))),
+        ),
       ],
       second: [
         SectionLabel(l.phasesThisSeason('${app.repository.now.year}')),
         const PhaseList(),
         const SizedBox(height: 6),
         Text(l.phasesWhy, style: const TextStyle(fontSize: 15, color: AppColors.muted)),
-        const SizedBox(height: 20),
-        SectionLabel(l.varieties),
-        if (p.varieties.isEmpty) Text(l.noVarieties, style: const TextStyle(fontSize: 16, color: AppColors.muted)),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final v in p.varieties)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(999)),
-              child: Text(v, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            ),
-        ]),
         const SizedBox(height: 20),
         if (recent.isNotEmpty) ...[
           SectionLabel(l.recentWork),
@@ -129,64 +126,83 @@ class ParcelScreen extends StatelessWidget {
       ],
     );
   }
+
+  static double _lastSpacing(Holding h) => h.vineyards.isEmpty ? 0 : h.vineyards.last.rowSpacingM;
+
+  Future<void> _rename(BuildContext context, String current) async {
+    final l = AppLocalizations.of(context);
+    final repo = AppScope.of(context).repository;
+    final c = TextEditingController(text: current);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text(l.renameHolding),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          style: const TextStyle(fontSize: 18),
+          textCapitalization: TextCapitalization.sentences,
+          decoration: fieldDecoration(l.holdingName),
+          onSubmitted: (v) => Navigator.of(d).pop(v),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(d).pop(), child: Text(l.cancel)),
+          TextButton(onPressed: () => Navigator.of(d).pop(c.text), child: Text(l.save)),
+        ],
+      ),
+    );
+    c.dispose();
+    final n = name?.trim() ?? '';
+    if (n.isEmpty || n == current) return;
+    await repo.renameHolding(n);
+  }
 }
 
-void _edit(BuildContext context, Parcel p) =>
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ParcelEditScreen(parcel: p)));
+void _open(BuildContext context, Vineyard v) =>
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => VineyardEditScreen(vineyard: v)));
 
-/// Gde je parcela: katastar i koordinate, sa dugmetom za Google mape.
-class _LocationCard extends StatelessWidget {
-  const _LocationCard({required this.parcel, required this.onEdit});
-  final Parcel parcel;
-  final VoidCallback onEdit;
+/// Jedan vinograd: redovi, površina, sorte i parcele; dodir otvara izmenu.
+class _VineyardCard extends StatelessWidget {
+  const _VineyardCard({required this.v});
+  final Vineyard v;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final p = parcel;
-    final cadastre = [
-      if (p.cadastralMunicipality.isNotEmpty) l.cadastralMunicipalityShort(p.cadastralMunicipality),
-      if (p.cadastralNumber.isNotEmpty) l.cadastralNumberShort(p.cadastralNumber),
-    ].join(', ');
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.mapFill,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.mapBorder, width: 2),
+    final muted = const TextStyle(fontSize: 15, color: AppColors.muted, fontWeight: FontWeight.w600);
+    final facts = [
+      l.rowsCount(v.rows.length),
+      if (v.vines > 0) l.vinesCount(v.vines),
+      if (v.areaHa > 0) '${l.num2(v.areaHa)} ha',
+    ].join(' · ');
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => _open(context, v),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(v.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 2),
+                Text(facts, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                if (v.allVarieties.isNotEmpty) Text(v.allVarieties.join(', '), style: muted),
+                if (v.cadastral.isNotEmpty)
+                  Text(v.cadastral.map((c) => cadastralTitle(l, c)).join('; '), style: muted)
+                else
+                  Text(l.noCadastralShort, style: muted),
+                if (v.cadastralAreaHa > 0 && v.areaHa > 0)
+                  Text(l.ofCadastral(l.num2(v.cadastralAreaHa), l.num0(v.areaHa / v.cadastralAreaHa * 100)),
+                      style: muted),
+              ]),
+            ),
+            const Icon(Icons.chevron_right_rounded, size: 28, color: AppColors.muted),
+          ]),
+        ),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          const Icon(Icons.place_outlined, size: 30, color: AppColors.primary),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(
-                cadastre.isNotEmpty ? cadastre : (p.hasLocation ? l.locationSection : l.locationMissing),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.primary),
-              ),
-              if (p.hasLocation)
-                Text(formatLatLon(p.lat!, p.lon!),
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.muted)),
-              if (!p.hasLocation)
-                Text(l.locationMissingHint, style: const TextStyle(fontSize: 15, color: AppColors.muted)),
-            ]),
-          ),
-        ]),
-        const SizedBox(height: 12),
-        if (p.hasLocation)
-          OutlinedButton.icon(
-            icon: const Icon(Icons.map_outlined, color: AppColors.primary),
-            label: Text(l.openInMaps),
-            onPressed: () => launchUrl(googleMapsUri(p.lat!, p.lon!), mode: LaunchMode.externalApplication),
-          )
-        else
-          OutlinedButton.icon(
-            icon: const Icon(Icons.edit_location_alt_outlined, color: AppColors.primary),
-            label: Text(l.enterLocation),
-            onPressed: onEdit,
-          ),
-      ]),
     );
   }
 }

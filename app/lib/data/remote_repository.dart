@@ -25,6 +25,7 @@ class RemoteRepository extends VineyardRepository {
 
   WeatherSummary? _weather;
   Parcel? _parcel;
+  Holding? _holding;
   List<JournalEntry> _journal = const [];
   TodayStatus? _today;
   String? _todayLang;
@@ -103,11 +104,13 @@ class RemoteRepository extends VineyardRepository {
       _get('api/parcel'),
       _get('api/journal'),
       _get('api/today?lang=${_serverLang(_lang)}'),
+      _get('api/vineyard'),
     ]);
     _weather = weatherFromJson(res[0] as Map<String, dynamic>);
     _parcel = parcelFromJson(res[1] as Map<String, dynamic>);
     _journal = [for (final e in res[2] as List) entryFromJson(e as Map<String, dynamic>)];
     _today = todayFromJson(res[3] as Map<String, dynamic>);
+    _holding = holdingFromJson(res[4] as Map<String, dynamic>);
     _todayLang = _lang;
   }
 
@@ -179,40 +182,39 @@ class RemoteRepository extends VineyardRepository {
   }
 
   @override
-  Future<void> updateParcel(Parcel p) async {
-    final old = _parcel;
-    _parcel = old == null
-        ? p
-        : old.edited(
-            name: p.name,
-            rows: p.rows,
-            rowLengthM: p.rowLengthM,
-            rowSpacingM: p.rowSpacingM,
-            vineSpacingM: p.vineSpacingM,
-            varieties: p.varieties,
-            cadastralMunicipality: p.cadastralMunicipality,
-            cadastralNumber: p.cadastralNumber,
-            lat: p.lat,
-            lon: p.lon,
-          );
-    notifyListeners();
+  Holding holding() => _holding ?? const Holding(name: '', vineyards: []);
+
+  /// Pošalji izmenu poseda; server vraća ceo posed. Posle toga osveži sažetak,
+  /// a položaj može da promeni i prognozu.
+  Future<void> _writeHolding(Future<http.Response> Function() send) async {
     try {
-      final r = await _client
-          .put(base.resolve('api/parcel'),
-              headers: {'Content-Type': 'application/json'}, body: jsonEncode(parcelToJson(p)))
-          .timeout(const Duration(seconds: 30));
+      final r = await send().timeout(const Duration(seconds: 30));
       if (r.statusCode != 200) throw ApiException.from(r);
-      _parcel = parcelFromJson(jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>);
+      _holding = holdingFromJson(jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>);
     } catch (err) {
-      _parcel = old; // server nije sačuvao: vrati staro
       _saveError = err.toString();
       notifyListeners();
       return;
     }
     notifyListeners();
-    // Položaj parcele može da promeni prognozu.
     await reload(quiet: true);
   }
+
+  @override
+  Future<void> saveVineyard(Vineyard v) => _writeHolding(() {
+        final body = jsonEncode(vineyardToJson(v));
+        const h = {'Content-Type': 'application/json'};
+        return v.id == null
+            ? _client.post(base.resolve('api/parcels'), headers: h, body: body)
+            : _client.put(base.resolve('api/parcels/${v.id}'), headers: h, body: body);
+      });
+
+  @override
+  Future<void> deleteVineyard(int id) => _writeHolding(() => _client.delete(base.resolve('api/parcels/$id')));
+
+  @override
+  Future<void> renameHolding(String name) => _writeHolding(() => _client.put(base.resolve('api/vineyard'),
+      headers: {'Content-Type': 'application/json'}, body: jsonEncode({'name': name})));
 
   @override
   TodayStatus today(String lang) {
@@ -306,15 +308,12 @@ Parcel parcelFromJson(Map<String, dynamic> j) {
   final minutes = (j['last_data_minutes'] as num).toInt();
   return Parcel(
     name: j['name'] as String,
-    rows: (j['rows'] as num).toInt(),
-    rowLengthM: _d(j['row_length_m']),
-    rowSpacingM: _d(j['row_spacing_m']),
-    vineSpacingM: _d(j['vine_spacing_m']),
+    areaHa: _d(j['area_ha']),
+    cadastralAreaHa: _d(j['cadastral_area_ha']),
+    vines: (j['vines'] as num? ?? 0).toInt(),
+    rowCount: (j['rows'] as num? ?? 0).toInt(),
+    vineyardCount: (j['parcels'] as num? ?? 1).toInt(),
     varieties: [for (final v in j['varieties'] as List) v as String],
-    cadastralMunicipality: j['cadastral_municipality'] as String? ?? '',
-    cadastralNumber: j['cadastral_number'] as String? ?? '',
-    lat: (j['lat'] as num?)?.toDouble(),
-    lon: (j['lon'] as num?)?.toDouble(),
     stationOnline: minutes >= 0 && minutes <= 60,
     lastDataMinutes: minutes < 0 ? 0 : minutes,
     copperUsedKgHa: _d(j['copper_used_kg_ha']),
@@ -322,17 +321,62 @@ Parcel parcelFromJson(Map<String, dynamic> j) {
   );
 }
 
-Map<String, dynamic> parcelToJson(Parcel p) => {
-      'name': p.name,
-      'rows': p.rows,
-      'row_length_m': p.rowLengthM,
-      'row_spacing_m': p.rowSpacingM,
-      'vine_spacing_m': p.vineSpacingM,
-      'varieties': p.varieties,
-      'cadastral_municipality': p.cadastralMunicipality,
-      'cadastral_number': p.cadastralNumber,
-      'lat': p.lat,
-      'lon': p.lon,
+Holding holdingFromJson(Map<String, dynamic> j) => Holding(
+      name: j['name'] as String,
+      vineyards: [
+        for (final p in j['parcels'] as List)
+          Vineyard(
+            id: (p['id'] as num).toInt(),
+            name: p['name'] as String,
+            main: p['main'] as bool? ?? false,
+            rowSpacingM: _d(p['row_spacing_m']),
+            vineSpacingM: _d(p['vine_spacing_m']),
+            varieties: [for (final v in p['varieties'] as List) v as String],
+            cadastral: [
+              for (final c in p['cadastral'] as List)
+                CadastralParcel(
+                  municipality: c['municipality'] as String? ?? '',
+                  number: c['number'] as String? ?? '',
+                  areaM2: _d(c['area_m2']),
+                  lat: (c['lat'] as num?)?.toDouble(),
+                  lon: (c['lon'] as num?)?.toDouble(),
+                ),
+            ],
+            rows: [
+              for (final r in p['rows'] as List)
+                VineRow(
+                  variety: r['variety'] as String? ?? '',
+                  lengthM: _d(r['length_m']),
+                  vines: (r['vines'] as num?)?.toInt(),
+                  orientation: r['orientation'] as String? ?? '',
+                  elevStartM: (r['elev_start_m'] as num?)?.toDouble(),
+                  elevEndM: (r['elev_end_m'] as num?)?.toDouble(),
+                ),
+            ],
+          ),
+      ],
+    );
+
+Map<String, dynamic> vineyardToJson(Vineyard v) => {
+      'name': v.name,
+      'row_spacing_m': v.rowSpacingM,
+      'vine_spacing_m': v.vineSpacingM,
+      'varieties': v.varieties,
+      'cadastral': [
+        for (final c in v.cadastral)
+          {'municipality': c.municipality, 'number': c.number, 'area_m2': c.areaM2, 'lat': c.lat, 'lon': c.lon},
+      ],
+      'rows': [
+        for (final r in v.rows)
+          {
+            'variety': r.variety,
+            'length_m': r.lengthM,
+            'vines': r.vines,
+            'orientation': r.orientation,
+            'elev_start_m': r.elevStartM,
+            'elev_end_m': r.elevEndM,
+          },
+      ],
     };
 
 WeatherSummary weatherFromJson(Map<String, dynamic> j) {

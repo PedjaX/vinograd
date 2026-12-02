@@ -6,7 +6,8 @@ import 'package:vinograd/data/models.dart';
 import 'package:vinograd/data/remote_repository.dart';
 import 'package:vinograd/data/repository.dart';
 import 'package:vinograd/main.dart';
-import 'package:vinograd/screens/parcel_edit_screen.dart';
+import 'package:vinograd/screens/vineyard_edit_screen.dart';
+import 'package:vinograd/widgets/forms.dart';
 
 void main() {
   group('koordinate sa Google mapa', () {
@@ -38,88 +39,154 @@ void main() {
     expect(parseNumber('-1'), isNull);
   });
 
-  test('površina i broj čokota', () {
-    const p = Parcel(
-        name: 'P',
-        rows: 34,
-        rowLengthM: 100,
-        rowSpacingM: 2.5,
-        vineSpacingM: 0.8,
-        varieties: [],
-        stationOnline: true,
-        lastDataMinutes: 0,
-        copperUsedKgHa: 0,
-        copperLimitKgHa: 4);
-    expect(p.areaHa, closeTo(0.85, 1e-9));
-    expect(p.vines, 34 * 125);
+  test('dužina iz čokota, širina i površina prema parcelama', () {
+    const v = Vineyard(
+      name: 'V',
+      rowSpacingM: 2.5,
+      vineSpacingM: 1.25,
+      cadastral: [CadastralParcel(areaM2: 6000), CadastralParcel(areaM2: 3200)],
+      rows: [
+        VineRow(vines: 80), // 100 m
+        VineRow(lengthM: 100), // 80 čokota
+        VineRow(lengthM: 90, vines: 70),
+      ],
+    );
+    expect(v.rows[0].lengthFor(1.25), 100);
+    expect(v.rows[1].vinesFor(1.25), 80);
+    expect(v.vines, 230);
+    expect(v.widthM, 7.5);
+    expect(v.avgRowLengthM, closeTo(96.67, 0.01));
+    expect(v.areaHa, closeTo(290 * 2.5 / 10000, 1e-9));
+    expect(v.cadastralAreaHa, closeTo(0.92, 1e-9));
   });
 
-  test('parcela u JSON i nazad', () {
-    final j = parcelToJson(const Parcel(
-        name: 'P',
-        rows: 3,
-        rowLengthM: 10,
-        rowSpacingM: 2,
-        varieties: ['Panonija'],
-        cadastralNumber: '12/3',
-        lat: 45,
-        lon: 19,
-        stationOnline: true,
-        lastDataMinutes: 0,
-        copperUsedKgHa: 0,
-        copperLimitKgHa: 4));
-    final p = parcelFromJson({...j, 'last_data_minutes': 5, 'copper_used_kg_ha': 0, 'copper_limit_kg_ha': 4});
-    expect(p.cadastralNumber, '12/3');
-    expect(p.lat, 45);
-    expect(p.varieties, ['Panonija']);
+  test('uzastopni redovi sa istim podacima su jedna grupa', () {
+    const a = VineRow(variety: 'Panonija', vines: 80);
+    const b = VineRow(variety: 'Tamjanika', vines: 80);
+    final g = groupRows([a, a, a, b, a]);
+    expect([for (final x in g) '${x.from}-${x.to}'], ['1-3', '4-4', '5-5']);
+  });
+
+  test('vinograd u JSON i nazad', () {
+    final j = vineyardToJson(const Vineyard(
+      id: 1,
+      name: 'V',
+      rowSpacingM: 2.5,
+      cadastral: [CadastralParcel(number: '12/3', areaM2: 500, lat: 45, lon: 19)],
+      rows: [VineRow(variety: 'Panonija', lengthM: 10, orientation: 'ns', elevStartM: 100)],
+    ));
+    final h = holdingFromJson({
+      'name': 'P',
+      'parcels': [
+        {...j, 'id': 1, 'main': true},
+      ],
+    });
+    final v = h.vineyards.single;
+    expect(v.cadastral.single.number, '12/3');
+    expect(v.cadastral.single.lat, 45);
+    expect(v.rows.single.orientation, 'ns');
+    expect(v.rows.single.elevStartM, 100);
+    expect(v.rows.single.vines, isNull);
   });
 
   AppState newState() => AppState(repository: VineyardRepository(now: DateTime(2026, 6, 11, 8)));
 
-  testWidgets('izmena parcele: redovi, sorta i koordinate', (tester) async {
-    tester.view.physicalSize = const Size(800, 2400);
+  Future<void> openVineyard(WidgetTester tester, AppState state) async {
+    tester.view.physicalSize = const Size(800, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final state = newState();
     await tester.pumpWidget(VineyardApp(state: state));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Parcela'));
+    await tester.tap(find.text('Vinograd'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Izmeni parcelu'));
+    await tester.tap(find.text('Vinograd kod kuće'));
     await tester.pumpAndSettle();
+  }
 
-    await tester.enterText(find.widgetWithText(TextField, 'Broj redova'), '40');
-    await tester.enterText(find.widgetWithText(TextField, 'Nova sorta'), 'Tamjanika');
-    await tester.tap(find.text('Dodaj'));
-    await tester.enterText(find.widgetWithText(TextField, 'Koordinate sa Google mapa'), '45.2, 19.9');
+  testWidgets('dodavanje redova: broj čokota daje dužinu', (tester) async {
+    final state = newState();
+    await openVineyard(tester, state);
+    expect(find.text('Redovi 1–20 · Sremska zelenika'), findsOneWidget);
+    await tester.tap(find.text('Dodaj redove'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Površina 1,00 ha'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Koliko redova'), '3');
+    await tester.enterText(find.widgetWithText(TextField, 'Sorta u ovim redovima'), 'Tamjanika');
+    await tester.enterText(find.widgetWithText(TextField, 'Broj čokota u redu'), '60');
+    await tester.enterText(find.widgetWithText(TextField, 'Dužina jednog reda'), '');
+    await tester.pumpAndSettle();
+    expect(find.text('Dužina reda: 75,0 m'), findsOneWidget);
+    await tester.tap(find.text('istok–zapad'));
+    await tester.tap(find.text('Dodaj').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Redovi 35–37 · Tamjanika'), findsOneWidget);
     await tester.tap(find.text('Sačuvaj'));
     await tester.pumpAndSettle();
 
-    final p = state.repository.parcel();
-    expect(p.rows, 40);
-    expect(p.varieties, contains('Tamjanika'));
-    expect(p.lat, 45.2);
-    expect(find.text('Parcela je sačuvana'), findsOneWidget);
+    final v = state.repository.holding().vineyards.single;
+    expect(v.rows, hasLength(37));
+    expect(v.rows.last.lengthFor(v.vineSpacingM), 75);
+    expect(v.rows.last.orientation, 'ew');
+    expect(v.allVarieties, contains('Tamjanika'));
+    expect(find.text('Vinograd je sačuvan'), findsOneWidget);
   });
 
-  testWidgets('pogrešne koordinate se ne čuvaju', (tester) async {
-    tester.view.physicalSize = const Size(800, 2400);
+  testWidgets('izmena jednog reda iz grupe deli grupu', (tester) async {
+    final state = newState();
+    await openVineyard(tester, state);
+    await tester.tap(find.text('Redovi 1–20 · Sremska zelenika'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Od reda'), '5');
+    await tester.enterText(find.widgetWithText(TextField, 'Do reda'), '5');
+    await tester.enterText(find.widgetWithText(TextField, 'Broj čokota u redu'), '70');
+    await tester.tap(find.text('Primeni'));
+    await tester.pumpAndSettle();
+    expect(find.text('Redovi 1–4 · Sremska zelenika'), findsOneWidget);
+    expect(find.text('Red 5 · Sremska zelenika'), findsOneWidget);
+    expect(find.text('Redovi 6–20 · Sremska zelenika'), findsOneWidget);
+  });
+
+  testWidgets('katastarska parcela: pogrešne koordinate se ne prihvataju', (tester) async {
+    final state = newState();
+    await openVineyard(tester, state);
+    await tester.tap(find.text('Dodaj katastarsku parcelu'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Broj katastarske parcele'), '99/1');
+    await tester.enterText(find.widgetWithText(TextField, 'Koordinate sa Google mapa'), 'negde u Sremu');
+    await tester.tap(find.text('Primeni'));
+    await tester.pumpAndSettle();
+    expect(find.text('Proverite polja označena crveno.'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Koordinate sa Google mapa'), '45.2, 19.9');
+    await tester.enterText(find.widgetWithText(TextField, 'Površina parcele'), '1500');
+    await tester.tap(find.text('Primeni'));
+    await tester.pumpAndSettle();
+    expect(find.text('99/1'), findsOneWidget);
+    await tester.tap(find.text('Sačuvaj'));
+    await tester.pumpAndSettle();
+    final v = state.repository.holding().vineyards.single;
+    expect(v.cadastral, hasLength(3));
+    expect(v.cadastral.last.lat, 45.2);
+    expect(v.cadastralAreaHa, closeTo(1.07, 1e-9));
+  });
+
+  testWidgets('novi vinograd se dodaje u posed', (tester) async {
+    tester.view.physicalSize = const Size(800, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final state = newState();
     await tester.pumpWidget(VineyardApp(state: state));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Parcela'));
+    await tester.tap(find.text('Vinograd'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Izmeni parcelu'));
+    await tester.tap(find.text('Dodaj vinograd'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Koordinate sa Google mapa'), 'negde u Sremu');
     await tester.tap(find.text('Sačuvaj'));
     await tester.pumpAndSettle();
-    expect(find.text('Proverite polja označena crveno.'), findsOneWidget);
-    expect(state.repository.parcel().lat, 45.1795);
+    expect(find.text('Upišite naziv.'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Naziv vinograda'), 'Donji');
+    await tester.tap(find.text('Sačuvaj'));
+    await tester.pumpAndSettle();
+    expect(state.repository.holding().vineyards.map((v) => v.name), ['Vinograd kod kuće', 'Donji']);
+    expect(find.text('Donji'), findsOneWidget);
   });
 
   testWidgets('fenofaza se označava sa datumom i briše', (tester) async {
@@ -129,7 +196,7 @@ void main() {
     final state = newState();
     await tester.pumpWidget(VineyardApp(state: state));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Parcela'));
+    await tester.tap(find.text('Vinograd'));
     await tester.pumpAndSettle();
 
     expect(find.text('Lastari 10 cm'), findsOneWidget);

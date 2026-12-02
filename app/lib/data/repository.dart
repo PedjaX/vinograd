@@ -46,8 +46,17 @@ abstract class VineyardRepository extends ChangeNotifier {
   /// Obriši oznaku fenofaze za godinu [year].
   Future<void> clearPhase(String phase, int year);
 
-  /// Sačuvaj naziv, dimenzije, sorte i položaj parcele.
-  Future<void> updateParcel(Parcel p);
+  /// Posed sa svim vinogradima, parcelama i redovima.
+  Holding holding();
+
+  /// Sačuvaj vinograd (novi ako nema broj).
+  Future<void> saveVineyard(Vineyard v);
+
+  /// Obriši vinograd (ne može onaj sa stanicom).
+  Future<void> deleteVineyard(int id);
+
+  /// Promeni naziv poseda.
+  Future<void> renameHolding(String name);
 
   /// Šta danas uraditi; [lang] je jezik aplikacije (sr ili en).
   TodayStatus today(String lang);
@@ -90,21 +99,48 @@ class SampleRepository extends VineyardRepository {
   @override
   WeatherSummary weather() => _weather;
 
-  Parcel? _edited;
+  late Holding _holding = _sampleHolding();
+  int _nextId = 2;
+
+  static Holding _sampleHolding() {
+    const ns = Orientations.northSouth;
+    return Holding(name: 'Moj vinograd', vineyards: [
+      Vineyard(
+        id: 1,
+        name: 'Vinograd kod kuće',
+        main: true,
+        rowSpacingM: 2.5,
+        vineSpacingM: 1.25,
+        varieties: const ['Sremska zelenika', 'Panonija'],
+        cadastral: const [
+          CadastralParcel(
+              municipality: 'Sremski Karlovci', number: '1234/5', areaM2: 6000, lat: 45.17950, lon: 19.93060),
+          CadastralParcel(municipality: 'Sremski Karlovci', number: '1234/6', areaM2: 3200),
+        ],
+        rows: [
+          for (var i = 0; i < 20; i++)
+            const VineRow(variety: 'Sremska zelenika', vines: 80, orientation: ns, elevStartM: 118, elevEndM: 126),
+          for (var i = 0; i < 14; i++)
+            const VineRow(variety: 'Panonija', lengthM: 100, orientation: ns, elevStartM: 117, elevEndM: 124),
+        ],
+      ),
+    ]);
+  }
+
+  @override
+  Holding holding() => _holding;
 
   @override
   Parcel parcel() {
-    final base = Parcel(
-      name: 'Moj vinograd',
-      rows: 34,
-      rowLengthM: 100,
-      rowSpacingM: 2.5,
-      vineSpacingM: 0.9,
-      varieties: const ['Sremska zelenika', 'Panonija'],
-      cadastralMunicipality: 'Sremski Karlovci',
-      cadastralNumber: '1234/5',
-      lat: 45.17950,
-      lon: 19.93060,
+    final h = _holding;
+    return Parcel(
+      name: h.name,
+      areaHa: h.areaHa,
+      cadastralAreaHa: h.cadastralAreaHa,
+      vines: h.vines,
+      rowCount: h.rowCount,
+      vineyardCount: h.vineyards.length,
+      varieties: h.varieties,
       stationOnline: _weather.station.online,
       lastDataMinutes: _weather.station.lastDataMinutes,
       copperUsedKgHa: _entries
@@ -112,25 +148,36 @@ class SampleRepository extends VineyardRepository {
           .fold(0.0, (a, e) => a + (e.doseKgHa ?? 0)),
       copperLimitKgHa: 4,
     );
-    final e = _edited;
-    if (e == null) return base;
-    return base.edited(
-      name: e.name,
-      rows: e.rows,
-      rowLengthM: e.rowLengthM,
-      rowSpacingM: e.rowSpacingM,
-      vineSpacingM: e.vineSpacingM,
-      varieties: e.varieties,
-      cadastralMunicipality: e.cadastralMunicipality,
-      cadastralNumber: e.cadastralNumber,
-      lat: e.lat,
-      lon: e.lon,
-    );
   }
 
   @override
-  Future<void> updateParcel(Parcel p) async {
-    _edited = p;
+  Future<void> saveVineyard(Vineyard v) async {
+    final saved = Vineyard(
+      id: v.id ?? _nextId++,
+      name: v.name,
+      cadastral: v.cadastral,
+      rowSpacingM: v.rowSpacingM,
+      vineSpacingM: v.vineSpacingM,
+      varieties: v.allVarieties,
+      rows: v.rows,
+      main: v.main,
+    );
+    final list = [..._holding.vineyards];
+    final i = list.indexWhere((x) => x.id == saved.id);
+    i >= 0 ? list[i] = saved : list.add(saved);
+    _holding = Holding(name: _holding.name, vineyards: list);
+    notifyListeners();
+  }
+
+  @override
+  Future<void> deleteVineyard(int id) async {
+    _holding = Holding(name: _holding.name, vineyards: _holding.vineyards.where((v) => v.id != id || v.main).toList());
+    notifyListeners();
+  }
+
+  @override
+  Future<void> renameHolding(String name) async {
+    _holding = Holding(name: name, vineyards: _holding.vineyards);
     notifyListeners();
   }
 
