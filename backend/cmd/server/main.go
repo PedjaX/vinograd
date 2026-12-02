@@ -8,6 +8,8 @@
 //	VINEYARD_TZ    time zone of the vineyard (default Europe/Belgrade)
 //	STATION        station id (default: the first station in the database)
 //	FORECAST       "off" disables the Open-Meteo forecast
+//	APP_USER       login name (default "vinograd")
+//	APP_PASSWORD   login password; empty = no login (only for use on one computer)
 package main
 
 import (
@@ -21,6 +23,7 @@ import (
 	"time"
 
 	"vinograd/backend/internal/api"
+	"vinograd/backend/internal/auth"
 	"vinograd/backend/internal/forecast"
 	"vinograd/backend/internal/i18n"
 	"vinograd/backend/internal/store"
@@ -72,7 +75,11 @@ func main() {
 			s.WebDir = ""
 		}
 	}
-	srv := &http.Server{Addr: env("LISTEN", ":8080"), Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second}
+	guard := &auth.Guard{User: env("APP_USER", "vinograd"), Password: os.Getenv("APP_PASSWORD")}
+	if guard.Password == "" {
+		logger.Print("APP_PASSWORD is empty: no login, do not expose this server to the internet")
+	}
+	srv := &http.Server{Addr: env("LISTEN", ":8080"), Handler: guard.Wrap(s.Handler()), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		<-ctx.Done()
 		sctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
