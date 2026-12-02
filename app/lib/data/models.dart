@@ -23,7 +23,7 @@ class Kinds {
   static const rest = [tying, soilWork, mowing, irrigation, other];
 }
 
-/// Preparati za zaštitu dozvoljeni u organskoj proizvodnji.
+/// Šifre preparata iz saveta i iz starih upisa (pre biblioteke preparata).
 class Products {
   static const copper = 'bakar';
   static const sulfur = 'sumpor';
@@ -33,6 +33,151 @@ class Products {
   static const all = [copper, sulfur, copperSulfur, other];
 
   static bool hasCopper(String? p) => p == copper || p == copperSulfur;
+
+  /// Protiv čega štiti stari upis sa šifrom.
+  static List<String> targetsOf(String? p) => switch (p) {
+        copper => const [Targets.downy],
+        sulfur => const [Targets.powdery],
+        copperSulfur => const [Targets.downy, Targets.powdery],
+        _ => const [],
+      };
+}
+
+/// Vrste preparata u biblioteci (šifre kao journal.Category na serveru).
+/// Sve što ide u prskalicu upisuje se u jedno prskanje, bez obzira na vrstu.
+class PrepCategories {
+  /// Zaštita od bolesti: bakar, sumpor, bikarbonat, biološki.
+  static const disease = 'bolesti';
+
+  /// Zaštita od štetočina.
+  static const pest = 'stetocine';
+
+  /// Folijarna prihrana i biostimulatori: alge, aminokiseline.
+  static const foliar = 'prihrana';
+
+  /// Domaći biljni preparati: kopriva, rastavić.
+  static const homemade = 'domaci';
+  static const other = 'ostalo';
+
+  static const all = [disease, pest, foliar, homemade, other];
+}
+
+/// Bolesti protiv kojih se preparat računa kao zaštita.
+class Targets {
+  static const downy = 'downy_mildew';
+  static const powdery = 'powdery_mildew';
+  static const grey = 'grey_mould';
+  static const all = [downy, powdery, grey];
+}
+
+/// Preparat iz biblioteke. Brojevi su predlog za unos; prava doza je na etiketi.
+class Preparation {
+  const Preparation({
+    this.id,
+    this.code = '',
+    required this.name,
+    this.category = PrepCategories.other,
+    this.unit = 'kg',
+    this.activeSubstance = '',
+    this.copperPct = 0,
+    this.nPct = 0,
+    this.doseHa = 0,
+    this.concentrationPct = 0,
+    this.phiDays = 0,
+    this.targets = const [],
+    this.recipe = '',
+  });
+
+  /// null: još nije sačuvan.
+  final int? id;
+
+  /// Šifra iz saveta (bakar, sumpor, ...) za ugrađene preparate.
+  final String code;
+  final String name;
+  final String category;
+
+  /// kg ili L.
+  final String unit;
+  final String activeSubstance;
+
+  /// Metalni bakar i azot, % preparata.
+  final double copperPct;
+  final double nPct;
+
+  /// Uobičajena doza po hektaru i koncentracija u rezervoaru (0: nije upisano).
+  final double doseHa;
+  final double concentrationPct;
+  final int phiDays;
+  final List<String> targets;
+
+  /// Recept (domaći preparati) ili napomena.
+  final String recipe;
+
+  bool get liquid => unit == 'L';
+
+  /// Koliko staviti: po koncentraciji iz vode, inače po dozi iz površine.
+  double suggestAmount({required double waterL, required double areaHa}) {
+    if (concentrationPct > 0 && waterL > 0) return waterL * concentrationPct / 100;
+    if (doseHa > 0 && areaHa > 0) return doseHa * areaHa;
+    return 0;
+  }
+}
+
+/// Jedan preparat u prskanju: koliko je stavljeno u rezervoar i šta to znači po hektaru.
+class SprayItem {
+  const SprayItem({
+    this.productId,
+    this.code,
+    required this.name,
+    this.category = '',
+    this.unit = 'kg',
+    this.amount = 0,
+    this.doseHa = 0,
+    this.concentrationPct = 0,
+    this.copperPct = 0,
+    this.nPct = 0,
+    this.phiDays = 0,
+    this.targets = const [],
+    this.activeSubstance = '',
+  });
+
+  factory SprayItem.of(Preparation p, {required double amount, required double areaHa, required double waterL}) =>
+      SprayItem(
+        productId: p.id,
+        name: p.name,
+        category: p.category,
+        unit: p.unit,
+        amount: amount,
+        doseHa: areaHa > 0 ? amount / areaHa : 0,
+        concentrationPct: waterL > 0 ? amount / waterL * 100 : 0,
+        copperPct: p.copperPct,
+        nPct: p.nPct,
+        phiDays: p.phiDays,
+        targets: p.targets,
+        activeSubstance: p.activeSubstance,
+      );
+
+  final int? productId;
+
+  /// Stari upisi (pre biblioteke): bakar, sumpor, bakar_sumpor, drugo.
+  final String? code;
+  final String name;
+  final String category;
+  final String unit;
+
+  /// Ukupno stavljeno, kg ili L.
+  final double amount;
+  final double doseHa;
+  final double concentrationPct;
+  final double copperPct;
+  final double nPct;
+  final int phiDays;
+  final List<String> targets;
+  final String activeSubstance;
+
+  /// Metalni bakar po hektaru.
+  double get copperKgHa => doseHa * copperPct / 100;
+  double get nitrogenKgHa => doseHa * nPct / 100;
 }
 
 /// Organsko đubrivo: uobičajena količina, korak i udeo azota.
@@ -131,6 +276,9 @@ class JournalEntry {
     this.nShare,
     this.note,
     this.phase,
+    this.items = const [],
+    this.areaHa,
+    this.waterL,
   });
 
   /// Broj upisa na serveru (null dok nije sačuvan).
@@ -147,6 +295,17 @@ class JournalEntry {
   /// Fenofaza koja je tog dana počela (samo za zapažanje).
   final String? phase;
 
+  /// Prskanje: svi preparati iz rezervoara, poprskana površina i ukupno vode.
+  final List<SprayItem> items;
+  final double? areaHa;
+  final double? waterL;
+
+  /// Bakar po hektaru u ovom upisu (stari upisi: doza je već kg bakra/ha).
+  double get copperKgHa {
+    if (items.isNotEmpty) return items.fold(0.0, (a, i) => a + i.copperKgHa);
+    return Products.hasCopper(product) ? (doseKgHa ?? 0) : 0;
+  }
+
   /// Uneti azot, kg N/ha.
   double? get nitrogenKgHa => doseKgHa != null && nShare != null ? doseKgHa! * nShare! : null;
 
@@ -159,6 +318,9 @@ class JournalEntry {
         nShare: nShare,
         note: note,
         phase: phase,
+        items: items,
+        areaHa: areaHa,
+        waterL: waterL,
       );
 }
 

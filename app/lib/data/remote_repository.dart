@@ -27,6 +27,7 @@ class RemoteRepository extends VineyardRepository {
   Parcel? _parcel;
   Holding? _holding;
   List<JournalEntry> _journal = const [];
+  List<Preparation> _preps = const [];
   TodayStatus? _today;
   String? _todayLang;
   bool _todayLoading = false;
@@ -105,12 +106,14 @@ class RemoteRepository extends VineyardRepository {
       _get('api/journal'),
       _get('api/today?lang=${_serverLang(_lang)}'),
       _get('api/vineyard'),
+      _get('api/products'),
     ]);
     _weather = weatherFromJson(res[0] as Map<String, dynamic>);
     _parcel = parcelFromJson(res[1] as Map<String, dynamic>);
     _journal = [for (final e in res[2] as List) entryFromJson(e as Map<String, dynamic>)];
     _today = todayFromJson(res[3] as Map<String, dynamic>);
     _holding = holdingFromJson(res[4] as Map<String, dynamic>);
+    _preps = [for (final p in res[5] as List) preparationFromJson(p as Map<String, dynamic>)];
     _todayLang = _lang;
   }
 
@@ -217,6 +220,34 @@ class RemoteRepository extends VineyardRepository {
       headers: {'Content-Type': 'application/json'}, body: jsonEncode({'name': name})));
 
   @override
+  List<Preparation> preparations() => _preps;
+
+  Future<void> _writePreps(Future<http.Response> Function() send) async {
+    try {
+      final r = await send().timeout(const Duration(seconds: 30));
+      if (r.statusCode != 200) throw ApiException.from(r);
+      _preps = [
+        for (final p in jsonDecode(utf8.decode(r.bodyBytes)) as List) preparationFromJson(p as Map<String, dynamic>)
+      ];
+    } catch (err) {
+      _saveError = err.toString();
+    }
+    notifyListeners();
+  }
+
+  @override
+  Future<void> savePreparation(Preparation p) => _writePreps(() {
+        final body = jsonEncode(preparationToJson(p));
+        const h = {'Content-Type': 'application/json'};
+        return p.id == null
+            ? _client.post(base.resolve('api/products'), headers: h, body: body)
+            : _client.put(base.resolve('api/products/${p.id}'), headers: h, body: body);
+      });
+
+  @override
+  Future<void> deletePreparation(int id) => _writePreps(() => _client.delete(base.resolve('api/products/$id')));
+
+  @override
   TodayStatus today(String lang) {
     if (lang != _todayLang && !_todayLoading) {
       _lang = lang;
@@ -280,6 +311,69 @@ TodayStatus todayFromJson(Map<String, dynamic> j) => TodayStatus(
       protectedUntil: j['protected_until'] == null ? null : _date(j['protected_until'] as String),
     );
 
+List<String> _strings(Object? j) => [for (final v in (j as List?) ?? const []) v as String];
+
+Preparation preparationFromJson(Map<String, dynamic> j) => Preparation(
+      id: (j['id'] as num?)?.toInt(),
+      code: j['code'] as String? ?? '',
+      name: j['name'] as String,
+      category: j['category'] as String? ?? PrepCategories.other,
+      unit: j['unit'] as String? ?? 'kg',
+      activeSubstance: j['active_substance'] as String? ?? '',
+      copperPct: _d(j['copper_pct']),
+      nPct: _d(j['n_pct']),
+      doseHa: _d(j['dose_ha']),
+      concentrationPct: _d(j['concentration_pct']),
+      phiDays: (j['phi_days'] as num? ?? 0).toInt(),
+      targets: _strings(j['targets']),
+      recipe: j['recipe'] as String? ?? '',
+    );
+
+Map<String, dynamic> preparationToJson(Preparation p) => {
+      'name': p.name,
+      'category': p.category,
+      'unit': p.unit,
+      'active_substance': p.activeSubstance,
+      'copper_pct': p.copperPct,
+      'n_pct': p.nPct,
+      'dose_ha': p.doseHa,
+      'concentration_pct': p.concentrationPct,
+      'phi_days': p.phiDays,
+      'targets': p.targets,
+      'recipe': p.recipe,
+    };
+
+SprayItem sprayItemFromJson(Map<String, dynamic> j) => SprayItem(
+      productId: (j['product_id'] as num?)?.toInt(),
+      code: j['code'] as String?,
+      name: j['name'] as String,
+      category: j['category'] as String? ?? '',
+      unit: j['unit'] as String? ?? 'kg',
+      amount: _d(j['amount']),
+      doseHa: _d(j['dose_ha']),
+      concentrationPct: _d(j['concentration_pct']),
+      copperPct: _d(j['copper_pct']),
+      nPct: _d(j['n_pct']),
+      phiDays: (j['phi_days'] as num? ?? 0).toInt(),
+      targets: _strings(j['targets']),
+      activeSubstance: j['active_substance'] as String? ?? '',
+    );
+
+Map<String, dynamic> sprayItemToJson(SprayItem i) => {
+      if (i.productId != null) 'product_id': i.productId,
+      'name': i.name,
+      'category': i.category.isEmpty ? PrepCategories.other : i.category,
+      'unit': i.unit,
+      'amount': i.amount,
+      if (i.amount == 0) 'dose_ha': i.doseHa,
+      'copper_pct': i.copperPct,
+      'n_pct': i.nPct,
+      'phi_days': i.phiDays,
+      // Stari upis sa šifrom (npr. „ponovi poslednje"): zaštita se čita iz šifre.
+      'targets': i.code != null && i.category.isEmpty ? Products.targetsOf(i.code) : i.targets,
+      'active_substance': i.activeSubstance,
+    };
+
 JournalEntry entryFromJson(Map<String, dynamic> j) => JournalEntry(
       id: j['id'] as String?,
       kind: j['kind'] as String,
@@ -289,6 +383,9 @@ JournalEntry entryFromJson(Map<String, dynamic> j) => JournalEntry(
       nShare: (j['n_share'] as num?)?.toDouble(),
       note: j['note'] as String?,
       phase: j['phase'] as String?,
+      areaHa: (j['area_ha'] as num?)?.toDouble(),
+      waterL: (j['water_l'] as num?)?.toDouble(),
+      items: [for (final i in (j['products'] as List?) ?? const []) sprayItemFromJson(i as Map<String, dynamic>)],
     );
 
 String _ymd(DateTime d) =>
@@ -297,7 +394,10 @@ String _ymd(DateTime d) =>
 Map<String, dynamic> entryToJson(JournalEntry e) => {
       'kind': e.kind,
       'date': _ymd(e.date),
-      if (e.product != null) 'product': e.product,
+      if (e.areaHa != null) 'area_ha': e.areaHa,
+      if (e.waterL != null) 'water_l': e.waterL,
+      if (e.items.isNotEmpty) 'products': [for (final i in e.items) sprayItemToJson(i)],
+      if (e.product != null && e.items.isEmpty) 'product': e.product,
       if (e.doseKgHa != null) 'dose_kg_ha': e.doseKgHa,
       if (e.nShare != null) 'n_share': e.nShare,
       if (e.note != null) 'note': e.note,

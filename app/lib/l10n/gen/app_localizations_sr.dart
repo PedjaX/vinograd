@@ -112,7 +112,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get journalKindDjubrenje => 'Đubrenje';
 
   @override
-  String get journalKindZastita => 'Zaštita';
+  String get journalKindZastita => 'Prskanje';
 
   @override
   String get journalKindObradaZemljista => 'Obrada zemljišta';
@@ -1079,6 +1079,190 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get apply => 'Primeni';
+
+  @override
+  String get sprayWhere => 'Gde ste prskali?';
+
+  @override
+  String sprayArea(String area) {
+    return 'Poprskano $area ha';
+  }
+
+  @override
+  String get sprayAreaLabel => 'Poprskana površina';
+
+  @override
+  String get sprayAreaMissing => 'Upišite poprskanu površinu, da bi se izračunala doza po hektaru.';
+
+  @override
+  String get waterTitle => 'Koliko vode?';
+
+  @override
+  String waterPerHa(String value) {
+    return 'To je $value L vode po hektaru.';
+  }
+
+  @override
+  String get waterHint => 'Ukupno za ovo prskanje. Ako ste rezervoar punili više puta, saberite.';
+
+  @override
+  String get tankTitle => 'Šta je u rezervoaru?';
+
+  @override
+  String get tankEmpty => 'Dodajte bar jedan preparat.';
+
+  @override
+  String get addPreparation => 'Dodaj preparat';
+
+  @override
+  String get amountLabel => 'Koliko ste stavili';
+
+  @override
+  String get removeItem => 'Ukloni iz rezervoara';
+
+  @override
+  String sprayConcentration(String value) {
+    return '$value % u vodi';
+  }
+
+  @override
+  String sprayCopper(String value) {
+    return 'bakar $value kg/ha';
+  }
+
+  @override
+  String sprayNitrogen(String value) {
+    return 'azot $value kg/ha';
+  }
+
+  @override
+  String sprayWaterLine(String water, String perHa, String area) {
+    return 'Voda $water L ($perHa L/ha), $area ha';
+  }
+
+  @override
+  String andMore(String first, String count) {
+    return '$first i još $count';
+  }
+
+  @override
+  String get pickPreparation => 'Izaberite preparat';
+
+  @override
+  String get editLibrary => 'Uredi spisak preparata';
+
+  @override
+  String get suggestedAmount => 'Količina je predlog iz spiska preparata. Proverite etiketu.';
+
+  @override
+  String get noDiseaseProtection => 'Ovo prskanje se ne računa kao zaštita od bolesti (nema preparata označenog za plamenjaču, pepelnicu ili sivu trulež).';
+
+  @override
+  String get catDisease => 'Zaštita od bolesti';
+
+  @override
+  String get catPest => 'Zaštita od štetočina';
+
+  @override
+  String get catFoliar => 'Folijarna prihrana i biostimulatori';
+
+  @override
+  String get catHomemade => 'Domaći biljni preparati';
+
+  @override
+  String get catOther => 'Ostalo';
+
+  @override
+  String get preparationsTitle => 'Preparati';
+
+  @override
+  String get preparationsIntro => 'Sve što ide u prskalicu: zaštita, folijarna prihrana i domaći preparati. Alge i aminokiseline su folijarna prihrana: upisuju se u isto prskanje (npr. sa bakrom ili sumporom), a azot iz njih se računa u prihranu. Đubrenje je za ono što ide u zemlju.';
+
+  @override
+  String get newPreparation => 'Novi preparat';
+
+  @override
+  String get editPreparation => 'Preparat';
+
+  @override
+  String get prepName => 'Naziv';
+
+  @override
+  String get prepNameHint => 'Npr. Kopriva ili naziv sa etikete';
+
+  @override
+  String get prepCategory => 'Vrsta';
+
+  @override
+  String get prepUnit => 'Jedinica';
+
+  @override
+  String get unitKg => 'kg (prašak)';
+
+  @override
+  String get unitL => 'L (tečnost)';
+
+  @override
+  String get prepActive => 'Aktivna materija ili sastav';
+
+  @override
+  String get prepCopper => 'Bakar (Cu) u preparatu';
+
+  @override
+  String get prepCopperHelp => 'Metalni bakar sa etikete. Npr. 50 % za bakar-hidroksid 50 WP; za tečne 250 g/L je 25 %. Od ovoga se računa bakar po hektaru.';
+
+  @override
+  String get prepN => 'Azot (N) u preparatu';
+
+  @override
+  String get prepDose => 'Uobičajena doza po hektaru';
+
+  @override
+  String get prepConc => 'Uobičajena koncentracija';
+
+  @override
+  String get prepConcHelp => 'Npr. 1 kg na 200 L vode je 0,5 %. Ako je upisana, aplikacija iz vode predloži koliko da stavite; inače iz doze po hektaru.';
+
+  @override
+  String get prepPhi => 'Karenca';
+
+  @override
+  String get daysUnit => 'dana';
+
+  @override
+  String get prepTargets => 'Računa se kao zaštita od';
+
+  @override
+  String get prepTargetsHelp => 'Ako ništa nije označeno (prihrana, domaći preparati), prskanje ovim preparatom ne menja savet o zaštiti.';
+
+  @override
+  String get prepRecipe => 'Recept ili napomena';
+
+  @override
+  String get prepRecipeHint => 'Kako se pravi, koliko stoji, kako se razblažuje…';
+
+  @override
+  String get prepDelete => 'Obriši preparat';
+
+  @override
+  String prepDeleteQuestion(String name) {
+    return 'Obrisati „$name“?';
+  }
+
+  @override
+  String get prepDeleteHint => 'Ranija prskanja ostaju u dnevniku.';
+
+  @override
+  String get prepSaved => 'Preparat je sačuvan.';
+
+  @override
+  String get prepDeleted => 'Preparat je obrisan.';
+
+  @override
+  String get organicOnly => 'Upisujte samo preparate dozvoljene u organskoj proizvodnji.';
+
+  @override
+  String get waterTotal => 'Ukupno vode';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).

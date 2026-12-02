@@ -7,9 +7,10 @@ import '../l10n/labels.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/responsive.dart';
+import 'spray_form_screen.dart';
 
-/// Unos jednog rada. Datum i parcelu popunjava sama aplikacija;
-/// za zaštitu se bira preparat i količina.
+/// Unos jednog rada. Datum i parcelu popunjava sama aplikacija.
+/// Prskanje (zaštita, prihrana preko lista) ima svoj ekran: [SprayFormScreen].
 class EntryFormScreen extends StatefulWidget {
   const EntryFormScreen({super.key, required this.kind, this.product});
 
@@ -21,15 +22,12 @@ class EntryFormScreen extends StatefulWidget {
 }
 
 class _EntryFormScreenState extends State<EntryFormScreen> {
-  late String? _product = widget.product ?? (widget.kind == Kinds.protection ? Products.copper : null);
-  double _dose = 2.0;
   late DateTime _date = _today;
   Fertilizer _fert = Fertilizer.manure;
   double _tonnes = Fertilizer.manure.defaultTHa;
   double _nPercent = Fertilizer.manure.nPercent;
   final _note = TextEditingController();
 
-  bool get _isProtection => widget.kind == Kinds.protection;
   bool get _isFertilizing => widget.kind == Kinds.fertilizing;
 
   DateTime get _today {
@@ -69,8 +67,8 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     repo.add(JournalEntry(
       kind: widget.kind,
       date: _date,
-      product: _isProtection ? _product : (_isFertilizing ? _fert.code : null),
-      doseKgHa: _isProtection ? _dose : (_isFertilizing ? _tonnes * 1000 : null),
+      product: _isFertilizing ? _fert.code : null,
+      doseKgHa: _isFertilizing ? _tonnes * 1000 : null,
       nShare: _isFertilizing ? _nPercent / 100 : null,
       note: note.isEmpty ? null : note,
     ));
@@ -94,7 +92,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
         physics: const NeverScrollableScrollPhysics(),
         children: [
           for (final f in Fertilizer.all)
-            _ChoiceButton(
+            ChoiceButton(
               label: l.product(f.code),
               selected: _fert == f,
               onTap: () => setState(() {
@@ -107,7 +105,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       ),
       const SizedBox(height: 20),
       SectionLabel(l.howMuchTonnes),
-      _Stepper(
+      ValueStepper(
         value: l.num1(_tonnes),
         unit: l.tPerHa,
         onLess: _tonnes > _fert.stepTHa ? () => setState(() => _tonnes -= _fert.stepTHa) : null,
@@ -117,7 +115,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       Text(l.totalForParcelTonnes(l.num2(parcel.areaHa), l.num1(parcel.areaHa * _tonnes)), style: muted),
       const SizedBox(height: 20),
       SectionLabel(l.nitrogenShare),
-      _Stepper(
+      ValueStepper(
         big: false,
         value: '${l.num1(_nPercent)} %',
         unit: 'N',
@@ -137,6 +135,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.kind == Kinds.protection) return SprayFormScreen(product: widget.product);
     final l = AppLocalizations.of(context);
     final parcel = AppScope.of(context).repository.parcel();
 
@@ -154,50 +153,15 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           children: [
-            if (_isProtection) ...[
-              SectionLabel(l.sprayedWith),
-              GridView.count(
-                crossAxisCount: 2,
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: 2.6,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  for (final p in Products.all)
-                    _ChoiceButton(
-                      label: l.product(p),
-                      selected: _product == p,
-                      onTap: () => setState(() => _product = p),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              SectionLabel(l.howMuch),
-              _Stepper(
-                value: l.num1(_dose),
-                unit: l.kgPerHa,
-                onLess: _dose > 0.25 ? () => setState(() => _dose -= 0.25) : null,
-                onMore: () => setState(() => _dose += 0.25),
-              ),
-              const SizedBox(height: 8),
-              Text(l.totalForParcel(l.num2(parcel.areaHa), l.num1(parcel.areaHa * _dose)),
-                  style: const TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600)),
-              if (Products.hasCopper(_product)) ...[
-                const SizedBox(height: 20),
-                _CopperBar(parcel: parcel, adding: _dose),
-              ],
-              const SizedBox(height: 20),
-            ],
             if (_isFertilizing) ..._fertilizerSection(l, parcel),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              _InfoChip(
+              InfoChip(
                 icon: Icons.calendar_today_rounded,
                 label: _dateLabel(l),
                 tooltip: l.pickDate,
                 onTap: _pickDate,
               ),
-              _InfoChip(icon: Icons.place_outlined, label: l.wholeParcel),
+              InfoChip(icon: Icons.place_outlined, label: l.wholeParcel),
             ]),
             const SizedBox(height: 16),
             TextField(
@@ -232,9 +196,14 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   }
 }
 
-class _Stepper extends StatelessWidget {
-  const _Stepper(
-      {required this.value, required this.unit, required this.onLess, required this.onMore, this.big = true});
+class ValueStepper extends StatelessWidget {
+  const ValueStepper(
+      {super.key,
+      required this.value,
+      required this.unit,
+      required this.onLess,
+      required this.onMore,
+      this.big = true});
 
   final String value;
   final String unit;
@@ -249,21 +218,21 @@ class _Stepper extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       radius: 20,
       child: Row(children: [
-        _StepButton(icon: Icons.remove_rounded, label: l.less, onTap: onLess),
+        StepButton(icon: Icons.remove_rounded, label: l.less, onTap: onLess),
         Expanded(
           child: Column(children: [
             Text(value, style: TextStyle(fontSize: big ? 38 : 30, fontWeight: FontWeight.w800, height: 1)),
             Text(unit, style: const TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600)),
           ]),
         ),
-        _StepButton(icon: Icons.add_rounded, label: l.more, onTap: onMore),
+        StepButton(icon: Icons.add_rounded, label: l.more, onTap: onMore),
       ]),
     );
   }
 }
 
-class _ChoiceButton extends StatelessWidget {
-  const _ChoiceButton({required this.label, required this.selected, required this.onTap});
+class ChoiceButton extends StatelessWidget {
+  const ChoiceButton({super.key, required this.label, required this.selected, required this.onTap});
 
   final String label;
   final bool selected;
@@ -289,8 +258,8 @@ class _ChoiceButton extends StatelessWidget {
       );
 }
 
-class _StepButton extends StatelessWidget {
-  const _StepButton({required this.icon, required this.label, required this.onTap});
+class StepButton extends StatelessWidget {
+  const StepButton({super.key, required this.icon, required this.label, required this.onTap});
 
   final IconData icon;
   final String label;
@@ -314,8 +283,8 @@ class _StepButton extends StatelessWidget {
       );
 }
 
-class _CopperBar extends StatelessWidget {
-  const _CopperBar({required this.parcel, required this.adding});
+class CopperBar extends StatelessWidget {
+  const CopperBar({super.key, required this.parcel, required this.adding});
 
   final Parcel parcel;
   final double adding;
@@ -364,8 +333,8 @@ class _CopperBar extends StatelessWidget {
   }
 }
 
-class _InfoChip extends StatelessWidget {
-  const _InfoChip({required this.icon, required this.label, this.onTap, this.tooltip});
+class InfoChip extends StatelessWidget {
+  const InfoChip({super.key, required this.icon, required this.label, this.onTap, this.tooltip});
 
   final IconData icon;
   final String label;

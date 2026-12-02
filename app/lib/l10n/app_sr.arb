@@ -66,7 +66,7 @@
   "journalKindZelenaRezidba": "Zelena rezidba",
   "journalKindVezivanje": "Vezivanje",
   "journalKindDjubrenje": "Đubrenje",
-  "journalKindZastita": "Zaštita",
+  "journalKindZastita": "Prskanje",
   "journalKindObradaZemljista": "Obrada zemljišta",
   "journalKindKosenje": "Košenje",
   "journalKindNavodnjavanje": "Navodnjavanje",
@@ -769,5 +769,126 @@
   "elevEnd": "Kraj reda",
   "elevationHint": "U metrima; nije obavezno. Na Google mapama: sloj „Teren“ ili aplikacija za GPS.",
   "deleteRows": "Obriši ove redove",
-  "apply": "Primeni"
+  "apply": "Primeni",
+  "sprayWhere": "Gde ste prskali?",
+  "sprayArea": "Poprskano {area} ha",
+  "@sprayArea": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "sprayAreaLabel": "Poprskana površina",
+  "sprayAreaMissing": "Upišite poprskanu površinu, da bi se izračunala doza po hektaru.",
+  "waterTitle": "Koliko vode?",
+  "waterPerHa": "To je {value} L vode po hektaru.",
+  "@waterPerHa": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "waterHint": "Ukupno za ovo prskanje. Ako ste rezervoar punili više puta, saberite.",
+  "tankTitle": "Šta je u rezervoaru?",
+  "tankEmpty": "Dodajte bar jedan preparat.",
+  "addPreparation": "Dodaj preparat",
+  "amountLabel": "Koliko ste stavili",
+  "removeItem": "Ukloni iz rezervoara",
+  "sprayConcentration": "{value} % u vodi",
+  "@sprayConcentration": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sprayCopper": "bakar {value} kg/ha",
+  "@sprayCopper": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sprayNitrogen": "azot {value} kg/ha",
+  "@sprayNitrogen": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sprayWaterLine": "Voda {water} L ({perHa} L/ha), {area} ha",
+  "@sprayWaterLine": {
+    "placeholders": {
+      "water": {
+        "type": "String"
+      },
+      "perHa": {
+        "type": "String"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "andMore": "{first} i još {count}",
+  "@andMore": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pickPreparation": "Izaberite preparat",
+  "editLibrary": "Uredi spisak preparata",
+  "suggestedAmount": "Količina je predlog iz spiska preparata. Proverite etiketu.",
+  "noDiseaseProtection": "Ovo prskanje se ne računa kao zaštita od bolesti (nema preparata označenog za plamenjaču, pepelnicu ili sivu trulež).",
+  "catDisease": "Zaštita od bolesti",
+  "catPest": "Zaštita od štetočina",
+  "catFoliar": "Folijarna prihrana i biostimulatori",
+  "catHomemade": "Domaći biljni preparati",
+  "catOther": "Ostalo",
+  "preparationsTitle": "Preparati",
+  "preparationsIntro": "Sve što ide u prskalicu: zaštita, folijarna prihrana i domaći preparati. Alge i aminokiseline su folijarna prihrana: upisuju se u isto prskanje (npr. sa bakrom ili sumporom), a azot iz njih se računa u prihranu. Đubrenje je za ono što ide u zemlju.",
+  "newPreparation": "Novi preparat",
+  "editPreparation": "Preparat",
+  "prepName": "Naziv",
+  "prepNameHint": "Npr. Kopriva ili naziv sa etikete",
+  "prepCategory": "Vrsta",
+  "prepUnit": "Jedinica",
+  "unitKg": "kg (prašak)",
+  "unitL": "L (tečnost)",
+  "prepActive": "Aktivna materija ili sastav",
+  "prepCopper": "Bakar (Cu) u preparatu",
+  "prepCopperHelp": "Metalni bakar sa etikete. Npr. 50 % za bakar-hidroksid 50 WP; za tečne 250 g/L je 25 %. Od ovoga se računa bakar po hektaru.",
+  "prepN": "Azot (N) u preparatu",
+  "prepDose": "Uobičajena doza po hektaru",
+  "prepConc": "Uobičajena koncentracija",
+  "prepConcHelp": "Npr. 1 kg na 200 L vode je 0,5 %. Ako je upisana, aplikacija iz vode predloži koliko da stavite; inače iz doze po hektaru.",
+  "prepPhi": "Karenca",
+  "daysUnit": "dana",
+  "prepTargets": "Računa se kao zaštita od",
+  "prepTargetsHelp": "Ako ništa nije označeno (prihrana, domaći preparati), prskanje ovim preparatom ne menja savet o zaštiti.",
+  "prepRecipe": "Recept ili napomena",
+  "prepRecipeHint": "Kako se pravi, koliko stoji, kako se razblažuje…",
+  "prepDelete": "Obriši preparat",
+  "prepDeleteQuestion": "Obrisati „{name}“?",
+  "@prepDeleteQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prepDeleteHint": "Ranija prskanja ostaju u dnevniku.",
+  "prepSaved": "Preparat je sačuvan.",
+  "prepDeleted": "Preparat je obrisan.",
+  "organicOnly": "Upisujte samo preparate dozvoljene u organskoj proizvodnji.",
+  "waterTotal": "Ukupno vode"
 }

@@ -26,7 +26,10 @@ void main() {
     expect(find.text('Downy mildew'), findsOneWidget);
   });
 
-  testWidgets('upis zaštite u tri dodira završava u dnevniku', (tester) async {
+  testWidgets('prskanje: voda, više preparata, doza i bakar po hektaru', (tester) async {
+    tester.view.physicalSize = const Size(500, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final state = newState();
     await tester.pumpWidget(VineyardApp(state: state));
     await tester.pumpAndSettle();
@@ -34,14 +37,66 @@ void main() {
 
     await tester.tap(find.text('Upiši'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Zaštita'));
+    await tester.tap(find.text('Prskanje'));
     await tester.pumpAndSettle();
+    // Voda kao prošli put (300 L na 0,85 ha).
+    expect(find.text('300'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, '300'), '200');
+    await tester.pumpAndSettle();
+
+    Future<void> add(String name) async {
+      await tester.tap(find.text('Dodaj preparat'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text(name), 100, scrollable: find.byType(Scrollable).last);
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+    }
+
+    await add('Bakar-hidroksid');
+    await add('Kopriva, macerat');
+    // Predlog: bakar 1,5 kg/ha × 0,85 ha; kopriva 5 % od 200 L.
+    final copper = state.repository.preparations().firstWhere((p) => p.code == 'bakar');
+    expect(copper.suggestAmount(waterL: 200, areaHa: 0.85), closeTo(1.275, 1e-9));
+    await tester.enterText(find.widgetWithText(TextField, 'Koliko ste stavili').first, '1');
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Sačuvaj'));
     await tester.pumpAndSettle();
 
+    final e = state.repository.journal().first;
     expect(state.repository.journal().length, before + 1);
-    expect(state.repository.journal().first.product, 'bakar');
+    expect(e.waterL, 200);
+    expect(e.items.map((i) => i.name), ['Bakar-hidroksid', 'Kopriva, macerat']);
+    expect(e.items.first.amount, 1);
+    expect(e.items.first.concentrationPct, closeTo(0.5, 1e-9));
+    expect(e.items.first.copperKgHa, closeTo(0.5 / 0.85, 1e-9));
+    expect(e.copperKgHa, closeTo(0.5 / 0.85, 1e-9));
+    expect(e.items.last.amount, 10);
     expect(find.text('Sačuvano u dnevnik'), findsOneWidget);
+  });
+
+  testWidgets('novi domaći preparat u spisku preparata', (tester) async {
+    tester.view.physicalSize = const Size(500, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final state = newState();
+    await tester.pumpWidget(VineyardApp(state: state));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Upiši'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Preparati'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Novi preparat'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Naziv'), 'Čaj od kamilice');
+    await tester.enterText(find.widgetWithText(TextField, 'Recept ili napomena'), '100 g na 10 L');
+    await tester.tap(find.text('Sačuvaj'));
+    await tester.pumpAndSettle();
+    final p = state.repository.preparations().firstWhere((p) => p.name == 'Čaj od kamilice');
+    expect(p.category, 'domaci');
+    expect(p.unit, 'L');
+    expect(p.recipe, '100 g na 10 L');
+    expect(find.text('Čaj od kamilice'), findsOneWidget);
   });
 
   testWidgets('datum rada se bira u kalendaru, unazad', (tester) async {

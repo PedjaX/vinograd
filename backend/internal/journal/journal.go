@@ -40,6 +40,14 @@ type Product struct {
 	NShare      float64 // share of nitrogen, 0..1 (0 if none)
 	Organic     bool    // allowed in organic production (from the curated product list)
 	PHIDays     int     // karenca in days
+
+	// From the preparations library (empty for entries made before the library):
+	// what went into the sprayer tank.
+	ProductID        int64    `json:",omitempty"`
+	Category         Category `json:",omitempty"`
+	Amount           float64  `json:",omitempty"` // total put in the tank(s), kg or L
+	ConcentrationPct float64  `json:",omitempty"` // amount / water × 100
+	Targets          []string `json:",omitempty"` // diseases it protects against (only for library products)
 }
 
 // Entry is one logged piece of work on a block.
@@ -50,6 +58,7 @@ type Entry struct {
 	Start      time.Time
 	End        time.Time // zero = same as Start
 	AreaHa     float64   // treated area
+	WaterL     float64   // water used for spraying, litres (0 = not entered)
 	Products   []Product
 	Target     string // target disease or pest, for protection
 	Phenophase string
@@ -64,11 +73,14 @@ func (e Entry) Validate() error {
 	if !e.End.IsZero() && e.End.Before(e.Start) {
 		return errors.New("journal: end is before start")
 	}
+	if e.WaterL < 0 || e.AreaHa < 0 {
+		return errors.New("journal: invalid water or area")
+	}
 	if e.Kind == Protection && len(e.Products) == 0 {
 		return errors.New("journal: a protection entry needs at least one product")
 	}
 	for _, p := range e.Products {
-		if p.DoseHa < 0 || p.CopperShare < 0 || p.CopperShare > 1 || p.NShare < 0 || p.NShare > 1 {
+		if p.DoseHa < 0 || p.Amount < 0 || p.ConcentrationPct < 0 || p.CopperShare < 0 || p.CopperShare > 1 || p.NShare < 0 || p.NShare > 1 {
 			return errors.New("journal: invalid product dose or share")
 		}
 	}
