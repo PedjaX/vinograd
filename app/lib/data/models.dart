@@ -59,12 +59,15 @@ class Fertilizer {
 /// Redosled je redosled u sezoni.
 class Phases {
   static const budbreak = 'pupanje';
+
+  /// Lastari dugi oko 10 cm (pravilo 3-10 za plamenjaču).
+  static const shoots = 'lastari';
   static const flowering = 'cvetanje';
   static const fruitSet = 'zametanje';
   static const veraison = 'sarak';
   static const harvest = 'berba';
 
-  static const all = [budbreak, flowering, fruitSet, veraison, harvest];
+  static const all = [budbreak, shoots, flowering, fruitSet, veraison, harvest];
 }
 
 enum RiskLevel { low, medium, high }
@@ -165,7 +168,12 @@ class Parcel {
     required this.rows,
     required this.rowLengthM,
     required this.rowSpacingM,
+    this.vineSpacingM = 0,
     required this.varieties,
+    this.cadastralMunicipality = '',
+    this.cadastralNumber = '',
+    this.lat,
+    this.lon,
     required this.stationOnline,
     required this.lastDataMinutes,
     required this.copperUsedKgHa,
@@ -176,7 +184,19 @@ class Parcel {
   final int rows;
   final double rowLengthM;
   final double rowSpacingM;
+
+  /// Razmak između čokota u redu (0: nije upisan).
+  final double vineSpacingM;
   final List<String> varieties;
+
+  /// Katastarska opština i broj parcele.
+  final String cadastralMunicipality;
+  final String cadastralNumber;
+
+  /// Položaj parcele (sa Google mapa); null: nije upisan.
+  final double? lat;
+  final double? lon;
+
   final bool stationOnline;
   final int lastDataMinutes;
   final double copperUsedKgHa;
@@ -184,4 +204,39 @@ class Parcel {
 
   /// Površina iz broja redova, dužine reda i razmaka.
   double get areaHa => rows * rowLengthM * rowSpacingM / 10000;
+
+  /// Približan broj čokota (0: razmak u redu nije upisan).
+  int get vines => vineSpacingM > 0 && rows > 0 ? rows * (rowLengthM / vineSpacingM + 1e-9).floor() : 0;
+
+  bool get hasLocation => lat != null && lon != null;
+
+  /// Izmenjena parcela; podaci o stanici i bakru ostaju isti.
+  Parcel edited({
+    required String name,
+    required int rows,
+    required double rowLengthM,
+    required double rowSpacingM,
+    required double vineSpacingM,
+    required List<String> varieties,
+    required String cadastralMunicipality,
+    required String cadastralNumber,
+    required double? lat,
+    required double? lon,
+  }) =>
+      Parcel(
+        name: name,
+        rows: rows,
+        rowLengthM: rowLengthM,
+        rowSpacingM: rowSpacingM,
+        vineSpacingM: vineSpacingM,
+        varieties: varieties,
+        cadastralMunicipality: cadastralMunicipality,
+        cadastralNumber: cadastralNumber,
+        lat: lat,
+        lon: lon,
+        stationOnline: stationOnline,
+        lastDataMinutes: lastDataMinutes,
+        copperUsedKgHa: copperUsedKgHa,
+        copperLimitKgHa: copperLimitKgHa,
+      );
 }

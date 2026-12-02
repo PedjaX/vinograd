@@ -197,7 +197,7 @@ func TestReportLabelsTranslated(t *testing.T) {
 	}
 	want := []string{"level.low", "level.medium", "level.high",
 		"event.primary_310", "event.secondary", "event.ascospore", "event.botrytis_infection"}
-	for _, p := range []string{PhaseDormant, PhaseBudbreak, PhaseFlowering, PhaseFruitSet, PhaseVeraison, PhaseHarvest} {
+	for _, p := range []string{PhaseDormant, PhaseBudbreak, PhaseShoots, PhaseFlowering, PhaseFruitSet, PhaseVeraison, PhaseHarvest} {
 		want = append(want, "phase."+p)
 	}
 	for _, k := range want {
@@ -205,4 +205,41 @@ func TestReportLabelsTranslated(t *testing.T) {
 			t.Errorf("missing translation key %s", k)
 		}
 	}
+}
+
+func TestLastYearMarksDoNotCount(t *testing.T) {
+	spring := time.Date(2027, 5, 10, 9, 0, 0, 0, time.UTC)
+	old := []journal.Entry{
+		{BlockID: "b", Kind: journal.Observation, Start: time.Date(2026, 4, 12, 0, 0, 0, 0, time.UTC), Phenophase: PhaseBudbreak},
+		{BlockID: "b", Kind: journal.Observation, Start: time.Date(2026, 9, 20, 0, 0, 0, 0, time.UTC), Phenophase: PhaseHarvest},
+	}
+	a := Assess(Input{Now: spring, BlockID: "b", Journal: old})
+	if a.Phase != PhaseBudbreak || len(a.Notes) == 0 || a.Notes[0].Key != "advice.note.no_phase" {
+		t.Fatalf("last year's harvest must not count this spring: phase %q notes %v", a.Phase, a.Notes)
+	}
+	if a.GDDSinceBudbreak != 0 {
+		t.Fatalf("GDD counted from last year's budbreak: %v", a.GDDSinceBudbreak)
+	}
+}
+
+func TestShootsMarkReplacesEstimate(t *testing.T) {
+	// Budbreak 3 days ago: the heat sum is far below ShootGDD, so without the
+	// shoots mark the 3-10 rule is not yet applied.
+	j := []journal.Entry{{BlockID: "b", Kind: journal.Observation, Start: now.AddDate(0, 0, -3), Phenophase: PhaseBudbreak}}
+	if shootsReadyFor(Input{Now: now, BlockID: "b", Journal: j, Hours: series(30*24, dry)}) {
+		t.Fatal("3 days after budbreak shoots must not be estimated 10 cm long")
+	}
+	j = append(j, journal.Entry{BlockID: "b", Kind: journal.Observation, Start: now.AddDate(0, 0, -1), Phenophase: PhaseShoots})
+	in := Input{Now: now, BlockID: "b", Journal: j, Hours: series(30*24, dry)}
+	if !shootsReadyFor(in) {
+		t.Fatal("marked shoots must count as 10 cm")
+	}
+	if a := Assess(in); a.Phase != PhaseShoots {
+		t.Fatalf("phase = %q", a.Phase)
+	}
+}
+
+func shootsReadyFor(in Input) bool {
+	a := Assess(in)
+	return shootsReady(in, a.Phase, a.GDDSinceBudbreak)
 }

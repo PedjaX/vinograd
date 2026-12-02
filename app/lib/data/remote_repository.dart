@@ -159,6 +159,62 @@ class RemoteRepository extends VineyardRepository {
   }
 
   @override
+  Future<void> clearPhase(String phase, int year) async {
+    final gone = _journal.where((e) => e.phase == phase && e.date.year == year).toList();
+    if (gone.isEmpty) return;
+    _journal = _journal.where((e) => !gone.contains(e)).toList();
+    notifyListeners();
+    try {
+      for (final e in gone) {
+        if (e.id == null) continue;
+        final r = await _client.delete(base.resolve('api/journal/${e.id}')).timeout(const Duration(seconds: 30));
+        if (r.statusCode != 204) throw ApiException.from(r);
+      }
+      await _refreshAfterWrite();
+    } catch (err) {
+      _saveError = err.toString();
+      await reload(quiet: true);
+    }
+    notifyListeners();
+  }
+
+  @override
+  Future<void> updateParcel(Parcel p) async {
+    final old = _parcel;
+    _parcel = old == null
+        ? p
+        : old.edited(
+            name: p.name,
+            rows: p.rows,
+            rowLengthM: p.rowLengthM,
+            rowSpacingM: p.rowSpacingM,
+            vineSpacingM: p.vineSpacingM,
+            varieties: p.varieties,
+            cadastralMunicipality: p.cadastralMunicipality,
+            cadastralNumber: p.cadastralNumber,
+            lat: p.lat,
+            lon: p.lon,
+          );
+    notifyListeners();
+    try {
+      final r = await _client
+          .put(base.resolve('api/parcel'),
+              headers: {'Content-Type': 'application/json'}, body: jsonEncode(parcelToJson(p)))
+          .timeout(const Duration(seconds: 30));
+      if (r.statusCode != 200) throw ApiException.from(r);
+      _parcel = parcelFromJson(jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>);
+    } catch (err) {
+      _parcel = old; // server nije sačuvao: vrati staro
+      _saveError = err.toString();
+      notifyListeners();
+      return;
+    }
+    notifyListeners();
+    // Položaj parcele može da promeni prognozu.
+    await reload(quiet: true);
+  }
+
+  @override
   TodayStatus today(String lang) {
     if (lang != _todayLang && !_todayLoading) {
       _lang = lang;
@@ -253,13 +309,31 @@ Parcel parcelFromJson(Map<String, dynamic> j) {
     rows: (j['rows'] as num).toInt(),
     rowLengthM: _d(j['row_length_m']),
     rowSpacingM: _d(j['row_spacing_m']),
+    vineSpacingM: _d(j['vine_spacing_m']),
     varieties: [for (final v in j['varieties'] as List) v as String],
+    cadastralMunicipality: j['cadastral_municipality'] as String? ?? '',
+    cadastralNumber: j['cadastral_number'] as String? ?? '',
+    lat: (j['lat'] as num?)?.toDouble(),
+    lon: (j['lon'] as num?)?.toDouble(),
     stationOnline: minutes >= 0 && minutes <= 60,
     lastDataMinutes: minutes < 0 ? 0 : minutes,
     copperUsedKgHa: _d(j['copper_used_kg_ha']),
     copperLimitKgHa: _d(j['copper_limit_kg_ha']),
   );
 }
+
+Map<String, dynamic> parcelToJson(Parcel p) => {
+      'name': p.name,
+      'rows': p.rows,
+      'row_length_m': p.rowLengthM,
+      'row_spacing_m': p.rowSpacingM,
+      'vine_spacing_m': p.vineSpacingM,
+      'varieties': p.varieties,
+      'cadastral_municipality': p.cadastralMunicipality,
+      'cadastral_number': p.cadastralNumber,
+      'lat': p.lat,
+      'lon': p.lon,
+    };
 
 WeatherSummary weatherFromJson(Map<String, dynamic> j) {
   final st = j['station'] as Map<String, dynamic>;

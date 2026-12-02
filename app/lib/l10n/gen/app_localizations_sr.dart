@@ -677,6 +677,175 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get forecastMissing => 'Prognoza trenutno nije dostupna. Proverite internet vezu računara.';
+
+  @override
+  String get phaseShoots => 'Lastari 10 cm';
+
+  @override
+  String get tipShoots => 'Lastari od 10 cm su osetljivi na plamenjaču: kiša od 10 mm pri 10 °C može da izazove prvu zarazu (pravilo 3-10).';
+
+  @override
+  String get noPhasesYet => 'Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Parcela.';
+
+  @override
+  String phasesThisSeason(String year) {
+    return 'Fenofaze, sezona $year';
+  }
+
+  @override
+  String get phasesWhy => 'Dodirnite fazu i označite dan kada je počela. Od faza zavise procena bolesti i saveti.';
+
+  @override
+  String get phaseNotMarked => 'nije označeno';
+
+  @override
+  String phaseMarkedOn(String phase, String date) {
+    return 'Upisano: $phase, $date';
+  }
+
+  @override
+  String phaseStartedOn(String date) {
+    return 'Počela je $date. Izaberite drugi dan ako treba ispraviti.';
+  }
+
+  @override
+  String get phaseWhenStarted => 'Kada je počela?';
+
+  @override
+  String get shootsHint => 'Označite dan kada su lastari dugi oko 10 cm (3 do 4 lista).';
+
+  @override
+  String get otherDay => 'Drugi dan…';
+
+  @override
+  String get phaseRemove => 'Obriši oznaku';
+
+  @override
+  String phaseRemoved(String phase) {
+    return 'Obrisana oznaka: $phase';
+  }
+
+  @override
+  String get areaNotEntered => 'Upišite redove i razmak';
+
+  @override
+  String vinesAbout(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'oko $countString čokota';
+  }
+
+  @override
+  String get noVarieties => 'Još nema upisanih sorti.';
+
+  @override
+  String cadastralMunicipalityShort(String name) {
+    return 'KO $name';
+  }
+
+  @override
+  String cadastralNumberShort(String number) {
+    return 'parcela $number';
+  }
+
+  @override
+  String get locationSection => 'Položaj';
+
+  @override
+  String get locationMissing => 'Položaj nije upisan';
+
+  @override
+  String get locationMissingHint => 'Upišite katastarsku parcelu i koordinate sa Google mapa.';
+
+  @override
+  String get openInMaps => 'Otvori u Google mapama';
+
+  @override
+  String get enterLocation => 'Upiši položaj';
+
+  @override
+  String get fixFields => 'Proverite polja označena crveno.';
+
+  @override
+  String get badNumber => 'Upišite broj, na primer 2,5';
+
+  @override
+  String get parcelName => 'Naziv parcele';
+
+  @override
+  String get parcelNameRequired => 'Upišite naziv.';
+
+  @override
+  String get parcelSaved => 'Parcela je sačuvana';
+
+  @override
+  String get areaSection => 'Redovi i površina';
+
+  @override
+  String get rowCount => 'Broj redova';
+
+  @override
+  String get rowsUnit => 'redova';
+
+  @override
+  String get rowLength => 'Dužina jednog reda';
+
+  @override
+  String get rowSpacing => 'Razmak između redova';
+
+  @override
+  String get rowSpacingHint => 'na primer 2,5';
+
+  @override
+  String get vineSpacing => 'Razmak čokota u redu';
+
+  @override
+  String get optional => 'nije obavezno';
+
+  @override
+  String areaResult(String ha, String m2) {
+    return 'Površina $ha ha ($m2 m²)';
+  }
+
+  @override
+  String get areaHow => 'Površina = broj redova × dužina reda × razmak između redova.';
+
+  @override
+  String get removeVariety => 'Ukloni sortu';
+
+  @override
+  String get addVariety => 'Nova sorta';
+
+  @override
+  String get addVarietyHint => 'na primer Tamjanika';
+
+  @override
+  String get add => 'Dodaj';
+
+  @override
+  String get cadastralMunicipality => 'Katastarska opština';
+
+  @override
+  String get cadastralMunicipalityHint => 'na primer Sremski Karlovci';
+
+  @override
+  String get cadastralNumber => 'Broj katastarske parcele';
+
+  @override
+  String get coordinates => 'Koordinate sa Google mapa';
+
+  @override
+  String get coordinatesHelp => 'Telefon: u Google mapama dugo pritisnite sredinu parcele i kopirajte brojeve iz polja za pretragu. Računar: desni klik na parcelu, pa klik na brojeve. Zatim ih nalepite ovde.';
+
+  @override
+  String get coordinatesInvalid => 'Ne prepoznajem koordinate. Primer: 45.17950, 19.93060';
+
+  @override
+  String get checkOnMap => 'Proveri na mapi';
+
+  @override
+  String get cadastreNote => 'Granice parcele iz katastra za sada ne mogu da se preuzmu same, jer RGZ nema javni servis za to. Broj parcele čuvamo za evidenciju, a položaj uzimamo iz koordinata.';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).

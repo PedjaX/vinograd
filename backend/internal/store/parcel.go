@@ -14,14 +14,29 @@ import (
 
 // Parcel is what the app shows on the parcel screen.
 type Parcel struct {
-	ID          int64
-	Name        string
-	StationID   string
-	Rows        int
-	RowLengthM  float64
-	RowSpacingM float64
-	Varieties   []string
-	Lat, Lon    *float64 // station position, for the forecast
+	ID           int64
+	Name         string
+	StationID    string
+	Rows         int
+	RowLengthM   float64
+	RowSpacingM  float64
+	VineSpacingM float64 // 0 = not entered
+	Varieties    []string
+	// Cadastral municipality and parcel number (katastarska opština, broj parcele).
+	CadastralMunicipality string
+	CadastralNumber       string
+	// ParcelLat/ParcelLon is the parcel position entered by the user (from Google Maps).
+	ParcelLat, ParcelLon *float64
+	Lat, Lon             *float64 // station position, for the forecast
+}
+
+// Position is where the vineyard is: the station if it reports a position,
+// otherwise the coordinates the user entered.
+func (p Parcel) Position() (lat, lon *float64) {
+	if p.Lat != nil && p.Lon != nil {
+		return p.Lat, p.Lon
+	}
+	return p.ParcelLat, p.ParcelLon
 }
 
 // Default names for the first parcel; the user can change them later in the app.
@@ -75,11 +90,13 @@ func (s *Store) EnsureParcel(ctx context.Context, stationID string) (Parcel, err
 func (s *Store) parcelFor(ctx context.Context, stationID string) (Parcel, error) {
 	var p Parcel
 	var rows *int32
-	var length, spacing *float64
+	var length, spacing, vine *float64
 	err := s.DB.QueryRow(ctx, `
-SELECT p.id, p.name, p.station_id, p.rows, p.row_length_m, p.row_spacing_m, st.lat, st.lon
+SELECT p.id, p.name, p.station_id, p.rows, p.row_length_m, p.row_spacing_m, p.vine_spacing_m,
+       p.cadastral_municipality, p.cadastral_number, p.lat, p.lon, st.lat, st.lon
 FROM parcels p JOIN stations st ON st.id = p.station_id
-WHERE p.station_id = $1 ORDER BY p.id LIMIT 1`, stationID).Scan(&p.ID, &p.Name, &p.StationID, &rows, &length, &spacing, &p.Lat, &p.Lon)
+WHERE p.station_id = $1 ORDER BY p.id LIMIT 1`, stationID).Scan(&p.ID, &p.Name, &p.StationID, &rows, &length, &spacing, &vine,
+		&p.CadastralMunicipality, &p.CadastralNumber, &p.ParcelLat, &p.ParcelLon, &p.Lat, &p.Lon)
 	if err != nil {
 		return Parcel{}, err
 	}
@@ -92,6 +109,9 @@ WHERE p.station_id = $1 ORDER BY p.id LIMIT 1`, stationID).Scan(&p.ID, &p.Name, 
 	if spacing != nil {
 		p.RowSpacingM = *spacing
 	}
+	if vine != nil {
+		p.VineSpacingM = *vine
+	}
 	r, err := s.DB.Query(ctx, `SELECT v.name FROM blocks b JOIN varieties v ON v.id = b.variety_id WHERE b.parcel_id = $1 ORDER BY b.id`, p.ID)
 	if err != nil {
 		return Parcel{}, err
@@ -100,11 +120,51 @@ WHERE p.station_id = $1 ORDER BY p.id LIMIT 1`, stationID).Scan(&p.ID, &p.Name, 
 	return p, err
 }
 
-// UpdateParcel saves the name and dimensions of a parcel.
+// UpdateParcel saves the name, dimensions, location and varieties of a parcel.
+// Varieties are matched by name: a new name adds a block, a missing name
+// removes its block (journal entries stay, they belong to the parcel).
 func (s *Store) UpdateParcel(ctx context.Context, p Parcel) error {
-	_, err := s.DB.Exec(ctx, `UPDATE parcels SET name = $2, rows = $3, row_length_m = $4, row_spacing_m = $5 WHERE id = $1`,
-		p.ID, p.Name, p.Rows, p.RowLengthM, p.RowSpacingM)
-	return err
+	var vine *float64
+	if p.VineSpacingM > 0 {
+		vine = &p.VineSpacingM
+	}
+	return pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		var user int64
+		if err := tx.QueryRow(ctx, `
+UPDATE parcels p SET name = $2, rows = $3, row_length_m = $4, row_spacing_m = $5, vine_spacing_m = $6,
+       cadastral_municipality = $7, cadastral_number = $8, lat = $9, lon = $10
+FROM vineyards v WHERE p.id = $1 AND v.id = p.vineyard_id RETURNING v.user_id`,
+			p.ID, p.Name, p.Rows, p.RowLengthM, p.RowSpacingM, vine,
+			p.CadastralMunicipality, p.CadastralNumber, p.ParcelLat, p.ParcelLon).Scan(&user); err != nil {
+			return err
+		}
+		if p.Varieties == nil {
+			return nil
+		}
+		if _, err := tx.Exec(ctx, `
+UPDATE journal_entries SET block_id = NULL WHERE block_id IN (
+  SELECT b.id FROM blocks b JOIN varieties v ON v.id = b.variety_id
+  WHERE b.parcel_id = $1 AND NOT (v.name = ANY($2)))`, p.ID, p.Varieties); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `
+DELETE FROM blocks b USING varieties v
+WHERE v.id = b.variety_id AND b.parcel_id = $1 AND NOT (v.name = ANY($2))`, p.ID, p.Varieties); err != nil {
+			return err
+		}
+		for _, name := range p.Varieties {
+			var variety int64
+			if err := tx.QueryRow(ctx, `INSERT INTO varieties (user_id, name) VALUES ($1, $2) ON CONFLICT (user_id, name) DO UPDATE SET name = EXCLUDED.name RETURNING id`, user, name).Scan(&variety); err != nil {
+				return err
+			}
+			if _, err := tx.Exec(ctx, `
+INSERT INTO blocks (parcel_id, variety_id) SELECT $1, $2
+WHERE NOT EXISTS (SELECT 1 FROM blocks WHERE parcel_id = $1 AND variety_id = $2)`, p.ID, variety); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }
 
 // ParcelBlockID is the BlockID used for journal entries that cover the whole parcel.

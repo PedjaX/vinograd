@@ -677,4 +677,173 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forecastMissing => 'The forecast is not available right now. Check the computer\'s internet connection.';
+
+  @override
+  String get phaseShoots => 'Shoots 10 cm';
+
+  @override
+  String get tipShoots => '10 cm shoots are susceptible to downy mildew: 10 mm of rain at 10 °C can start the first infection (3-10 rule).';
+
+  @override
+  String get noPhasesYet => 'No stages marked this season yet. When a stage starts, mark it here or on the Parcel screen.';
+
+  @override
+  String phasesThisSeason(String year) {
+    return 'Growth stages, $year season';
+  }
+
+  @override
+  String get phasesWhy => 'Tap a stage and mark the day it started. Disease risk and advice depend on the stages.';
+
+  @override
+  String get phaseNotMarked => 'not marked';
+
+  @override
+  String phaseMarkedOn(String phase, String date) {
+    return 'Saved: $phase, $date';
+  }
+
+  @override
+  String phaseStartedOn(String date) {
+    return 'Started on $date. Pick another day to correct it.';
+  }
+
+  @override
+  String get phaseWhenStarted => 'When did it start?';
+
+  @override
+  String get shootsHint => 'Mark the day shoots are about 10 cm long (3 to 4 leaves).';
+
+  @override
+  String get otherDay => 'Another day…';
+
+  @override
+  String get phaseRemove => 'Remove the mark';
+
+  @override
+  String phaseRemoved(String phase) {
+    return 'Mark removed: $phase';
+  }
+
+  @override
+  String get areaNotEntered => 'Enter rows and spacing';
+
+  @override
+  String vinesAbout(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'about $countString vines';
+  }
+
+  @override
+  String get noVarieties => 'No varieties entered yet.';
+
+  @override
+  String cadastralMunicipalityShort(String name) {
+    return '$name cadastral municipality';
+  }
+
+  @override
+  String cadastralNumberShort(String number) {
+    return 'parcel $number';
+  }
+
+  @override
+  String get locationSection => 'Location';
+
+  @override
+  String get locationMissing => 'Location not entered';
+
+  @override
+  String get locationMissingHint => 'Enter the cadastral parcel and coordinates from Google Maps.';
+
+  @override
+  String get openInMaps => 'Open in Google Maps';
+
+  @override
+  String get enterLocation => 'Enter location';
+
+  @override
+  String get fixFields => 'Check the fields marked in red.';
+
+  @override
+  String get badNumber => 'Enter a number, for example 2.5';
+
+  @override
+  String get parcelName => 'Parcel name';
+
+  @override
+  String get parcelNameRequired => 'Enter a name.';
+
+  @override
+  String get parcelSaved => 'Parcel saved';
+
+  @override
+  String get areaSection => 'Rows and area';
+
+  @override
+  String get rowCount => 'Number of rows';
+
+  @override
+  String get rowsUnit => 'rows';
+
+  @override
+  String get rowLength => 'Length of one row';
+
+  @override
+  String get rowSpacing => 'Distance between rows';
+
+  @override
+  String get rowSpacingHint => 'for example 2.5';
+
+  @override
+  String get vineSpacing => 'Distance between vines';
+
+  @override
+  String get optional => 'optional';
+
+  @override
+  String areaResult(String ha, String m2) {
+    return 'Area $ha ha ($m2 m²)';
+  }
+
+  @override
+  String get areaHow => 'Area = number of rows × row length × distance between rows.';
+
+  @override
+  String get removeVariety => 'Remove variety';
+
+  @override
+  String get addVariety => 'New variety';
+
+  @override
+  String get addVarietyHint => 'for example Tamjanika';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get cadastralMunicipality => 'Cadastral municipality';
+
+  @override
+  String get cadastralMunicipalityHint => 'for example Sremski Karlovci';
+
+  @override
+  String get cadastralNumber => 'Cadastral parcel number';
+
+  @override
+  String get coordinates => 'Coordinates from Google Maps';
+
+  @override
+  String get coordinatesHelp => 'Phone: in Google Maps, press and hold the middle of the parcel and copy the numbers from the search box. Computer: right-click the parcel, then click the numbers. Paste them here.';
+
+  @override
+  String get coordinatesInvalid => 'These are not coordinates. Example: 45.17950, 19.93060';
+
+  @override
+  String get checkOnMap => 'Check on the map';
+
+  @override
+  String get cadastreNote => 'The parcel boundary cannot be fetched from the cadastre yet, because RGZ offers no public service for it. The parcel number is kept for your records; the position comes from the coordinates.';
 }

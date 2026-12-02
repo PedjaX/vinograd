@@ -178,6 +178,25 @@ func TestTodayAndJournal(t *testing.T) {
 	if rec := do(t, h, "PUT", "/api/parcel", `{"name":"Zapadna","rows":34,"row_length_m":100,"row_spacing_m":2.5}`); rec.Code != 200 || !strings.Contains(rec.Body.String(), "Zapadna") {
 		t.Fatalf("put parcel: %d %s", rec.Code, rec.Body)
 	}
+	rec = do(t, h, "PUT", "/api/parcel", `{"name":" Zapadna ","rows":34,"row_length_m":100,"row_spacing_m":2.5,"vine_spacing_m":0.8,
+		"varieties":["Sremska  zelenika","panonija","Panonija",""],"cadastral_municipality":"Irig","cadastral_number":"512/3","lat":45.1,"lon":19.86}`)
+	p = ParcelJSON{}
+	json.Unmarshal(rec.Body.Bytes(), &p)
+	if rec.Code != 200 || p.AreaHa != 0.85 || p.Vines != 34*125 || p.Lat == nil || *p.Lat != 45.1 || p.CadastralNumber != "512/3" ||
+		len(p.Varieties) != 2 || p.Varieties[0] != "Sremska zelenika" || p.Name != "Zapadna" {
+		t.Fatalf("put parcel with location: %d %+v", rec.Code, p)
+	}
+	for _, bad := range []string{
+		`{"name":"","rows":1}`,
+		`{"name":"A","rows":-1}`,
+		`{"name":"A","lat":45}`,
+		`{"name":"A","lat":95,"lon":19}`,
+		`{"name":"A","row_spacing_m":250}`,
+	} {
+		if rec := do(t, h, "PUT", "/api/parcel", bad); rec.Code != 400 {
+			t.Errorf("PUT %s = %d, want 400", bad, rec.Code)
+		}
+	}
 }
 
 func TestWebApp(t *testing.T) {

@@ -41,8 +41,26 @@ func TestParcelAndJournal(t *testing.T) {
 	if err := s.UpdateParcel(ctx, p); err != nil {
 		t.Fatal(err)
 	}
-	if p3, _ := s.EnsureParcel(ctx, "ST"); p3.Rows != 34 || p3.RowSpacingM != 2.5 {
+	if p3, _ := s.EnsureParcel(ctx, "ST"); p3.Rows != 34 || p3.RowSpacingM != 2.5 || p3.VineSpacingM != 0 || p3.ParcelLat != nil {
 		t.Fatalf("dimensions not saved: %+v", p3)
+	}
+	lat, lon := 45.1, 19.9
+	p.VineSpacingM, p.CadastralMunicipality, p.CadastralNumber, p.ParcelLat, p.ParcelLon = 0.9, "Sremski Karlovci", "1234/2", &lat, &lon
+	p.Varieties = []string{"Panonija", "Tamjanika"} // Sremska zelenika removed, Tamjanika added
+	if err := s.UpdateParcel(ctx, p); err != nil {
+		t.Fatal(err)
+	}
+	p4, _ := s.EnsureParcel(ctx, "ST")
+	if p4.VineSpacingM != 0.9 || p4.CadastralNumber != "1234/2" || p4.ParcelLat == nil || *p4.ParcelLon != 19.9 ||
+		len(p4.Varieties) != 2 || p4.Varieties[0] != "Panonija" || p4.Varieties[1] != "Tamjanika" {
+		t.Fatalf("location or varieties not saved: %+v", p4)
+	}
+	p4.Varieties = nil // nil keeps the list
+	if err := s.UpdateParcel(ctx, p4); err != nil {
+		t.Fatal(err)
+	}
+	if p5, _ := s.EnsureParcel(ctx, "ST"); len(p5.Varieties) != 2 {
+		t.Fatalf("nil varieties must keep the list: %+v", p5)
 	}
 
 	d := time.Date(2026, 5, 1, 0, 0, 0, 0, time.UTC)

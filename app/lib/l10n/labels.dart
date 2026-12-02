@@ -46,6 +46,7 @@ extension Labels on AppLocalizations {
 
   String phase(String code) => switch (code) {
         Phases.budbreak => phaseBudbreak,
+        Phases.shoots => phaseShoots,
         Phases.flowering => phaseFlowering,
         Phases.fruitSet => phaseFruitSet,
         Phases.veraison => phaseVeraison,
@@ -56,6 +57,7 @@ extension Labels on AppLocalizations {
   /// Na šta paziti u fazi.
   String phaseTip(String code) => switch (code) {
         Phases.budbreak => tipBudbreak,
+        Phases.shoots => tipShoots,
         Phases.flowering => tipFlowering,
         Phases.fruitSet => tipFruitSet,
         Phases.veraison => tipVeraison,

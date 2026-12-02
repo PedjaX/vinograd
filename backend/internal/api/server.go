@@ -6,7 +6,7 @@
 //	POST   /api/journal        add an entry
 //	DELETE /api/journal/{id}   remove an entry
 //	GET    /api/parcel         parcel, varieties, copper used this year
-//	PUT    /api/parcel         change name and dimensions
+//	PUT    /api/parcel         change name, dimensions, varieties and location
 package api
 
 import (
@@ -181,10 +181,11 @@ func (s *Server) load(ctx context.Context, from time.Time) (data, error) {
 }
 
 func (s *Server) forecast(ctx context.Context, p store.Parcel) []forecast.Day {
-	if s.Forecast == nil || p.Lat == nil || p.Lon == nil {
+	lat, lon := p.Position()
+	if s.Forecast == nil || lat == nil || lon == nil {
 		return nil
 	}
-	fc, err := s.Forecast.Get(ctx, *p.Lat, *p.Lon, s.Loc)
+	fc, err := s.Forecast.Get(ctx, *lat, *lon, s.Loc)
 	if err != nil {
 		s.logf("forecast: %v", err)
 		return nil
@@ -202,7 +203,8 @@ func (s *Server) weather(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, buildWeather(d.now, s.Loc, d.parcel.StationID, d.hours, d.last, d.parcel.Lat, s.forecast(r.Context(), d.parcel)))
+	lat, _ := d.parcel.Position()
+	writeJSON(w, http.StatusOK, buildWeather(d.now, s.Loc, d.parcel.StationID, d.hours, d.last, lat, s.forecast(r.Context(), d.parcel)))
 }
 
 // ---------------------------------------------------------------------------
@@ -332,16 +334,24 @@ func (s *Server) deleteJournal(w http.ResponseWriter, r *http.Request) {
 
 // ParcelJSON is the parcel screen.
 type ParcelJSON struct {
-	Name            string   `json:"name"`
-	Rows            int      `json:"rows"`
-	RowLengthM      float64  `json:"row_length_m"`
-	RowSpacingM     float64  `json:"row_spacing_m"`
-	Varieties       []string `json:"varieties"`
-	StationID       string   `json:"station_id"`
-	LastDataMinutes int      `json:"last_data_minutes"`
-	CopperUsedKgHa  float64  `json:"copper_used_kg_ha"` // this calendar year
-	CopperLimitKgHa float64  `json:"copper_limit_kg_ha"`
-	Copper7yKgHa    float64  `json:"copper_7y_kg_ha"` // used in the 7-year window
+	Name         string   `json:"name"`
+	Rows         int      `json:"rows"`
+	RowLengthM   float64  `json:"row_length_m"`
+	RowSpacingM  float64  `json:"row_spacing_m"`
+	VineSpacingM float64  `json:"vine_spacing_m"` // 0 = not entered
+	AreaHa       float64  `json:"area_ha"`        // computed, ignored on PUT
+	Vines        int      `json:"vines"`          // computed, 0 = vine spacing not entered
+	Varieties    []string `json:"varieties"`      // PUT: null keeps the current list
+	// Location: cadastral municipality and parcel number, and coordinates from Google Maps.
+	CadastralMunicipality string   `json:"cadastral_municipality"`
+	CadastralNumber       string   `json:"cadastral_number"`
+	Lat                   *float64 `json:"lat"`
+	Lon                   *float64 `json:"lon"`
+	StationID             string   `json:"station_id"`
+	LastDataMinutes       int      `json:"last_data_minutes"`
+	CopperUsedKgHa        float64  `json:"copper_used_kg_ha"` // this calendar year
+	CopperLimitKgHa       float64  `json:"copper_limit_kg_ha"`
+	Copper7yKgHa          float64  `json:"copper_7y_kg_ha"` // used in the 7-year window
 }
 
 func copperApps(es []journal.Entry) []parcel.CopperApplication {
@@ -369,8 +379,12 @@ func (s *Server) getParcel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := s.now()
+	pl := parcel.Planting{Rows: p.Rows, RowLengthM: p.RowLengthM, RowSpacingM: p.RowSpacingM, VineSpacingM: p.VineSpacingM}
+	area, _ := pl.AreaM2()
 	out := ParcelJSON{Name: p.Name, Rows: p.Rows, RowLengthM: p.RowLengthM, RowSpacingM: p.RowSpacingM,
-		Varieties: p.Varieties, StationID: p.StationID, LastDataMinutes: -1,
+		VineSpacingM: p.VineSpacingM, AreaHa: math.Round(area) / 10000, Vines: pl.Vines(),
+		Varieties: p.Varieties, CadastralMunicipality: p.CadastralMunicipality, CadastralNumber: p.CadastralNumber,
+		Lat: p.ParcelLat, Lon: p.ParcelLon, StationID: p.StationID, LastDataMinutes: -1,
 		CopperLimitKgHa: parcel.CopperLimitKgHa / parcel.CopperWindow}
 	if last, err := s.DB.LastMeasurement(ctx, p.StationID); err == nil && !last.IsZero() {
 		out.LastDataMinutes = int(now.Sub(last).Minutes())
@@ -395,8 +409,9 @@ func (s *Server) putParcel(w http.ResponseWriter, r *http.Request) {
 		badRequest(w, err)
 		return
 	}
-	if strings.TrimSpace(in.Name) == "" || in.Rows < 0 || in.RowLengthM < 0 || in.RowSpacingM < 0 {
-		badRequest(w, errors.New("parcel: name required, dimensions must not be negative"))
+	varieties, err := checkParcel(&in)
+	if err != nil {
+		badRequest(w, err)
 		return
 	}
 	p, err := s.parcel(r.Context())
@@ -404,12 +419,57 @@ func (s *Server) putParcel(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err)
 		return
 	}
-	p.Name, p.Rows, p.RowLengthM, p.RowSpacingM = strings.TrimSpace(in.Name), in.Rows, in.RowLengthM, in.RowSpacingM
+	p.Name, p.Rows, p.RowLengthM, p.RowSpacingM, p.VineSpacingM = in.Name, in.Rows, in.RowLengthM, in.RowSpacingM, in.VineSpacingM
+	p.CadastralMunicipality, p.CadastralNumber, p.ParcelLat, p.ParcelLon = in.CadastralMunicipality, in.CadastralNumber, in.Lat, in.Lon
+	p.Varieties = varieties
 	if err := s.DB.UpdateParcel(r.Context(), p); err != nil {
 		s.fail(w, err)
 		return
 	}
 	s.getParcel(w, r)
+}
+
+// checkParcel validates and tidies what the app sends; it returns the variety
+// list to save (nil = keep the current one).
+func checkParcel(in *ParcelJSON) ([]string, error) {
+	in.Name = strings.TrimSpace(in.Name)
+	in.CadastralMunicipality = strings.TrimSpace(in.CadastralMunicipality)
+	in.CadastralNumber = strings.TrimSpace(in.CadastralNumber)
+	switch {
+	case in.Name == "" || len(in.Name) > 100:
+		return nil, errors.New("parcel: name required (up to 100 characters)")
+	case in.Rows < 0 || in.Rows > 100000 || in.RowLengthM < 0 || in.RowSpacingM < 0 || in.VineSpacingM < 0:
+		return nil, errors.New("parcel: dimensions must not be negative")
+	case in.RowLengthM > 10000 || in.RowSpacingM > 20 || in.VineSpacingM > 20:
+		return nil, errors.New("parcel: dimensions are too large (row length in m, spacing in m)")
+	case len(in.CadastralMunicipality) > 100 || len(in.CadastralNumber) > 50:
+		return nil, errors.New("parcel: cadastral municipality or number too long")
+	case (in.Lat == nil) != (in.Lon == nil):
+		return nil, errors.New("parcel: both latitude and longitude are needed")
+	case in.Lat != nil && (*in.Lat < -90 || *in.Lat > 90 || *in.Lon < -180 || *in.Lon > 180):
+		return nil, errors.New("parcel: coordinates out of range")
+	}
+	if in.Varieties == nil {
+		return nil, nil
+	}
+	out := []string{}
+	seen := map[string]bool{}
+	for _, v := range in.Varieties {
+		v = strings.Join(strings.Fields(v), " ")
+		k := strings.ToLower(v)
+		if v == "" || seen[k] {
+			continue
+		}
+		if len(v) > 60 {
+			return nil, errors.New("parcel: variety name too long")
+		}
+		seen[k] = true
+		out = append(out, v)
+	}
+	if len(out) > 30 {
+		return nil, errors.New("parcel: too many varieties")
+	}
+	return out, nil
 }
 
 // rainBetween sums measured rain between two times.

@@ -43,6 +43,12 @@ abstract class VineyardRepository extends ChangeNotifier {
   /// Označi početak fenofaze (zamenjuje raniju oznaku iste faze ove godine).
   Future<void> markPhase(String phase, DateTime date);
 
+  /// Obriši oznaku fenofaze za godinu [year].
+  Future<void> clearPhase(String phase, int year);
+
+  /// Sačuvaj naziv, dimenzije, sorte i položaj parcele.
+  Future<void> updateParcel(Parcel p);
+
   /// Šta danas uraditi; [lang] je jezik aplikacije (sr ili en).
   TodayStatus today(String lang);
 }
@@ -84,20 +90,55 @@ class SampleRepository extends VineyardRepository {
   @override
   WeatherSummary weather() => _weather;
 
+  Parcel? _edited;
+
   @override
-  Parcel parcel() => Parcel(
-        name: 'Moj vinograd',
-        rows: 34,
-        rowLengthM: 100,
-        rowSpacingM: 2.5,
-        varieties: const ['Sremska zelenika', 'Panonija'],
-        stationOnline: _weather.station.online,
-        lastDataMinutes: _weather.station.lastDataMinutes,
-        copperUsedKgHa: _entries
-            .where((e) => e.date.year == now.year && Products.hasCopper(e.product))
-            .fold(0.0, (a, e) => a + (e.doseKgHa ?? 0)),
-        copperLimitKgHa: 4,
-      );
+  Parcel parcel() {
+    final base = Parcel(
+      name: 'Moj vinograd',
+      rows: 34,
+      rowLengthM: 100,
+      rowSpacingM: 2.5,
+      vineSpacingM: 0.9,
+      varieties: const ['Sremska zelenika', 'Panonija'],
+      cadastralMunicipality: 'Sremski Karlovci',
+      cadastralNumber: '1234/5',
+      lat: 45.17950,
+      lon: 19.93060,
+      stationOnline: _weather.station.online,
+      lastDataMinutes: _weather.station.lastDataMinutes,
+      copperUsedKgHa: _entries
+          .where((e) => e.date.year == now.year && Products.hasCopper(e.product))
+          .fold(0.0, (a, e) => a + (e.doseKgHa ?? 0)),
+      copperLimitKgHa: 4,
+    );
+    final e = _edited;
+    if (e == null) return base;
+    return base.edited(
+      name: e.name,
+      rows: e.rows,
+      rowLengthM: e.rowLengthM,
+      rowSpacingM: e.rowSpacingM,
+      vineSpacingM: e.vineSpacingM,
+      varieties: e.varieties,
+      cadastralMunicipality: e.cadastralMunicipality,
+      cadastralNumber: e.cadastralNumber,
+      lat: e.lat,
+      lon: e.lon,
+    );
+  }
+
+  @override
+  Future<void> updateParcel(Parcel p) async {
+    _edited = p;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> clearPhase(String phase, int year) async {
+    _entries.removeWhere((e) => e.phase == phase && e.date.year == year);
+    notifyListeners();
+  }
 
   @override
   List<JournalEntry> journal() {

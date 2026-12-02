@@ -1259,6 +1259,306 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Prognoza trenutno nije dostupna. Proverite internet vezu računara.'**
   String get forecastMissing;
+
+  /// No description provided for @phaseShoots.
+  ///
+  /// In sr, this message translates to:
+  /// **'Lastari 10 cm'**
+  String get phaseShoots;
+
+  /// No description provided for @tipShoots.
+  ///
+  /// In sr, this message translates to:
+  /// **'Lastari od 10 cm su osetljivi na plamenjaču: kiša od 10 mm pri 10 °C može da izazove prvu zarazu (pravilo 3-10).'**
+  String get tipShoots;
+
+  /// No description provided for @noPhasesYet.
+  ///
+  /// In sr, this message translates to:
+  /// **'Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Parcela.'**
+  String get noPhasesYet;
+
+  /// No description provided for @phasesThisSeason.
+  ///
+  /// In sr, this message translates to:
+  /// **'Fenofaze, sezona {year}'**
+  String phasesThisSeason(String year);
+
+  /// No description provided for @phasesWhy.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dodirnite fazu i označite dan kada je počela. Od faza zavise procena bolesti i saveti.'**
+  String get phasesWhy;
+
+  /// No description provided for @phaseNotMarked.
+  ///
+  /// In sr, this message translates to:
+  /// **'nije označeno'**
+  String get phaseNotMarked;
+
+  /// No description provided for @phaseMarkedOn.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upisano: {phase}, {date}'**
+  String phaseMarkedOn(String phase, String date);
+
+  /// No description provided for @phaseStartedOn.
+  ///
+  /// In sr, this message translates to:
+  /// **'Počela je {date}. Izaberite drugi dan ako treba ispraviti.'**
+  String phaseStartedOn(String date);
+
+  /// No description provided for @phaseWhenStarted.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kada je počela?'**
+  String get phaseWhenStarted;
+
+  /// No description provided for @shootsHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Označite dan kada su lastari dugi oko 10 cm (3 do 4 lista).'**
+  String get shootsHint;
+
+  /// No description provided for @otherDay.
+  ///
+  /// In sr, this message translates to:
+  /// **'Drugi dan…'**
+  String get otherDay;
+
+  /// No description provided for @phaseRemove.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obriši oznaku'**
+  String get phaseRemove;
+
+  /// No description provided for @phaseRemoved.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obrisana oznaka: {phase}'**
+  String phaseRemoved(String phase);
+
+  /// No description provided for @areaNotEntered.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upišite redove i razmak'**
+  String get areaNotEntered;
+
+  /// No description provided for @vinesAbout.
+  ///
+  /// In sr, this message translates to:
+  /// **'oko {count} čokota'**
+  String vinesAbout(int count);
+
+  /// No description provided for @noVarieties.
+  ///
+  /// In sr, this message translates to:
+  /// **'Još nema upisanih sorti.'**
+  String get noVarieties;
+
+  /// No description provided for @cadastralMunicipalityShort.
+  ///
+  /// In sr, this message translates to:
+  /// **'KO {name}'**
+  String cadastralMunicipalityShort(String name);
+
+  /// No description provided for @cadastralNumberShort.
+  ///
+  /// In sr, this message translates to:
+  /// **'parcela {number}'**
+  String cadastralNumberShort(String number);
+
+  /// No description provided for @locationSection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Položaj'**
+  String get locationSection;
+
+  /// No description provided for @locationMissing.
+  ///
+  /// In sr, this message translates to:
+  /// **'Položaj nije upisan'**
+  String get locationMissing;
+
+  /// No description provided for @locationMissingHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upišite katastarsku parcelu i koordinate sa Google mapa.'**
+  String get locationMissingHint;
+
+  /// No description provided for @openInMaps.
+  ///
+  /// In sr, this message translates to:
+  /// **'Otvori u Google mapama'**
+  String get openInMaps;
+
+  /// No description provided for @enterLocation.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upiši položaj'**
+  String get enterLocation;
+
+  /// No description provided for @fixFields.
+  ///
+  /// In sr, this message translates to:
+  /// **'Proverite polja označena crveno.'**
+  String get fixFields;
+
+  /// No description provided for @badNumber.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upišite broj, na primer 2,5'**
+  String get badNumber;
+
+  /// No description provided for @parcelName.
+  ///
+  /// In sr, this message translates to:
+  /// **'Naziv parcele'**
+  String get parcelName;
+
+  /// No description provided for @parcelNameRequired.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upišite naziv.'**
+  String get parcelNameRequired;
+
+  /// No description provided for @parcelSaved.
+  ///
+  /// In sr, this message translates to:
+  /// **'Parcela je sačuvana'**
+  String get parcelSaved;
+
+  /// No description provided for @areaSection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Redovi i površina'**
+  String get areaSection;
+
+  /// No description provided for @rowCount.
+  ///
+  /// In sr, this message translates to:
+  /// **'Broj redova'**
+  String get rowCount;
+
+  /// No description provided for @rowsUnit.
+  ///
+  /// In sr, this message translates to:
+  /// **'redova'**
+  String get rowsUnit;
+
+  /// No description provided for @rowLength.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dužina jednog reda'**
+  String get rowLength;
+
+  /// No description provided for @rowSpacing.
+  ///
+  /// In sr, this message translates to:
+  /// **'Razmak između redova'**
+  String get rowSpacing;
+
+  /// No description provided for @rowSpacingHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'na primer 2,5'**
+  String get rowSpacingHint;
+
+  /// No description provided for @vineSpacing.
+  ///
+  /// In sr, this message translates to:
+  /// **'Razmak čokota u redu'**
+  String get vineSpacing;
+
+  /// No description provided for @optional.
+  ///
+  /// In sr, this message translates to:
+  /// **'nije obavezno'**
+  String get optional;
+
+  /// No description provided for @areaResult.
+  ///
+  /// In sr, this message translates to:
+  /// **'Površina {ha} ha ({m2} m²)'**
+  String areaResult(String ha, String m2);
+
+  /// No description provided for @areaHow.
+  ///
+  /// In sr, this message translates to:
+  /// **'Površina = broj redova × dužina reda × razmak između redova.'**
+  String get areaHow;
+
+  /// No description provided for @removeVariety.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ukloni sortu'**
+  String get removeVariety;
+
+  /// No description provided for @addVariety.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nova sorta'**
+  String get addVariety;
+
+  /// No description provided for @addVarietyHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'na primer Tamjanika'**
+  String get addVarietyHint;
+
+  /// No description provided for @add.
+  ///
+  /// In sr, this message translates to:
+  /// **'Dodaj'**
+  String get add;
+
+  /// No description provided for @cadastralMunicipality.
+  ///
+  /// In sr, this message translates to:
+  /// **'Katastarska opština'**
+  String get cadastralMunicipality;
+
+  /// No description provided for @cadastralMunicipalityHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'na primer Sremski Karlovci'**
+  String get cadastralMunicipalityHint;
+
+  /// No description provided for @cadastralNumber.
+  ///
+  /// In sr, this message translates to:
+  /// **'Broj katastarske parcele'**
+  String get cadastralNumber;
+
+  /// No description provided for @coordinates.
+  ///
+  /// In sr, this message translates to:
+  /// **'Koordinate sa Google mapa'**
+  String get coordinates;
+
+  /// No description provided for @coordinatesHelp.
+  ///
+  /// In sr, this message translates to:
+  /// **'Telefon: u Google mapama dugo pritisnite sredinu parcele i kopirajte brojeve iz polja za pretragu. Računar: desni klik na parcelu, pa klik na brojeve. Zatim ih nalepite ovde.'**
+  String get coordinatesHelp;
+
+  /// No description provided for @coordinatesInvalid.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ne prepoznajem koordinate. Primer: 45.17950, 19.93060'**
+  String get coordinatesInvalid;
+
+  /// No description provided for @checkOnMap.
+  ///
+  /// In sr, this message translates to:
+  /// **'Proveri na mapi'**
+  String get checkOnMap;
+
+  /// No description provided for @cadastreNote.
+  ///
+  /// In sr, this message translates to:
+  /// **'Granice parcele iz katastra za sada ne mogu da se preuzmu same, jer RGZ nema javni servis za to. Broj parcele čuvamo za evidenciju, a položaj uzimamo iz koordinata.'**
+  String get cadastreNote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -278,9 +278,12 @@ class WeatherSummary {
 
   List<DayWeather> get frostDays => days.where((d) => d.tMin <= 0).toList();
 
-  /// Fenofaze iz dnevnika: svaka traje do početka sledeće ili do danas.
+  /// Fenofaze ove sezone iz dnevnika: svaka traje do početka sledeće ili do danas.
   List<PhaseSpan> phases(List<JournalEntry> journal) {
-    final marks = journal.where((e) => e.phase != null).toList()..sort((a, b) => a.date.compareTo(b.date));
+    final marks = journal
+        .where((e) => e.phase != null && e.date.year == seasonStart.year && !e.date.isAfter(today))
+        .toList()
+      ..sort((a, b) => a.date.compareTo(b.date));
     final out = <PhaseSpan>[];
     for (var i = 0; i < marks.length; i++) {
       final from = marks[i].date;
