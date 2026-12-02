@@ -83,13 +83,9 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     final nKgHa = _tonnes * 1000 * _nPercent / 100;
     return [
       SectionLabel(l.fertWhich),
-      GridView.count(
-        crossAxisCount: 2,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-        childAspectRatio: 2.6,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+      TileGrid(
+        spacing: 10,
+        minHeight: 56,
         children: [
           for (final f in Fertilizer.all)
             ChoiceButton(
@@ -300,12 +296,13 @@ class CopperBar extends StatelessWidget {
     return Panel(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(l.copperThisYear, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
-          Text(l.copperOfLimit(l.num1(after), l.num1(limit)),
-              style:
-                  TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: over ? AppColors.highFg : AppColors.ink)),
-        ]),
+        LabelValue(
+          label: l.copperThisYear,
+          value: l.copperOfLimit(l.num1(after), l.num1(limit)),
+          labelStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          valueStyle:
+              TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: over ? AppColors.highFg : AppColors.ink),
+        ),
         const SizedBox(height: 10),
         ClipRRect(
           borderRadius: BorderRadius.circular(999),
