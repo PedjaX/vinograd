@@ -47,6 +47,10 @@ services:
       VINEYARD_TZ: ${VINEYARD_TZ:-Europe/Belgrade}
       APP_USER: ${APP_USER:-vinograd}
       APP_PASSWORD: ${APP_PASSWORD:-}
+      # Stanje rezervne kopije (servis backup): upozorenje na ekranu Danas ako ne uspe.
+      BACKUP_STATUS: /backups/stanje.json
+    volumes:
+      - ./data/backups:/backups:ro
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
 
@@ -67,6 +71,8 @@ services:
       KOPIJA_VREME: ${KOPIJA_VREME:-03:00}
       KOPIJA_DANA: ${KOPIJA_DANA:-30}
       RCLONE_CONFIG: /config/rclone.conf
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     volumes:
       - ./data/backups:/backups
       - ./data/archive:/archive:ro

@@ -351,6 +351,9 @@ TodayStatus todayFromJson(Map<String, dynamic> j) => TodayStatus(
       leafWetHours: (j['leaf_wet_hours'] as num).toInt(),
       protectedUntil: j['protected_until'] == null ? null : _date(j['protected_until'] as String),
       places: [for (final p in (j['places'] as List?) ?? const []) _placeAdvice(p as Map<String, dynamic>)],
+      backup: j['backup'] == null
+          ? null
+          : BackupProblem(_msg((j['backup'] as Map)['title']), _msg((j['backup'] as Map)['text'])),
     );
 
 PlaceAdvice _placeAdvice(Map<String, dynamic> j) => PlaceAdvice(

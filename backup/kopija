@@ -1,18 +1,37 @@
 #!/bin/sh
 # Pravi jednu rezervnu kopiju baze u /backups, briše lokalne kopije starije od
 # KOPIJA_DANA dana i, ako je Google Drive povezan, šalje kopije i arhivu na Drive.
-set -eu
+# Stanje upisuje u /backups/stanje.json; aplikacija ga čita i na ekranu Danas
+# prikazuje upozorenje ako kopija ili slanje na Drive ne uspe.
+set -u
+set -o pipefail
 DANA="${KOPIJA_DANA:-30}"
 DRIVE_FOLDER="${DRIVE_FOLDER:-vinograd-rezerva}"
 STATUS=/backups/poslednja-kopija.txt
+STANJE=/backups/stanje.json
 mkdir -p /backups
+
+sad=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+staro=$(cat "$STANJE" 2>/dev/null || echo '{}')
+printf '%s' "$staro" | jq -e 'type == "object"' >/dev/null 2>&1 || staro='{}'
+
+# upisi_stanje <greška kopije> <drive: off|ok|error> <greška drive-a>
+upisi_stanje() {
+  printf '%s' "$staro" | jq --arg at "$sad" --arg err "$1" --arg drive "$2" --arg derr "$3" '
+    .attempt = $at | .error = $err | .drive = $drive | .drive_error = $derr
+    | (if $err == "" then .ok = $at else . end)
+    | (if $drive == "ok" then .drive_ok = $at else . end)' >"$STANJE.tmp" && mv "$STANJE.tmp" "$STANJE"
+}
 
 ime="baza-$(date +%Y-%m-%d_%H%M).sql.gz"
 privremeni="/backups/.$ime.tmp"
-trap 'rm -f "$privremeni"' EXIT
+greske=$(mktemp)
+trap 'rm -f "$privremeni" "$greske"' EXIT
 
-if ! pg_dump --clean --if-exists --no-owner | gzip -9 > "$privremeni"; then
-  echo "$(date '+%d.%m.%Y. %H:%M') GREŠKA: kopija baze nije uspela" | tee "$STATUS"
+if ! pg_dump --clean --if-exists --no-owner 2>"$greske" | gzip -9 >"$privremeni"; then
+  poruka=$(tail -n 1 "$greske")
+  echo "$(date '+%d.%m.%Y. %H:%M') GREŠKA: kopija baze nije uspela: $poruka" | tee "$STATUS"
+  upisi_stanje "${poruka:-pg_dump nije uspeo}" "$(printf '%s' "$staro" | jq -r '.drive // "off"')" ""
   exit 1
 fi
 mv "$privremeni" "/backups/$ime"
@@ -22,17 +41,23 @@ echo "Kopija baze: $ime ($velicina)"
 # Stare kopije na serveru (automatsko čuvanje poslednjih $DANA dana).
 find /backups -maxdepth 1 -name '*.sql.gz' -mtime +"$DANA" -print -exec rm -f {} \; | sed 's/^/Obrisana stara kopija: /'
 
-drive="nije povezan"
+drive="off"; derr=""; tekst="nije povezan"
 if rclone listremotes 2>/dev/null | grep -qx 'gdrive:'; then
-  if rclone copy /backups "gdrive:$DRIVE_FOLDER/baza" --include 'baza-*.sql.gz' \
-     && rclone copy /archive "gdrive:$DRIVE_FOLDER/arhiva" \
-     && rclone delete "gdrive:$DRIVE_FOLDER/baza" --include 'baza-*.sql.gz' --min-age "${DANA}d"; then
-    drive="poslato"
-    echo "Google Drive: poslato u folder $DRIVE_FOLDER"
+  log=$(mktemp)
+  if { rclone copy /backups "gdrive:$DRIVE_FOLDER/baza" --include 'baza-*.sql.gz' \
+       && rclone copy /archive "gdrive:$DRIVE_FOLDER/arhiva" \
+       && rclone delete "gdrive:$DRIVE_FOLDER/baza" --include 'baza-*.sql.gz' --min-age "${DANA}d"; } 2>"$log"; then
+    drive="ok"; tekst="poslato"
   else
-    drive="GREŠKA pri slanju"
-    echo "Google Drive: GREŠKA pri slanju (pogledajte poruke iznad)"
+    drive="error"; tekst="GREŠKA pri slanju"
+    derr=$(grep -E 'ERROR|CRITICAL|Failed|error' "$log" | tail -n 1 | cut -c1-300)
+    [ -n "$derr" ] || derr="rclone nije uspeo"
   fi
+  # Upozorenje o deljenom client_id je poznato (docs/REZERVNA-KOPIJA.md); ostalo prikaži.
+  grep -v "shared Google Drive client_id" "$log" >&2 || true
+  rm -f "$log"
+  echo "Google Drive: $tekst"
 fi
-echo "$(date '+%d.%m.%Y. %H:%M') kopija $ime ($velicina), Google Drive: $drive" | tee "$STATUS"
-[ "$drive" != "GREŠKA pri slanju" ]
+upisi_stanje "" "$drive" "$derr"
+echo "$(date '+%d.%m.%Y. %H:%M') kopija $ime ($velicina), Google Drive: $tekst" | tee "$STATUS"
+[ "$drive" != "error" ]
