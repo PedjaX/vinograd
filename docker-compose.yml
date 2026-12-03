@@ -50,5 +50,27 @@ services:
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
 
+  # Rezervna kopija baze svake noći u 03:00 u data/backups (čuva se 30 dana),
+  # i na Google Drive kad se poveže (docs/REZERVNA-KOPIJA.md).
+  backup:
+    build: ./backup
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: vinograd
+      PGDATABASE: vinograd
+      PGPASSWORD: ${DB_PASSWORD}
+      TZ: ${VINEYARD_TZ:-Europe/Belgrade}
+      KOPIJA_VREME: ${KOPIJA_VREME:-03:00}
+      KOPIJA_DANA: ${KOPIJA_DANA:-30}
+      RCLONE_CONFIG: /config/rclone.conf
+    volumes:
+      - ./data/backups:/backups
+      - ./data/archive:/archive:ro
+      - ./data/rclone:/config
+
 volumes:
   dbdata:

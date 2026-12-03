@@ -105,7 +105,7 @@ Prvi put traje 10–20 minuta (preuzima alat za pravljenje aplikacije). Kad zavr
 docker compose ps
 ```
 
-Treba da vidite `db`, `collector` i `app`, sva tri **Up** (ili **running**).
+Treba da vidite `db`, `collector`, `app` i `backup`, sva četiri **Up** (ili **running**).
 
 ## 6. Povežite poddomen sa aplikacijom
 
@@ -200,10 +200,8 @@ Poruke sakupljača: `docker compose logs --tail 50 collector`.
 
 ## Rezervna kopija
 
-Arhiva `data/archive` je u folderu domena, pa je Plesk-ova rezervna kopija (**Backup Manager**) obuhvata.
-Baza je u Docker-u i nju Plesk ne kopira; sirovi podaci se uvek mogu vratiti iz arhive
-(`docker compose run --rm collector -reimport`), a dnevnik povremeno sačuvajte komandom:
+Baza se sama kopira svake noći (na server i na Google Drive). Uključivanje, povezivanje
+Google Drive-a i vraćanje kopije: `docs/REZERVNA-KOPIJA.md`.
 
-```
-docker compose exec -T db pg_dump -U vinograd vinograd > data/baza-rezerva.sql
-```
+Arhiva `data/archive` i kopije u `data/backups` su u folderu domena, pa ih obuhvata i
+Plesk-ova rezervna kopija (**Backup Manager**).

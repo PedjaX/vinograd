@@ -1,0 +1,21 @@
+#!/bin/sh
+# Pokreće kopiju svake noći u KOPIJA_VREME (podrazumevano 03:00, po zoni TZ).
+# Odmah po pokretanju napravi kopiju ako danas još nema nijedne.
+set -u
+VREME="${KOPIJA_VREME:-03:00}"
+mkdir -p /backups
+
+danas=$(date +%Y-%m-%d)
+if ! ls /backups/baza-"$danas"_*.sql.gz >/dev/null 2>&1; then
+  echo "Danas još nema kopije, pravim je odmah."
+  kopija || true
+fi
+
+while true; do
+  sad=$(date +%s)
+  cilj=$(date -d "$(date +%Y-%m-%d) $VREME" +%s)
+  [ "$cilj" -le "$sad" ] && cilj=$((cilj + 86400))
+  echo "Sledeća kopija: $(date -d "@$cilj" '+%d.%m.%Y. %H:%M')"
+  sleep $((cilj - sad))
+  kopija || true
+done

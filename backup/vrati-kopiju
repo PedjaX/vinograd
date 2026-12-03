@@ -1,0 +1,48 @@
+#!/bin/sh
+# Vraća bazu iz izabrane rezervne kopije (sa servera ili sa Google Drive-a).
+# Pre vraćanja pravi kopiju trenutnog stanja i traži potvrdu.
+set -eu
+DRIVE_FOLDER="${DRIVE_FOLDER:-vinograd-rezerva}"
+SPISAK=$(mktemp)
+trap 'rm -f "$SPISAK"' EXIT
+
+ls -1 /backups 2>/dev/null | grep '\.sql\.gz$' | sort -r | sed 's/^/server /' >"$SPISAK" || true
+if rclone listremotes 2>/dev/null | grep -qx 'gdrive:'; then
+  rclone lsf "gdrive:$DRIVE_FOLDER/baza" --include 'baza-*.sql.gz' 2>/dev/null \
+    | sort -r | sed 's/^/drive  /' >>"$SPISAK" || true
+fi
+if [ ! -s "$SPISAK" ]; then
+  echo "Nema nijedne rezervne kopije."; exit 1
+fi
+
+echo "Rezervne kopije (najnovije prve):"
+awk '{ printf "%3d) %s  %s\n", NR, $1, $2 }' "$SPISAK"
+printf 'Upišite broj kopije koju vraćate (Enter = odustani): '
+read -r broj
+case "$broj" in ''|*[!0-9]*) echo "Odustali ste, ništa nije promenjeno."; exit 0 ;; esac
+red=$(sed -n "${broj}p" "$SPISAK")
+[ -n "$red" ] || { echo "Nema kopije pod tim brojem."; exit 1; }
+izvor=${red%% *}; ime=${red##* }
+
+echo
+echo "PAŽNJA: svi sadašnji podaci u bazi biće zamenjeni podacima iz $ime ($izvor)."
+echo "Sve što je upisano posle te kopije biće izgubljeno (pre toga pravim kopiju sadašnjeg stanja)."
+printf 'Za potvrdu upišite DA: '
+read -r potvrda
+[ "$potvrda" = "DA" ] || { echo "Odustali ste, ništa nije promenjeno."; exit 0; }
+
+fajl="/backups/$ime"
+if [ "$izvor" = "drive" ] && [ ! -f "$fajl" ]; then
+  echo "Preuzimam sa Google Drive-a..."
+  rclone copyto "gdrive:$DRIVE_FOLDER/baza/$ime" "$fajl"
+fi
+gzip -t "$fajl" || { echo "Kopija $ime je oštećena, ništa nije promenjeno."; exit 1; }
+
+echo "Kopija sadašnjeg stanja pre vraćanja..."
+pre="/backups/pre-vracanja-$(date +%Y-%m-%d_%H%M).sql.gz"
+pg_dump --clean --if-exists --no-owner | gzip -9 >"$pre"
+echo "  sačuvano: $(basename "$pre")"
+
+echo "Vraćam $ime ..."
+gunzip -c "$fajl" | psql -q -v ON_ERROR_STOP=1 --single-transaction >/dev/null
+echo "Gotovo. Baza je vraćena na stanje iz $ime."
