@@ -130,6 +130,41 @@ func TestBackfillPullReimport(t *testing.T) {
 	fmt.Fprintln(os.Stderr, "backfill+pull+reimport ok:", want, "values")
 }
 
+// After the collector was down for longer than the last records cover, Pull
+// fetches the whole gap, not only the last 12 records.
+func TestPullFillsGap(t *testing.T) {
+	ctx := context.Background()
+	db := testDB(t)
+	st := fieldclimate.Station{}
+	st.Name.Original = "050171DA"
+	stopped := time.Date(2026, 5, 10, 7, 0, 0, 0, time.UTC)
+	now := time.Date(2026, 5, 10, 12, 0, 0, 0, time.UTC) // 5 hours later
+	src := &fakeSource{station: st}
+	in := &Ingester{Src: src, Archive: &archive.Store{Root: t.TempDir()}, DB: db, Now: func() time.Time { return stopped }}
+	if _, err := in.SyncStations(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := in.Backfill(ctx, st); err != nil {
+		t.Fatal(err)
+	}
+	in.Now = func() time.Time { return now }
+	src.calls = 0
+	if err := in.Pull(ctx, []fieldclimate.Station{st}); err != nil {
+		t.Fatal(err)
+	}
+	if src.calls != 1 {
+		t.Fatalf("pull made %d requests, want 1 (daily quota)", src.calls)
+	}
+	last, err := db.LastMeasurement(ctx, "050171DA")
+	if err != nil || !last.Equal(now.Add(-15*time.Minute)) {
+		t.Fatalf("last value %v, %v", last, err)
+	}
+	var n int64
+	if err := db.DB.QueryRow(ctx, `SELECT count(*) FROM measurements WHERE station_id = $1 AND ts >= $2`, "050171DA", stopped).Scan(&n); err != nil || n != 5*4 {
+		t.Fatalf("values in the 5-hour gap: %d (want 20), %v", n, err)
+	}
+}
+
 // limitedSource refuses windows older than 30 days, like FieldClimate.
 type limitedSource struct {
 	fakeSource
@@ -173,5 +208,52 @@ func TestBackfillRespectsHistoryLimit(t *testing.T) {
 	n, err = in.Backfill(ctx, st)
 	if err != nil || n == 0 {
 		t.Fatalf("backfill with refused windows: %d, %v", n, err)
+	}
+}
+
+// quotaSource refuses like FieldClimate when the daily quota is used up.
+type quotaSource struct {
+	fakeSource
+	refuse bool
+}
+
+func (q *quotaSource) DataRange(ctx context.Context, st string, g fieldclimate.Group, from, to time.Time) ([]byte, error) {
+	q.calls++
+	if q.refuse {
+		return nil, &fieldclimate.APIError{Status: 403, Body: `{"message":"Request quota was reached: 48\/48"}`}
+	}
+	return series(from, to), nil
+}
+
+// After "Request quota was reached" the collector stops asking for an hour
+// instead of spending more requests, then continues where it stopped.
+func TestPullWaitsAfterQuota(t *testing.T) {
+	ctx := context.Background()
+	db := testDB(t)
+	st := fieldclimate.Station{}
+	st.Name.Original = "050171DA"
+	now := time.Date(2026, 12, 3, 12, 0, 0, 0, time.UTC)
+	src := &quotaSource{fakeSource: fakeSource{station: st}}
+	in := &Ingester{Src: src, Archive: &archive.Store{Root: t.TempDir()}, DB: db, Now: func() time.Time { return now }}
+	if _, err := in.SyncStations(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := in.Backfill(ctx, st); err != nil {
+		t.Fatal(err)
+	}
+	src.refuse, src.calls = true, 0
+	sts := []fieldclimate.Station{st}
+	for i := 0; i < 3; i++ { // 15, 30, 45 minutes later
+		now = now.Add(15 * time.Minute)
+		in.Pull(ctx, sts)
+	}
+	if src.calls != 1 {
+		t.Fatalf("%d requests while the quota is used up, want 1", src.calls)
+	}
+	src.refuse = false
+	now = now.Add(time.Hour)
+	in.Pull(ctx, sts)
+	if last, _ := db.LastMeasurement(ctx, "050171DA"); !last.Equal(now.Truncate(15 * time.Minute).Add(-15 * time.Minute)) {
+		t.Fatalf("after the pause the gap must be filled, last value %v", last)
 	}
 }

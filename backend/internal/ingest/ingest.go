@@ -23,7 +23,6 @@ import (
 type Source interface {
 	UserStations(ctx context.Context) ([]fieldclimate.Station, []byte, error)
 	DataRange(ctx context.Context, station string, g fieldclimate.Group, from, to time.Time) ([]byte, error)
-	DataLast(ctx context.Context, station string, g fieldclimate.Group, n int) ([]byte, error)
 }
 
 // Ingester ties the source, the archive and the database together.
@@ -42,6 +41,10 @@ type Ingester struct {
 	MaxHistory time.Duration
 	Now        func() time.Time
 	Log        *log.Logger
+
+	// pausedUntil: FieldClimate refused because the daily request quota is used
+	// up; no data requests until then.
+	pausedUntil time.Time
 }
 
 func (in *Ingester) now() time.Time {
@@ -136,19 +139,59 @@ func historyLimited(err error) bool {
 	return ok && apiErr.Status == 403 && strings.Contains(strings.ToLower(apiErr.Body), "history access is limited")
 }
 
+// quotaReached reports FieldClimate's "Request quota was reached: 48/48":
+// the account's daily number of requests per station is used up.
+func quotaReached(err error) bool {
+	apiErr, ok := err.(*fieldclimate.APIError)
+	return ok && apiErr.Status == 403 && strings.Contains(strings.ToLower(apiErr.Body), "quota")
+}
+
+// QuotaPause is how long the collector waits after FieldClimate says the daily
+// request quota is used up (every refused request may count too).
+const QuotaPause = time.Hour
+
+// Overlap: each pull starts this much before the newest stored value, so a
+// sensor that reported a little late is not missed. Duplicates are ignored.
+const Overlap = time.Hour
+
 // Backfill imports raw history for one station from where the database ends
 // (or from the station's first day) up to now, one window at a time. It is
 // safe to stop and rerun: it resumes from the last stored measurement.
 func (in *Ingester) Backfill(ctx context.Context, s fieldclimate.Station) (int64, error) {
+	return in.fetchSince(ctx, s, 0)
+}
+
+// Pull fetches everything since the newest stored value of every station, in
+// one request per station (more only after a break of over a week). This keeps
+// the collector within FieldClimate's daily quota (48 requests per station on
+// the basic plan) and fills any gap after the collector, the server or the
+// network was down. A problem with one station does not stop the others.
+func (in *Ingester) Pull(ctx context.Context, sts []fieldclimate.Station) error {
+	for _, s := range sts {
+		n, err := in.fetchSince(ctx, s, Overlap)
+		if err != nil {
+			in.logf("station %s: %v", s.ID(), err)
+			continue
+		}
+		in.logf("station %s: %d new values", s.ID(), n)
+	}
+	return nil
+}
+
+// fetchSince fetches raw data from the newest stored value minus overlap.
+func (in *Ingester) fetchSince(ctx context.Context, s fieldclimate.Station, overlap time.Duration) (int64, error) {
 	window := in.Window
 	if window <= 0 {
-		window = 7 * 24 * time.Hour
+		window = 7 * 24 * time.Hour // FieldClimate serves at most 7 days of raw data per request
 	}
 	maxHist := in.MaxHistory
 	if maxHist <= 0 {
 		maxHist = DefaultMaxHistory
 	}
 	now := in.now()
+	if now.Before(in.pausedUntil) {
+		return 0, fmt.Errorf("daily FieldClimate request quota used up, waiting until %s", in.pausedUntil.Format("15:04"))
+	}
 	from, err := in.DB.LastMeasurement(ctx, s.ID())
 	if err != nil {
 		return 0, err
@@ -159,6 +202,8 @@ func (in *Ingester) Backfill(ctx context.Context, s fieldclimate.Station) (int64
 		} else {
 			from = now.Add(-maxHist)
 		}
+	} else {
+		from = from.Add(-overlap)
 	}
 	if from.Before(now.Add(-maxHist)) {
 		from = now.Add(-maxHist)
@@ -179,7 +224,10 @@ func (in *Ingester) Backfill(ctx context.Context, s fieldclimate.Station) (int64
 				in.logf("station %s: %s..%s is outside the 30-day history limit, skipped", s.ID(), start.Format(time.DateOnly), end.Format(time.DateOnly))
 				continue
 			}
-			return total, fmt.Errorf("backfill %s %s..%s: %w", s.ID(), start.Format(time.DateOnly), end.Format(time.DateOnly), err)
+			if quotaReached(err) {
+				in.pausedUntil = now.Add(QuotaPause)
+			}
+			return total, fmt.Errorf("data %s %s..%s: %w", s.ID(), start.Format(time.DateOnly), end.Format(time.DateOnly), err)
 		}
 		if len(strings.TrimSpace(string(body))) == 0 {
 			continue // no data in this window
@@ -189,26 +237,11 @@ func (in *Ingester) Backfill(ctx context.Context, s fieldclimate.Station) (int64
 			return total, err
 		}
 		total += n
-		in.logf("station %s: %s..%s, %d new values", s.ID(), start.Format(time.DateOnly), end.Format(time.DateOnly), n)
+		if window < now.Sub(from) { // several windows: show progress
+			in.logf("station %s: %s..%s, %d new values", s.ID(), start.Format(time.DateOnly), end.Format(time.DateOnly), n)
+		}
 	}
 	return total, nil
-}
-
-// Pull fetches the newest raw records for every station.
-func (in *Ingester) Pull(ctx context.Context, sts []fieldclimate.Station) error {
-	for _, s := range sts {
-		body, err := in.Src.DataLast(ctx, s.ID(), fieldclimate.Raw, 12)
-		if err != nil {
-			in.logf("station %s: %v", s.ID(), err)
-			continue
-		}
-		n, err := in.store(ctx, s.ID(), fmt.Sprintf("/data/%s/raw/last/12", s.ID()), body)
-		if err != nil {
-			return err
-		}
-		in.logf("station %s: %d new values", s.ID(), n)
-	}
-	return nil
 }
 
 // Reimport rebuilds measurements from every archived /data response under root.

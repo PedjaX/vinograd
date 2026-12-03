@@ -1,12 +1,21 @@
 # Promene
 
+## 1.0.1 (decembar 2026)
+
+- **Sakupljač poštuje dnevnu kvotu FieldClimate-a** (48 zahteva po stanici dnevno). Ranije je trošio
+  oko 96 zahteva dnevno, pa je FieldClimate oko podneva prestajao da daje podatke ("Request quota was reached").
+  Sada pita jednom na 45 minuta (oko 32 zahteva dnevno), jednim zahtevom preuzima sve od poslednjeg sačuvanog
+  podatka, a kad je kvota potrošena čeka sat vremena umesto da troši nove zahteve.
+- Posle prekida (server, mreža, kvota) sakupljač sam dopunjuje rupu u podacima.
+- Stanica se smatra neaktivnom tek posle 2 sata bez podatka (ranije 1,5 h).
+
 ## 1.0.0 (decembar 2026)
 
 Prva stabilna verzija. Aplikacija radi na https://app.vinovojo.com.
 
 Šta aplikacija ima:
 
-- **Podaci sa stanice**: sakupljač na 15 minuta preuzima podatke sa iMETOS 5.0 stanice (FieldClimate),
+- **Podaci sa stanice**: sakupljač na 45 minuta preuzima podatke sa iMETOS 5.0 stanice (FieldClimate),
   čuva ih u sopstvenoj arhivi i u bazi, i nastavlja gde je stao posle prekida.
 - **Danas**: rizik od plamenjače, pepelnice i sive truleži i savet šta danas uraditi, posebno za
   svaku sortu u svakom vinogradu; samo mere dozvoljene u organskoj proizvodnji.
