@@ -8,7 +8,7 @@ import '../l10n/labels.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/forms.dart';
-import '../widgets/phase_sheet.dart';
+import '../widgets/journal_tools.dart';
 import '../widgets/responsive.dart';
 import '../widgets/sat_map.dart';
 import '../widgets/vineyard_plan.dart';
@@ -90,7 +90,17 @@ class ParcelScreen extends StatelessWidget {
       ],
       second: [
         SectionLabel(l.phasesThisSeason('${app.repository.now.year}')),
-        const PhaseList(),
+        // Pregled po vinogradu i sorti; dodir na datum ga menja. Upis je u „Upiši“.
+        for (final v in holding.vineyards.where((v) => v.places.isNotEmpty)) ...[
+          if (holding.vineyards.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 6),
+              child: Text(v.name,
+                  style: const TextStyle(fontSize: 17, color: AppColors.muted, fontWeight: FontWeight.w800)),
+            ),
+          PhaseTable(vineyard: v),
+          const SizedBox(height: 10),
+        ],
         const SizedBox(height: 6),
         Text(l.phasesWhy, style: const TextStyle(fontSize: 15, color: AppColors.muted)),
         const SizedBox(height: 20),
@@ -296,7 +306,8 @@ class _VineyardCard extends StatelessWidget {
                         ? [
                             for (final name in v.allVarieties)
                               if (v.rows.any((r) => r.variety == name))
-                                l.varietyShare(name, l.num0(v.rows.where((r) => r.variety == name).length / v.rows.length * 100)),
+                                l.varietyShare(
+                                    name, l.num0(v.rows.where((r) => r.variety == name).length / v.rows.length * 100)),
                           ].join(' · ')
                         : l.varietiesNotEntered,
                     style: muted,

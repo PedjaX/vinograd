@@ -335,9 +335,13 @@ class _SprayFormScreenState extends State<SprayFormScreen> {
                 row: r,
                 item: items[i],
                 onChanged: () => setState(() {}),
-                onRemove: () => setState(() {
-                  _rows.removeAt(i).controller.dispose();
-                }),
+                onRemove: () async {
+                  final r = _rows[i];
+                  if (!await confirmDelete(context, l.removeItemQuestion(items[i].name), action: l.removeItem)) return;
+                  if (!mounted || !_rows.contains(r)) return;
+                  setState(() => _rows.remove(r));
+                  r.controller.dispose();
+                },
               ),
               const SizedBox(height: 10),
             ],

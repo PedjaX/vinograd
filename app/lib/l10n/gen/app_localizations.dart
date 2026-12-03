@@ -1335,7 +1335,7 @@ abstract class AppLocalizations {
   /// No description provided for @phasesWhy.
   ///
   /// In sr, this message translates to:
-  /// **'Dodirnite fazu i označite dan kada je počela. Od faza zavise procena bolesti i saveti.'**
+  /// **'Novu fazu upišite u Upiši → Fenofaza. Ovde dodirnite datum da ga promenite ili obrišete. Od faza zavise procena bolesti i saveti.'**
   String get phasesWhy;
 
   /// No description provided for @phaseNotMarked.
@@ -2993,6 +2993,90 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'{variety}: {phase}'**
   String varietyPhase(String variety, String phase);
+
+  /// No description provided for @phaseEntry.
+  ///
+  /// In sr, this message translates to:
+  /// **'Fenofaza'**
+  String get phaseEntry;
+
+  /// No description provided for @whichPhaseStarted.
+  ///
+  /// In sr, this message translates to:
+  /// **'Koja faza je počela?'**
+  String get whichPhaseStarted;
+
+  /// No description provided for @phaseWhere.
+  ///
+  /// In sr, this message translates to:
+  /// **'U kom vinogradu i sorti?'**
+  String get phaseWhere;
+
+  /// No description provided for @phaseReplaces.
+  ///
+  /// In sr, this message translates to:
+  /// **'Menja se ranije upisan datum: {list}'**
+  String phaseReplaces(String list);
+
+  /// No description provided for @removePassageQuestion.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ukloniti prolaz?'**
+  String get removePassageQuestion;
+
+  /// No description provided for @deleteRowsQuestion.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obrisati izabrane redove ({rows})?'**
+  String deleteRowsQuestion(String rows);
+
+  /// No description provided for @startOverQuestion.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obrisati sve postavljene tačke i početi iznova?'**
+  String get startOverQuestion;
+
+  /// No description provided for @removeItemQuestion.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ukloniti „{name}“ iz rezervoara?'**
+  String removeItemQuestion(String name);
+
+  /// No description provided for @removeVarietyQuestion.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ukloniti sortu „{name}“?'**
+  String removeVarietyQuestion(String name);
+
+  /// No description provided for @removeCadastralQuestion.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ukloniti ovu katastarsku parcelu?'**
+  String get removeCadastralQuestion;
+
+  /// No description provided for @phaseRemoveQuestion.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obrisati datum: {title}?'**
+  String phaseRemoveQuestion(String title);
+
+  /// No description provided for @plantsInRow.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sadnice u redu (mesta)'**
+  String get plantsInRow;
+
+  /// No description provided for @plantsFromLength.
+  ///
+  /// In sr, this message translates to:
+  /// **'Računaj iz dužine reda (razmak {spacing} m)'**
+  String plantsFromLength(String spacing);
+
+  /// No description provided for @plantsManualNote.
+  ///
+  /// In sr, this message translates to:
+  /// **'Broj sadnica je upisan ručno. Prazna mesta se oduzimaju od tog broja.'**
+  String get plantsManualNote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

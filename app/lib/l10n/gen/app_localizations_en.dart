@@ -727,7 +727,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get phasesWhy => 'Tap a stage and mark the day it started. Disease risk and advice depend on the stages.';
+  String get phasesWhy => 'Enter a new stage in Log → Growth stage. Here, tap a date to change or delete it. Disease risk and advice depend on the stages.';
 
   @override
   String get phaseNotMarked => 'not marked';
@@ -1688,4 +1688,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String varietyPhase(String variety, String phase) {
     return '$variety: $phase';
   }
+
+  @override
+  String get phaseEntry => 'Growth stage';
+
+  @override
+  String get whichPhaseStarted => 'Which stage started?';
+
+  @override
+  String get phaseWhere => 'In which vineyard and variety?';
+
+  @override
+  String phaseReplaces(String list) {
+    return 'This replaces the earlier date: $list';
+  }
+
+  @override
+  String get removePassageQuestion => 'Remove the passage?';
+
+  @override
+  String deleteRowsQuestion(String rows) {
+    return 'Delete the selected rows ($rows)?';
+  }
+
+  @override
+  String get startOverQuestion => 'Delete all placed points and start over?';
+
+  @override
+  String removeItemQuestion(String name) {
+    return 'Remove “$name” from the tank?';
+  }
+
+  @override
+  String removeVarietyQuestion(String name) {
+    return 'Remove the variety “$name”?';
+  }
+
+  @override
+  String get removeCadastralQuestion => 'Remove this cadastral parcel?';
+
+  @override
+  String phaseRemoveQuestion(String title) {
+    return 'Delete the date: $title?';
+  }
+
+  @override
+  String get plantsInRow => 'Vines in the row (places)';
+
+  @override
+  String plantsFromLength(String spacing) {
+    return 'Count from row length (spacing $spacing m)';
+  }
+
+  @override
+  String get plantsManualNote => 'The number of vines was entered by hand. Empty places are subtracted from it.';
 }

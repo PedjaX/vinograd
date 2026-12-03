@@ -35,8 +35,30 @@ void main() {
     await tester.tap(find.text('Rezidba'));
     await tester.pumpAndSettle();
     expect(find.text('Gde je rađeno?'), findsOneWidget);
-    expect(find.text('Donji vinograd'), findsOneWidget);
+    expect(find.textContaining('Donji vinograd ('), findsOneWidget);
     await tester.tap(find.textContaining('Sremska zelenika ('));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sačuvaj'));
+    await tester.pumpAndSettle();
+    final e = state.repository.journal().firstWhere((e) => e.kind == Kinds.pruning);
+    expect(e.places, [pa, dp]);
+  });
+
+  testWidgets('izbor celog vinograda i/ili pojedinih sorti', (tester) async {
+    final state = await start(tester);
+    await tester.tap(find.text('Upiši'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rezidba'));
+    await tester.pumpAndSettle();
+    // Isključi ceo Gornji, pa uključi samo Panoniju u njemu.
+    await tester.tap(find.textContaining('Gornji vinograd ('));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Panonija (').first);
+    await tester.pumpAndSettle();
+    // Isključi ceo Donji, pa ga ponovo uključi celog.
+    await tester.tap(find.textContaining('Donji vinograd ('));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Donji vinograd ('));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sačuvaj'));
     await tester.pumpAndSettle();
@@ -86,25 +108,36 @@ void main() {
     expect(repo.journal().where((e) => e.kind == Kinds.pruning), isEmpty);
   });
 
-  testWidgets('fenofaze po sorti u podacima vinograda', (tester) async {
+  testWidgets('fenofaza iz Upiši samo za jednu sortu; u vinogradu samo izmena', (tester) async {
     final state = await start(tester);
     final repo = state.repository;
-    await openSettings(tester, state, 1);
-    await tester.scrollUntilVisible(find.text('Fenofaze po sortama, 2026'), 300,
-        scrollable: find.byType(Scrollable).first);
-    // Bez datuma: lastari (obe sorte), šarak Panonije, berba (obe).
-    await tester.ensureVisible(find.text('+ datum').at(2));
+    await tester.tap(find.text('Upiši'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('+ datum').at(2));
+    await tester.tap(find.text('Fenofaza'));
     await tester.pumpAndSettle();
-    expect(find.text('Panonija: Šarak'), findsOneWidget);
-    await tester.tap(find.text('Danas'));
+    await tester.tap(find.text('Šarak'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Sremska zelenika ('));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Donji vinograd ('));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sačuvaj'));
     await tester.pumpAndSettle();
     final marks = repo.journal().where((e) => e.phase == Phases.veraison).toList();
     expect(marks, hasLength(2));
     expect(marks.expand((e) => e.places).toSet(), {sz, pa});
     // Sremska zelenika i dalje ima svoj (raniji) datum.
     expect(marks.firstWhere((e) => e.places.contains(sz)).date.day, 25);
+
+    // U podacima vinograda prazna polja nisu za upis.
+    await openSettings(tester, state, 1);
+    await tester.scrollUntilVisible(find.text('Fenofaze po sortama, 2026'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('+ datum').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('+ datum').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Danas'), findsNothing);
   });
 
   test('nova oznaka faze skida samo tu sortu sa ranije oznake', () {

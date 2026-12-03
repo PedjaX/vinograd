@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/responsive.dart';
 import 'entry_form_screen.dart';
+import 'phase_form_screen.dart';
 import 'preparations_screen.dart';
 
 /// Upis rada: velike pločice za najčešće radove.
@@ -41,6 +42,12 @@ class LogScreen extends StatelessWidget {
         ),
       ],
       second: [
+        OutlinedButton.icon(
+          icon: const Icon(Icons.flag_outlined),
+          label: Text(l.phaseEntry),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PhaseFormScreen())),
+        ),
+        const SizedBox(height: 10),
         OutlinedButton.icon(
           icon: const Icon(Icons.more_horiz_rounded),
           label: Text(l.otherWork),

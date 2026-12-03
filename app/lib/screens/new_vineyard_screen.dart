@@ -349,7 +349,13 @@ class _NewVineyardScreenState extends State<NewVineyardScreen> {
                   const SizedBox(height: 6),
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     OutlinedButton(
-                      onPressed: _points.isEmpty ? null : () => setState(() => _points = []),
+                      onPressed: _points.isEmpty
+                          ? null
+                          : () async {
+                              if (await confirmDelete(context, l.startOverQuestion, action: l.startOver)) {
+                                setState(() => _points = []);
+                              }
+                            },
                       child: Text(l.startOver),
                     ),
                     OutlinedButton(

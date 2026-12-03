@@ -202,3 +202,23 @@ class LabelValue extends StatelessWidget {
         ],
       );
 }
+
+/// Obavezna potvrda pre svakog brisanja. Vraća true samo ako je korisnik potvrdio.
+Future<bool> confirmDelete(BuildContext context, String question, {String? detail, String? action}) async {
+  final l = AppLocalizations.of(context);
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (d) => AlertDialog(
+      title: Text(question),
+      content: detail == null ? null : Text(detail, style: const TextStyle(fontSize: 17)),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(d).pop(false), child: Text(l.cancel)),
+        TextButton(
+          onPressed: () => Navigator.of(d).pop(true),
+          child: Text(action ?? l.delete, style: const TextStyle(color: AppColors.highFg)),
+        ),
+      ],
+    ),
+  );
+  return ok == true;
+}

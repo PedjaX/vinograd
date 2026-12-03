@@ -91,6 +91,8 @@ class _VineyardScreenState extends State<VineyardScreen> {
 
   Future<void> _togglePassage(Vineyard v) async {
     if (v.hasPassage) {
+      final l = AppLocalizations.of(context);
+      if (!await confirmDelete(context, l.removePassageQuestion, action: l.removePassage)) return;
       await _save(withPassage(v, null, null));
       return;
     }
@@ -454,6 +456,36 @@ class _RowSheetState extends State<_RowSheet> {
     _fill();
   }
 
+  /// Ručno upisan broj sadnica (mesta) u redu; dužina reda ostaje ista.
+  void _setPlants(int n) {
+    _commitLength();
+    final len = _row.lengthFor(v.vineSpacingM);
+    _set(_row.copyWith(lengthM: len, vines: () => n, missing: math.min(_row.missing, n)));
+  }
+
+  Future<void> _typePlants(int current) async {
+    final l = AppLocalizations.of(context);
+    final c = TextEditingController(text: '$current');
+    final n = await showDialog<int>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text(l.plantsInRow),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+          onSubmitted: (t) => Navigator.of(d).pop(int.tryParse(t.trim())),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(d).pop(), child: Text(l.cancel)),
+          TextButton(onPressed: () => Navigator.of(d).pop(int.tryParse(c.text.trim())), child: Text(l.save)),
+        ],
+      ),
+    );
+    if (n != null && n > 0) _setPlants(n);
+  }
+
   void _commitLength() {
     final len = parseNumber(_length.text);
     if (len != null && len > 0 && len != _row.lengthFor(v.vineSpacingM)) {
@@ -539,6 +571,38 @@ class _RowSheetState extends State<_RowSheet> {
             ),
           ]),
           const SizedBox(height: 10),
+          // Broj sadnica u redu može ručno, jer sadnice nisu uvek na istom razmaku.
+          InputDecorator(
+            decoration: fieldDecoration(l.plantsInRow),
+            child: Row(children: [
+              IconButton(
+                tooltip: '−',
+                icon: const Icon(Icons.remove_rounded, color: AppColors.primary),
+                onPressed: places > math.max(1, r.missing) ? () => _setPlants(places - 1) : null,
+              ),
+              Expanded(
+                child: TextButton(
+                  onPressed: () => _typePlants(places),
+                  child: Text('$places', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                ),
+              ),
+              IconButton(
+                tooltip: '+',
+                icon: const Icon(Icons.add_rounded, color: AppColors.primary),
+                onPressed: () => _setPlants(places + 1),
+              ),
+            ]),
+          ),
+          if (r.vines != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                icon: const Icon(Icons.straighten_rounded),
+                label: Text(l.plantsFromLength(l.num1(v.vineSpacingM))),
+                onPressed: () => _set(r.copyWith(vines: () => null)),
+              ),
+            ),
+          const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(color: AppColors.lowBg, borderRadius: BorderRadius.circular(12)),
@@ -551,7 +615,7 @@ class _RowSheetState extends State<_RowSheet> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(l.placesNote(l.num1(v.vineSpacingM)), style: muted),
+          Text(r.vines != null ? l.plantsManualNote : l.placesNote(l.num1(v.vineSpacingM)), style: muted),
           const SizedBox(height: 10),
           if (r.elevStartM != null && r.elevEndM != null) ...[
             Panel(
@@ -630,10 +694,14 @@ class _RangeSheetState extends State<_RangeSheet> {
           if (!v.onMap) ...[
             Expanded(
               child: OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(v.copyWith(rows: [
-                  ...v.rows.sublist(0, widget.from),
-                  ...v.rows.sublist(widget.to + 1),
-                ])),
+                onPressed: () async {
+                  final nav = Navigator.of(context);
+                  if (!await confirmDelete(context, l.deleteRowsQuestion(l.rowsCount(rows.length)))) return;
+                  nav.pop(v.copyWith(rows: [
+                    ...v.rows.sublist(0, widget.from),
+                    ...v.rows.sublist(widget.to + 1),
+                  ]));
+                },
                 child: Text(l.deleteRows, style: const TextStyle(color: AppColors.highFg)),
               ),
             ),

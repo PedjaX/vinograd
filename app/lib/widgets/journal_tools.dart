@@ -174,8 +174,9 @@ class PhaseTable extends StatelessWidget {
     final many = places.length > 1;
     Widget cell(Place p, String phase) {
       final d = phaseStart(journal, phase, year, place: p);
+      // Ovde samo pregled i izmena datuma; nova faza se upisuje u „Upiši“.
       return InkWell(
-        onTap: () => showPhaseMarkSheet(context, phase, place: p),
+        onTap: d == null ? null : () => showPhaseMarkSheet(context, phase, place: p),
         child: Container(
           constraints: const BoxConstraints(minHeight: 52),
           alignment: Alignment.centerLeft,

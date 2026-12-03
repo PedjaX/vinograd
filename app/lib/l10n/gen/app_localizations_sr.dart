@@ -727,7 +727,7 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
-  String get phasesWhy => 'Dodirnite fazu i označite dan kada je počela. Od faza zavise procena bolesti i saveti.';
+  String get phasesWhy => 'Novu fazu upišite u Upiši → Fenofaza. Ovde dodirnite datum da ga promenite ili obrišete. Od faza zavise procena bolesti i saveti.';
 
   @override
   String get phaseNotMarked => 'nije označeno';
@@ -1693,6 +1693,60 @@ class AppLocalizationsSr extends AppLocalizations {
   String varietyPhase(String variety, String phase) {
     return '$variety: $phase';
   }
+
+  @override
+  String get phaseEntry => 'Fenofaza';
+
+  @override
+  String get whichPhaseStarted => 'Koja faza je počela?';
+
+  @override
+  String get phaseWhere => 'U kom vinogradu i sorti?';
+
+  @override
+  String phaseReplaces(String list) {
+    return 'Menja se ranije upisan datum: $list';
+  }
+
+  @override
+  String get removePassageQuestion => 'Ukloniti prolaz?';
+
+  @override
+  String deleteRowsQuestion(String rows) {
+    return 'Obrisati izabrane redove ($rows)?';
+  }
+
+  @override
+  String get startOverQuestion => 'Obrisati sve postavljene tačke i početi iznova?';
+
+  @override
+  String removeItemQuestion(String name) {
+    return 'Ukloniti „$name“ iz rezervoara?';
+  }
+
+  @override
+  String removeVarietyQuestion(String name) {
+    return 'Ukloniti sortu „$name“?';
+  }
+
+  @override
+  String get removeCadastralQuestion => 'Ukloniti ovu katastarsku parcelu?';
+
+  @override
+  String phaseRemoveQuestion(String title) {
+    return 'Obrisati datum: $title?';
+  }
+
+  @override
+  String get plantsInRow => 'Sadnice u redu (mesta)';
+
+  @override
+  String plantsFromLength(String spacing) {
+    return 'Računaj iz dužine reda (razmak $spacing m)';
+  }
+
+  @override
+  String get plantsManualNote => 'Broj sadnica je upisan ručno. Prazna mesta se oduzimaju od tog broja.';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).
