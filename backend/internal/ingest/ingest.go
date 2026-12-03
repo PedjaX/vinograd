@@ -194,9 +194,29 @@ func (in *Ingester) Backfill(ctx context.Context, s fieldclimate.Station) (int64
 	return total, nil
 }
 
-// Pull fetches the newest raw records for every station.
+// PullGap: when the newest stored value is older than this, the last few
+// records do not cover the gap (the collector, the server or the network was
+// down), so Pull fetches the whole gap instead.
+const PullGap = 2 * time.Hour
+
+// Pull fetches the newest raw records for every station, or everything since
+// the last stored value after an interruption. A problem with one station is
+// logged and does not stop the others.
 func (in *Ingester) Pull(ctx context.Context, sts []fieldclimate.Station) error {
 	for _, s := range sts {
+		last, err := in.DB.LastMeasurement(ctx, s.ID())
+		if err != nil {
+			return err
+		}
+		if last.IsZero() || in.now().Sub(last) > PullGap {
+			n, err := in.Backfill(ctx, s)
+			if err != nil {
+				in.logf("station %s: catching up since %s: %v", s.ID(), last.Format(time.RFC3339), err)
+				continue
+			}
+			in.logf("station %s: caught up since %s, %d new values", s.ID(), last.Format(time.RFC3339), n)
+			continue
+		}
 		body, err := in.Src.DataLast(ctx, s.ID(), fieldclimate.Raw, 12)
 		if err != nil {
 			in.logf("station %s: %v", s.ID(), err)
@@ -204,7 +224,8 @@ func (in *Ingester) Pull(ctx context.Context, sts []fieldclimate.Station) error 
 		}
 		n, err := in.store(ctx, s.ID(), fmt.Sprintf("/data/%s/raw/last/12", s.ID()), body)
 		if err != nil {
-			return err
+			in.logf("station %s: %v", s.ID(), err)
+			continue
 		}
 		in.logf("station %s: %d new values", s.ID(), n)
 	}

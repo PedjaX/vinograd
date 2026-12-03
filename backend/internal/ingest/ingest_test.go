@@ -130,6 +130,37 @@ func TestBackfillPullReimport(t *testing.T) {
 	fmt.Fprintln(os.Stderr, "backfill+pull+reimport ok:", want, "values")
 }
 
+// After the collector was down for longer than the last records cover, Pull
+// fetches the whole gap, not only the last 12 records.
+func TestPullFillsGap(t *testing.T) {
+	ctx := context.Background()
+	db := testDB(t)
+	st := fieldclimate.Station{}
+	st.Name.Original = "050171DA"
+	stopped := time.Date(2026, 5, 10, 7, 0, 0, 0, time.UTC)
+	now := time.Date(2026, 5, 10, 12, 0, 0, 0, time.UTC) // 5 hours later
+	src := &fakeSource{station: st}
+	in := &Ingester{Src: src, Archive: &archive.Store{Root: t.TempDir()}, DB: db, Now: func() time.Time { return stopped }}
+	if _, err := in.SyncStations(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := in.Backfill(ctx, st); err != nil {
+		t.Fatal(err)
+	}
+	in.Now = func() time.Time { return now }
+	if err := in.Pull(ctx, []fieldclimate.Station{st}); err != nil {
+		t.Fatal(err)
+	}
+	last, err := db.LastMeasurement(ctx, "050171DA")
+	if err != nil || !last.Equal(now.Add(-15*time.Minute)) {
+		t.Fatalf("last value %v, %v", last, err)
+	}
+	var n int64
+	if err := db.DB.QueryRow(ctx, `SELECT count(*) FROM measurements WHERE station_id = $1 AND ts >= $2`, "050171DA", stopped).Scan(&n); err != nil || n != 5*4 {
+		t.Fatalf("values in the 5-hour gap: %d (want 20), %v", n, err)
+	}
+}
+
 // limitedSource refuses windows older than 30 days, like FieldClimate.
 type limitedSource struct {
 	fakeSource
