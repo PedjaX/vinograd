@@ -48,3 +48,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -t vinograd-collector backend
       - run: docker build -f Dockerfile.server -t vinograd-app .
+      - run: docker build -t vinograd-backup backup
