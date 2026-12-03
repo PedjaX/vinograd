@@ -245,6 +245,7 @@ class TodayStatus {
     required this.rainMm,
     required this.leafWetHours,
     this.protectedUntil,
+    this.places = const [],
   });
 
   final DateTime date;
@@ -263,6 +264,50 @@ class TodayStatus {
 
   /// null: zaštita je istekla.
   final DateTime? protectedUntil;
+
+  /// Savet za svaku sortu u svakom vinogradu (prazno: sorte nisu upisane).
+  final List<PlaceAdvice> places;
+}
+
+/// Savet za jednu sortu u jednom vinogradu: njena fenofaza i njena zaštita.
+class PlaceAdvice {
+  const PlaceAdvice({
+    required this.place,
+    required this.vineyardName,
+    required this.phase,
+    required this.actionTitle,
+    required this.actionReason,
+    required this.actionKind,
+    this.actionProduct,
+    required this.risks,
+    this.protectedUntil,
+  });
+
+  final Place place;
+  final String vineyardName;
+  final String phase;
+  final Message actionTitle;
+  final Message actionReason;
+  final String actionKind;
+  final String? actionProduct;
+  final List<DiseaseRisk> risks;
+  final DateTime? protectedUntil;
+}
+
+/// Jedna sorta u jednom vinogradu: gde je rad urađen.
+class Place {
+  const Place(this.vineyardId, this.variety);
+  final int vineyardId;
+
+  /// Naziv sorte ('' za vinograd bez upisanih sorti).
+  final String variety;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Place && other.vineyardId == vineyardId && other.variety.toLowerCase() == variety.toLowerCase();
+
+  @override
+  int get hashCode => Object.hash(vineyardId, variety.toLowerCase());
 }
 
 /// Jedan upis u dnevnik.
@@ -279,6 +324,7 @@ class JournalEntry {
     this.items = const [],
     this.areaHa,
     this.waterL,
+    this.places = const [],
   });
 
   /// Broj upisa na serveru (null dok nije sačuvan).
@@ -299,6 +345,15 @@ class JournalEntry {
   final List<SprayItem> items;
   final double? areaHa;
   final double? waterL;
+
+  /// Sorte u vinogradima gde je rađeno. Prazno: ceo posed (stari upisi).
+  final List<Place> places;
+
+  /// Važi li upis za sortu u vinogradu (upis bez mesta važi svuda).
+  bool covers(Place p) => places.isEmpty || places.contains(p);
+
+  /// Važi li upis za bilo koju sortu vinograda (upis bez mesta važi svuda).
+  bool inVineyard(int id) => places.isEmpty || places.any((p) => p.vineyardId == id);
 
   /// Bakar po hektaru u ovom upisu (stari upisi: doza je već kg bakra/ha).
   double get copperKgHa {
@@ -321,6 +376,23 @@ class JournalEntry {
         items: items,
         areaHa: areaHa,
         waterL: waterL,
+        places: places,
+      );
+
+  /// Isti upis (sa istim brojem) za druga mesta.
+  JournalEntry withPlaces(List<Place> places, {double? areaHa, double? waterL, List<SprayItem>? items}) => JournalEntry(
+        id: id,
+        kind: kind,
+        date: date,
+        product: product,
+        doseKgHa: doseKgHa,
+        nShare: nShare,
+        note: note,
+        phase: phase,
+        items: items ?? this.items,
+        areaHa: areaHa ?? this.areaHa,
+        waterL: waterL ?? this.waterL,
+        places: places,
       );
 }
 
@@ -552,6 +624,22 @@ class Vineyard {
   double get avgRowLengthM => rows.isEmpty ? 0 : rowsLengthM / rows.length;
   int get vines => rows.fold(0, (a, r) => a + r.vinesFor(vineSpacingM));
 
+  /// Mesta za upis: svaka sorta (ili ceo vinograd ako sorte nisu upisane).
+  List<Place> get places => id == null
+      ? const []
+      : allVarieties.isEmpty
+          ? [Place(id!, '')]
+          : [for (final v in allVarieties) Place(id!, v)];
+
+  /// Zasađena površina jedne sorte, ha ('' : ceo vinograd bez sorti).
+  double varietyAreaHa(String variety) {
+    if (variety.isEmpty && allVarieties.isEmpty) return areaHa;
+    final m = rows
+        .where((r) => r.variety.toLowerCase() == variety.toLowerCase())
+        .fold(0.0, (a, r) => a + r.lengthFor(vineSpacingM));
+    return m * rowSpacingM / 10000;
+  }
+
   /// Sorte iz spiska i iz redova, bez ponavljanja.
   List<String> get allVarieties {
     final out = <String>[];
@@ -607,6 +695,16 @@ class Holding {
   double get cadastralAreaHa => vineyards.fold(0.0, (a, v) => a + v.cadastralAreaHa);
   int get vines => vineyards.fold(0, (a, v) => a + v.vines);
   int get rowCount => vineyards.fold(0, (a, v) => a + v.rows.length);
+
+  /// Sve sorte u svim vinogradima: mesta za upis rada.
+  List<Place> get places => [for (final v in vineyards) ...v.places];
+
+  Vineyard? vineyard(int id) => vineyards.where((v) => v.id == id).firstOrNull;
+
+  /// Površina izabranih mesta, ha.
+  double areaOf(Iterable<Place> places) =>
+      places.fold(0.0, (a, p) => a + (vineyard(p.vineyardId)?.varietyAreaHa(p.variety) ?? 0));
+
   List<String> get varieties {
     final out = <String>[];
     for (final v in vineyards.expand((v) => v.allVarieties)) {

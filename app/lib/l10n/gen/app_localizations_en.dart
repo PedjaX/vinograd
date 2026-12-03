@@ -1620,4 +1620,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rowsDeleted => 'Rows deleted';
+
+  @override
+  String get whereDone => 'Where was it done?';
+
+  @override
+  String get placesNone => 'Pick at least one variety.';
+
+  @override
+  String get wholeHolding => 'Whole holding';
+
+  @override
+  String get allVineyards => 'All vineyards';
+
+  @override
+  String get allVarieties => 'All varieties';
+
+  @override
+  String get worksInVineyard => 'Work in this vineyard';
+
+  @override
+  String get noWorksInVineyard => 'No work logged in this vineyard yet.';
+
+  @override
+  String get editEntry => 'Edit';
+
+  @override
+  String get deleteEntryQuestion => 'Delete this entry?';
+
+  @override
+  String deleteOnlyHere(String name) {
+    return 'Only from “$name”';
+  }
+
+  @override
+  String get deleteOnlyHereHint => 'The entry stays in the other vineyards.';
+
+  @override
+  String get deleteEverywhere => 'Everywhere';
+
+  @override
+  String get deleteEverywhereHint => 'The entry is removed from the journal.';
+
+  @override
+  String get entryDeleted => 'Entry deleted';
+
+  @override
+  String phasesByVariety(String year) {
+    return 'Growth stages by variety, $year';
+  }
+
+  @override
+  String get phaseNotMarkedShort => '+ date';
+
+  @override
+  String get fixInVineyard => 'Correct in vineyard data';
+
+  @override
+  String get adviceByVariety => 'By variety';
+
+  @override
+  String protectedUntilShort(String date) {
+    return 'protected until $date';
+  }
+
+  @override
+  String varietyPhase(String variety, String phase) {
+    return '$variety: $phase';
+  }
 }

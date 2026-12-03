@@ -69,6 +69,14 @@ class TodayScreen extends StatelessWidget {
               ),
           ]),
         ),
+        if (t.places.length > 1) ...[
+          const SizedBox(height: 20),
+          SectionLabel(l.adviceByVariety),
+          for (final p in t.places) ...[
+            _PlaceCard(advice: p, showVineyard: repo.holding().vineyards.length > 1),
+            const SizedBox(height: 8)
+          ],
+        ],
       ],
       second: [
         _WeatherNow(onMore: () => app.tab = 1),
@@ -105,6 +113,41 @@ class TodayScreen extends StatelessWidget {
         const SizedBox(height: 16),
         _StationLine(station: w.station, onTap: () => app.tab = 1),
       ],
+    );
+  }
+}
+
+/// Savet za jednu sortu: njena faza, šta uraditi, najveći rizik i do kada je zaštićena.
+class _PlaceCard extends StatelessWidget {
+  const _PlaceCard({required this.advice, required this.showVineyard});
+  final PlaceAdvice advice;
+  final bool showVineyard;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final a = advice;
+    final top =
+        a.risks.isEmpty ? RiskLevel.low : a.risks.map((r) => r.level).reduce((x, y) => x.index >= y.index ? x : y);
+    final name = a.place.variety.isEmpty ? a.vineyardName : a.place.variety;
+    final sub = [
+      if (showVineyard && a.place.variety.isNotEmpty) a.vineyardName,
+      if (a.phase.isNotEmpty) l.phase(a.phase),
+      a.protectedUntil == null ? l.protectionExpired : l.protectedUntilShort(l.dayMonth(a.protectedUntil!)),
+    ].join(' · ');
+    return Panel(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(name, style: Theme.of(context).textTheme.titleMedium),
+            Text(sub, style: const TextStyle(fontSize: 15, color: AppColors.muted, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            Text(a.actionTitle.display, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        RiskBadge(top),
+      ]),
     );
   }
 }

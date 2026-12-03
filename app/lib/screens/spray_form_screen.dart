@@ -7,6 +7,7 @@ import '../l10n/labels.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/forms.dart';
+import '../widgets/place_picker.dart';
 import '../widgets/responsive.dart';
 import 'entry_form_screen.dart';
 import 'preparations_screen.dart';
@@ -14,10 +15,13 @@ import 'preparations_screen.dart';
 /// Upis prskanja: koliko vode, šta je sve u rezervoaru i na kojoj površini.
 /// Iz toga se računa doza po hektaru, koncentracija i bakar.
 class SprayFormScreen extends StatefulWidget {
-  const SprayFormScreen({super.key, this.product});
+  const SprayFormScreen({super.key, this.product, this.entry});
 
   /// Šifra iz saveta (bakar, sumpor, bakar_sumpor, ...): taj preparat je već u rezervoaru.
   final String? product;
+
+  /// Upis koji se ispravlja (null: novi upis).
+  final JournalEntry? entry;
 
   @override
   State<SprayFormScreen> createState() => _SprayFormScreenState();
@@ -41,7 +45,7 @@ class _Row {
 
 class _SprayFormScreenState extends State<SprayFormScreen> {
   DateTime? _date;
-  Set<int> _vineyards = {};
+  Set<Place> _places = {};
   double? _areaOverride;
   final _water = TextEditingController();
   final _note = TextEditingController();
@@ -57,8 +61,8 @@ class _SprayFormScreenState extends State<SprayFormScreen> {
   double get _area {
     if (_areaOverride != null) return _areaOverride!;
     final h = AppScope.of(context).repository.holding();
-    if (h.vineyards.isEmpty) return AppScope.of(context).repository.parcel().areaHa;
-    return h.vineyards.where((v) => _vineyards.contains(v.id)).fold(0.0, (a, v) => a + v.areaHa);
+    if (h.places.isEmpty) return AppScope.of(context).repository.parcel().areaHa;
+    return h.areaOf(_places);
   }
 
   double get _waterL => parseNumber(_water.text) ?? 0;
@@ -70,10 +74,12 @@ class _SprayFormScreenState extends State<SprayFormScreen> {
     _ready = true;
     final repo = AppScope.of(context).repository;
     _date = _today;
-    _vineyards = {
-      for (final v in repo.holding().vineyards)
-        if (v.id != null) v.id!
-    };
+    _places = {...repo.holding().places};
+    final old = widget.entry;
+    if (old != null) {
+      _fill(old);
+      return;
+    }
     // Voda: koliko po hektaru prošli put.
     final last = repo.lastOf(Kinds.protection);
     final area = _area;
@@ -89,6 +95,37 @@ class _SprayFormScreenState extends State<SprayFormScreen> {
     for (final c in codes) {
       final p = repo.preparations().where((p) => p.code == c).firstOrNull;
       if (p != null) _addRow(p, notify: false);
+    }
+  }
+
+  /// Ispravka: sve iz upisa, a preparati sa istom količinom.
+  void _fill(JournalEntry e) {
+    final repo = AppScope.of(context).repository;
+    final l = AppLocalizations.of(context);
+    _date = e.date;
+    final all = repo.holding().places;
+    if (e.places.isNotEmpty) _places = {...e.places.where(all.contains)};
+    if (e.areaHa != null && (e.areaHa! - _area).abs() > 0.005) _areaOverride = e.areaHa;
+    if ((e.waterL ?? 0) > 0) _water.text = numberText(l, e.waterL!);
+    _note.text = e.note ?? '';
+    for (final i in e.items) {
+      final p = repo.preparations().where((p) => i.productId != null && p.id == i.productId).firstOrNull ??
+          Preparation(
+            id: i.productId,
+            code: i.code ?? '',
+            name: i.name,
+            category: i.category.isEmpty ? PrepCategories.other : i.category,
+            unit: i.unit,
+            activeSubstance: i.activeSubstance,
+            copperPct: i.copperPct,
+            nPct: i.nPct,
+            phiDays: i.phiDays,
+            targets: i.targets,
+          );
+      final amount = i.amount > 0 ? i.amount : i.doseHa * (e.areaHa ?? 0);
+      final small = amount > 0 && amount < 1;
+      final shown = small ? (amount * 1000).roundToDouble() : (amount * 100 + 1e-9).round() / 100;
+      _rows.add(_Row(p, TextEditingController(text: numberText(l, shown)), small));
     }
   }
 
@@ -204,21 +241,28 @@ class _SprayFormScreenState extends State<SprayFormScreen> {
   }
 
   bool get _valid =>
-      _rows.isNotEmpty && _rows.every((r) => r.amount != null) && _area > 0 && parseNumber(_water.text) != null;
+      (_places.isNotEmpty || AppScope.of(context).repository.holding().places.isEmpty) &&
+      _rows.isNotEmpty &&
+      _rows.every((r) => r.amount != null) &&
+      _area > 0 &&
+      parseNumber(_water.text) != null;
 
   void _save() {
     final repo = AppScope.of(context).repository;
     final area = _area;
     final water = _waterL;
     final note = _note.text.trim();
-    repo.add(JournalEntry(
+    final e = JournalEntry(
+      id: widget.entry?.id,
       kind: Kinds.protection,
       date: _date!,
       areaHa: area,
       waterL: water > 0 ? water : null,
       items: [for (final r in _rows) SprayItem.of(r.prep, amount: r.amount ?? 0, areaHa: area, waterL: water)],
       note: note.isEmpty ? null : note,
-    ));
+      places: orderedPlaces(repo.holding(), _places),
+    );
+    widget.entry == null ? repo.add(e) : repo.update(e);
     final l = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.saved)));
     Navigator.of(context).pop();
@@ -229,7 +273,6 @@ class _SprayFormScreenState extends State<SprayFormScreen> {
     final l = AppLocalizations.of(context);
     final repo = AppScope.of(context).repository;
     final parcel = repo.parcel();
-    final vineyards = repo.holding().vineyards.where((v) => v.id != null).toList();
     final area = _area;
     final water = _waterL;
     const muted = TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600);
@@ -261,19 +304,14 @@ class _SprayFormScreenState extends State<SprayFormScreen> {
                 onTap: _editArea,
               ),
             ]),
-            if (vineyards.length > 1 && _areaOverride == null) ...[
-              const SizedBox(height: 16),
-              SectionLabel(l.sprayWhere),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final v in vineyards)
-                  FilterChip(
-                    label: Text('${v.name} (${l.num2(v.areaHa)} ha)',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                    selected: _vineyards.contains(v.id),
-                    onSelected: (on) => setState(() => on ? _vineyards.add(v.id!) : _vineyards.remove(v.id)),
-                  ),
-              ]),
-            ],
+            const SizedBox(height: 16),
+            PlacePicker(
+                title: l.sprayWhere,
+                selected: _places,
+                onChanged: (p) => setState(() {
+                      _places = p;
+                      _areaOverride = null;
+                    })),
             if (area <= 0) ...[
               const SizedBox(height: 8),
               Text(l.sprayAreaMissing,

@@ -9,6 +9,7 @@ import '../l10n/labels.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/forms.dart';
+import '../widgets/journal_tools.dart';
 import '../widgets/responsive.dart';
 
 /// Podešavanja vinograda: naziv, razmaci, sorte i katastarske parcele.
@@ -111,14 +112,15 @@ class _VineyardEditScreenState extends State<VineyardEditScreen> {
   /// Vinograd koji preuzima stanicu, dnevnik i fenofaze kada se obriše
   /// vinograd sa stanicom (isti izbor kao na serveru: najmanji broj).
   Vineyard? _heir(Holding holding) {
-    final others = [for (final o in holding.vineyards) if (o.id != null && o.id != widget.vineyard.id) o]
-      ..sort((a, b) => a.id!.compareTo(b.id!));
+    final others = [
+      for (final o in holding.vineyards)
+        if (o.id != null && o.id != widget.vineyard.id) o
+    ]..sort((a, b) => a.id!.compareTo(b.id!));
     return others.isEmpty ? null : others.first;
   }
 
   /// Vinograd sa stanicom može da se obriše samo ako postoji još neki.
-  bool _canDelete(Holding holding) =>
-      widget.vineyard.id != null && (!widget.vineyard.main || _heir(holding) != null);
+  bool _canDelete(Holding holding) => widget.vineyard.id != null && (!widget.vineyard.main || _heir(holding) != null);
 
   Future<void> _delete() async {
     final l = AppLocalizations.of(context);
@@ -253,11 +255,49 @@ class _VineyardEditScreenState extends State<VineyardEditScreen> {
               const SizedBox(width: 8),
               SizedBox(height: 58, child: OutlinedButton(onPressed: _addVariety, child: Text(l.add))),
             ]),
+            if (widget.vineyard.id != null) ..._journalSection(context, l),
           ],
         ),
       ),
       bottomNavigationBar: SaveBar(label: l.save, onPressed: _save),
     );
+  }
+}
+
+extension on _VineyardEditScreenState {
+  /// Radovi u ovom vinogradu (izmena, brisanje) i fenofaze po sortama.
+  List<Widget> _journalSection(BuildContext context, AppLocalizations l) {
+    final repo = AppScope.of(context).repository;
+    final saved = repo.holding().vineyard(widget.vineyard.id!);
+    if (saved == null) return const [];
+    final works = repo.journal().where((e) => e.phase == null && e.inVineyard(saved.id!)).toList();
+    return [
+      const SizedBox(height: 32),
+      SectionLabel(l.worksInVineyard),
+      if (works.isEmpty) Text(l.noWorksInVineyard, style: const TextStyle(fontSize: 16, color: AppColors.muted)),
+      for (final e in works) ...[
+        EntryTile(
+          entry: e,
+          onTap: () => openEntryEdit(context, e),
+          trailing: Column(mainAxisSize: MainAxisSize.min, children: [
+            IconButton(
+              tooltip: l.editEntry,
+              icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
+              onPressed: () => openEntryEdit(context, e),
+            ),
+            IconButton(
+              tooltip: l.delete,
+              icon: const Icon(Icons.delete_outline_rounded, color: AppColors.highFg),
+              onPressed: () => deleteEntryFrom(context, e, saved),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 8),
+      ],
+      const SizedBox(height: 24),
+      SectionLabel(l.phasesByVariety('${repo.now.year}')),
+      PhaseTable(vineyard: saved),
+    ];
   }
 }
 

@@ -18,7 +18,7 @@ const _apiUrl = String.fromEnvironment('API_URL');
 void main() {
   final VineyardRepository repo;
   if (_sample) {
-    repo = VineyardRepository();
+    repo = SampleRepository(demo: true);
   } else {
     final base = _apiUrl.isNotEmpty
         ? Uri.parse(_apiUrl.endsWith('/') ? _apiUrl : '$_apiUrl/')

@@ -6,16 +6,20 @@ import '../l10n/gen/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/place_picker.dart';
 import '../widgets/responsive.dart';
 import 'spray_form_screen.dart';
 
 /// Unos jednog rada. Datum i parcelu popunjava sama aplikacija.
 /// Prskanje (zaštita, prihrana preko lista) ima svoj ekran: [SprayFormScreen].
 class EntryFormScreen extends StatefulWidget {
-  const EntryFormScreen({super.key, required this.kind, this.product});
+  const EntryFormScreen({super.key, required this.kind, this.product, this.entry});
 
   final String kind;
   final String? product;
+
+  /// Upis koji se ispravlja (null: novi upis).
+  final JournalEntry? entry;
 
   @override
   State<EntryFormScreen> createState() => _EntryFormScreenState();
@@ -27,6 +31,35 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   double _tonnes = Fertilizer.manure.defaultTHa;
   double _nPercent = Fertilizer.manure.nPercent;
   final _note = TextEditingController();
+  Set<Place> _places = {};
+  bool _ready = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_ready) return;
+    _ready = true;
+    final all = AppScope.of(context).repository.holding().places;
+    _places = {...all};
+    final e = widget.entry;
+    if (e == null) return;
+    _date = e.date;
+    _note.text = e.note ?? '';
+    if (e.places.isNotEmpty) _places = {...e.places.where(all.contains)};
+    final f = Fertilizer.all.where((f) => f.code == e.product).firstOrNull;
+    if (f != null) {
+      _fert = f;
+      if (e.doseKgHa != null) _tonnes = e.doseKgHa! / 1000;
+      if (e.nShare != null) _nPercent = e.nShare! * 100;
+    }
+  }
+
+  /// Površina izabranih sorti (bez sorti: ceo posed).
+  double get _area {
+    final repo = AppScope.of(context).repository;
+    final h = repo.holding();
+    return h.places.isEmpty ? repo.parcel().areaHa : h.areaOf(_places);
+  }
 
   bool get _isFertilizing => widget.kind == Kinds.fertilizing;
 
@@ -64,14 +97,19 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   void _save() {
     final repo = AppScope.of(context).repository;
     final note = _note.text.trim();
-    repo.add(JournalEntry(
+    final old = widget.entry;
+    final e = JournalEntry(
+      id: old?.id,
       kind: widget.kind,
       date: _date,
-      product: _isFertilizing ? _fert.code : null,
-      doseKgHa: _isFertilizing ? _tonnes * 1000 : null,
-      nShare: _isFertilizing ? _nPercent / 100 : null,
+      product: _isFertilizing ? _fert.code : old?.product,
+      doseKgHa: _isFertilizing ? _tonnes * 1000 : old?.doseKgHa,
+      nShare: _isFertilizing ? _nPercent / 100 : old?.nShare,
       note: note.isEmpty ? null : note,
-    ));
+      phase: old?.phase,
+      places: orderedPlaces(repo.holding(), _places),
+    );
+    old == null ? repo.add(e) : repo.update(e);
     final l = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.saved)));
     Navigator.of(context).pop();
@@ -108,7 +146,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
         onMore: () => setState(() => _tonnes += _fert.stepTHa),
       ),
       const SizedBox(height: 8),
-      Text(l.totalForParcelTonnes(l.num2(parcel.areaHa), l.num1(parcel.areaHa * _tonnes)), style: muted),
+      Text(l.totalForParcelTonnes(l.num2(_area), l.num1(_area * _tonnes)), style: muted),
       const SizedBox(height: 20),
       SectionLabel(l.nitrogenShare),
       ValueStepper(
@@ -131,9 +169,11 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.kind == Kinds.protection) return SprayFormScreen(product: widget.product);
+    if (widget.kind == Kinds.protection) return SprayFormScreen(product: widget.product, entry: widget.entry);
     final l = AppLocalizations.of(context);
-    final parcel = AppScope.of(context).repository.parcel();
+    final repo = AppScope.of(context).repository;
+    final parcel = repo.parcel();
+    final pick = repo.holding().places.length > 1;
 
     return Scaffold(
       appBar: AppBar(
@@ -157,8 +197,12 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
                 tooltip: l.pickDate,
                 onTap: _pickDate,
               ),
-              InfoChip(icon: Icons.place_outlined, label: l.wholeParcel),
+              if (!pick) InfoChip(icon: Icons.place_outlined, label: l.wholeParcel),
             ]),
+            if (pick) ...[
+              const SizedBox(height: 16),
+              PlacePicker(title: l.whereDone, selected: _places, onChanged: (p) => setState(() => _places = p)),
+            ],
             const SizedBox(height: 16),
             TextField(
               controller: _note,
@@ -182,7 +226,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(68)),
-              onPressed: _save,
+              onPressed: _places.isEmpty && pick ? null : _save,
               child: Text(l.save),
             ),
           ),
