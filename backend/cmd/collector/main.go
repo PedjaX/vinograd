@@ -9,7 +9,7 @@
 //	FC_PUBLIC_KEY, FC_PRIVATE_KEY  FieldClimate HMAC keys
 //	DATABASE_URL                   e.g. postgres://vinograd:secret@db:5432/vinograd
 //	ARCHIVE_DIR                    archive root (default data/archive)
-//	INTERVAL                       pull interval (default 15m; 0 = run once and exit)
+//	INTERVAL                       pull interval (default 45m, at least 40m; 0 = run once and exit)
 //	STATION_TZ                     time zone of FieldClimate dates (default Europe/Belgrade)
 //
 // Flags:
@@ -31,6 +31,16 @@ import (
 	"vinograd/backend/internal/ingest"
 	"vinograd/backend/internal/store"
 	"vinograd/backend/internal/version"
+)
+
+// FieldClimate's basic plan allows 48 requests per station a day. One pull is
+// one request per station: every 45 minutes is 32 a day, which leaves room for
+// restarts (each start makes one request).
+const (
+	defaultInterval = 45 * time.Minute
+	minInterval     = 40 * time.Minute
+	// The station list (name, position) rarely changes.
+	stationsEvery = 6 * time.Hour
 )
 
 func env(k, def string) string {
@@ -96,13 +106,18 @@ func main() {
 		logger.Printf("station %s: history imported, %d new values", s.ID(), n)
 	}
 
-	every, err := time.ParseDuration(env("INTERVAL", "15m"))
+	every, err := time.ParseDuration(env("INTERVAL", defaultInterval.String()))
 	if err != nil {
 		logger.Fatalf("INTERVAL: %v", err)
 	}
 	if every <= 0 {
 		return
 	}
+	if every < minInterval {
+		logger.Printf("INTERVAL %s is too short for the FieldClimate quota (48 requests per station a day), using %s", every, minInterval)
+		every = minInterval
+	}
+	synced := time.Now()
 	t := time.NewTicker(every)
 	defer t.Stop()
 	for {
@@ -110,10 +125,12 @@ func main() {
 		case <-ctx.Done():
 			return
 		case <-t.C:
-			if s, err := in.SyncStations(ctx); err == nil {
-				sts = s
-			} else {
-				logger.Printf("station list: %v", err)
+			if time.Since(synced) >= stationsEvery {
+				if s, err := in.SyncStations(ctx); err == nil {
+					sts, synced = s, time.Now()
+				} else {
+					logger.Printf("station list: %v", err)
+				}
 			}
 			if err := in.Pull(ctx, sts); err != nil {
 				logger.Printf("pull: %v", err)

@@ -106,7 +106,9 @@ const double kRainWashMm = 25; // isto kao journal.WashOffRainMM na serveru
 const double kHeatC = 35;
 const double kSprayWindMs = 3;
 const double kSulfurMaxC = 30; // sumpor iznad 30 °C može da ožeže list
-const int kStationQuietMin = 90; // posle ovoliko minuta bez podatka stanica "ne javlja se"
+// Posle ovoliko minuta bez podatka stanica "ne javlja se". Sakupljač pita
+// FieldClimate na 45 minuta (dnevna kvota), pa podatak može biti star i ~1,5 h.
+const int kStationQuietMin = 120;
 
 /// Pragovi mraza po stanju loze (°C, najniža noćna temperatura).
 const double kFrostGrowingC = 0; // mladi lastari, lišće

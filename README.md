@@ -3,7 +3,7 @@
 Aplikacija preuzima podatke sa Pessl iMETOS 5.0 stanice preko FieldClimate API v2, čuva ih u sopstvenoj arhivi,
 računa rizik za plamenjaču, pepelnicu i sivu trulež i predlaže preventivne mere dozvoljene u organskoj proizvodnji.
 
-Verzija 1.0.0, spisak promena: [CHANGELOG.md](CHANGELOG.md).
+Verzija 1.0.1, spisak promena: [CHANGELOG.md](CHANGELOG.md).
 
 Plan i arhitektura: [docs/ARHITEKTURA.md](docs/ARHITEKTURA.md).
 
@@ -13,7 +13,7 @@ Plan i arhitektura: [docs/ARHITEKTURA.md](docs/ARHITEKTURA.md).
 | --- | --- |
 | `backend/` | Go server: FieldClimate klijent (HMAC), arhiva sirovih podataka, modeli bolesti, parcele i bakar |
 | `backend/internal/journal` | Dnevnik radova: rezidba, zelena rezidba, đubrenje, zaštita, berba, zapažanja; stanje zaštite, bakar, azot, karenca |
-| `backend/cmd/collector` | Program koji povlači podatke na svakih 15 min i upisuje ih u arhivu |
+| `backend/cmd/collector` | Program koji povlači podatke na svakih 45 min i upisuje ih u arhivu |
 | `backend/cmd/server`, `backend/internal/api` | HTTP API za aplikaciju (vreme, rizik, dnevnik, parcela) i web aplikacija na http://localhost:8080 |
 | `backend/cmd/risk` | Izveštaj rizika od bolesti u terminalu |
 | `app/` | Flutter aplikacija za web, Android, iOS, Windows, macOS i Linux; čita podatke sa servera |
@@ -24,7 +24,7 @@ Plan i arhitektura: [docs/ARHITEKTURA.md](docs/ARHITEKTURA.md).
 Korak po korak (Docker, ključevi u `.env`): [docs/POKRETANJE.md](docs/POKRETANJE.md).
 
 Sakupljač na startu primenjuje šemu baze, uvozi celu istoriju stanice (nastavlja gde je stao) i zatim na svakih
-15 minuta povlači nove podatke. Svaki odgovor API-ja se prvo upisuje u arhivu `data/archive/{stanica}/{godina}/{mesec}/{dan}.ndjson.gz`,
+45 minuta povlači nove podatke. Svaki odgovor API-ja se prvo upisuje u arhivu `data/archive/{stanica}/{godina}/{mesec}/{dan}.ndjson.gz`,
 pa se baza uvek može obnoviti iz arhive (`collector -reimport`).
 
 ## Testovi
