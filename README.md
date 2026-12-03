@@ -3,6 +3,8 @@
 Aplikacija preuzima podatke sa Pessl iMETOS 5.0 stanice preko FieldClimate API v2, čuva ih u sopstvenoj arhivi,
 računa rizik za plamenjaču, pepelnicu i sivu trulež i predlaže preventivne mere dozvoljene u organskoj proizvodnji.
 
+Verzija 1.0.0, spisak promena: [CHANGELOG.md](CHANGELOG.md).
+
 Plan i arhitektura: [docs/ARHITEKTURA.md](docs/ARHITEKTURA.md).
 
 ## Struktura

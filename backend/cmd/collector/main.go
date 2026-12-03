@@ -30,6 +30,7 @@ import (
 	"vinograd/backend/internal/fieldclimate"
 	"vinograd/backend/internal/ingest"
 	"vinograd/backend/internal/store"
+	"vinograd/backend/internal/version"
 )
 
 func env(k, def string) string {
@@ -85,7 +86,7 @@ func main() {
 	if err != nil {
 		logger.Fatalf("station list: %v (check the keys in .env)", err)
 	}
-	logger.Printf("%d station(s) on the account", len(sts))
+	logger.Printf("vinograd %s: %d station(s) on the account", version.Version, len(sts))
 	for _, s := range sts {
 		n, err := in.Backfill(ctx, s)
 		if err != nil {

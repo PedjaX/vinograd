@@ -52,21 +52,11 @@ func TestProtection(t *testing.T) {
 	}
 }
 
-func TestTotalsAndHarvest(t *testing.T) {
+func TestYearTotals(t *testing.T) {
 	e := sample()
 	tot := YearTotals(e, "zelenika", 2026)
 	if math.Abs(tot.CopperKgHa-0.75) > 1e-9 || math.Abs(tot.NitrogenKgHa-40) > 1e-9 {
 		t.Fatalf("totals = %+v", tot)
-	}
-	if got := HarvestAllowedFrom(e, "zelenika"); !got.Equal(t0.AddDate(0, 0, 21)) {
-		t.Fatalf("harvest from = %v", got)
-	}
-	if l := LastOf(e, "zelenika", Pruning); l == nil || l.ID != "1" {
-		t.Fatalf("last pruning = %+v", l)
-	}
-	tl := Timeline(e, "zelenika")
-	if len(tl) != 3 || tl[0].ID != "2" || tl[2].ID != "1" {
-		t.Fatalf("timeline order wrong: %+v", tl)
 	}
 }
 

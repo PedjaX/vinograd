@@ -250,7 +250,8 @@ class TodayStatus {
   });
 
   final DateTime date;
-  final double temperatureC;
+  /// null: stanica nije poslala merenje u poslednjih 30 dana.
+  final double? temperatureC;
   final Message actionTitle;
   final Message actionReason;
   final List<Message> why;

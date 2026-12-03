@@ -1,0 +1,29 @@
+# Promene
+
+## 1.0.0 (decembar 2026)
+
+Prva stabilna verzija. Aplikacija radi na https://app.vinovojo.com.
+
+Šta aplikacija ima:
+
+- **Podaci sa stanice**: sakupljač na 15 minuta preuzima podatke sa iMETOS 5.0 stanice (FieldClimate),
+  čuva ih u sopstvenoj arhivi i u bazi, i nastavlja gde je stao posle prekida.
+- **Danas**: rizik od plamenjače, pepelnice i sive truleži i savet šta danas uraditi, posebno za
+  svaku sortu u svakom vinogradu; samo mere dozvoljene u organskoj proizvodnji.
+- **Vreme**: izmereni dani, poslednja 24 sata, prognoza, kiša, toplotna suma, stanje stanice i upozorenje na mraz prema fenofazi.
+- **Upiši i Dnevnik**: rezidba, zelena rezidba, đubrenje (sa azotom), prskanje sa vodom i više preparata
+  (doza, koncentracija, bakar po hektaru, karenca), berba, zapažanja i fenofaze, za ceo vinograd ili pojedine sorte.
+- **Vinograd**: više vinograda, katastarske parcele, mapa sa satelitom, šema redova, sorta i broj čokota po redu.
+- **Spisak preparata** sa podacima o bakru, azotu i karenci.
+- **Prijava lozinkom**, potvrda pre svakog brisanja.
+- **Rezervna kopija** baze svake noći na server i na Google Drive, sa upozorenjem na ekranu Danas ako ne uspe.
+
+Optimizacija u ovoj verziji:
+
+- Aplikacija se brže otvara, naročito na telefonu: veliki delovi aplikacije šalju se sažeto
+  (oko 3 MB umesto oko 10 MB pri prvom otvaranju), a odgovori servera takođe.
+- Posle ažuriranja servera pregledač uvek preuzima novu verziju aplikacije (ranije je mogao da
+  zadrži staru iz keša); kad nema promena, proverava se samo da li je nešto novo.
+- Naslov, opis i boje aplikacije na telefonu (kad se doda na početni ekran) više nisu podrazumevani „vinograd“ i plava boja.
+- Ekran Danas više ne prikazuje 0° kad stanica duže vreme nije poslala merenje, već crticu.
+- Uklonjen kod koji se nigde nije koristio.

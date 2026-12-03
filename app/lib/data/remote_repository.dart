@@ -337,7 +337,7 @@ RiskLevel _level(String s) => switch (s) { 'high' => RiskLevel.high, 'medium' =>
 
 TodayStatus todayFromJson(Map<String, dynamic> j) => TodayStatus(
       date: DateTime.parse(j['date'] as String).toLocal(),
-      temperatureC: _d(j['temperature_c']),
+      temperatureC: (j['temperature_c'] as num?)?.toDouble(),
       actionTitle: _msg(j['action_title']),
       actionReason: _msg(j['action_reason']),
       why: [for (final m in j['why'] as List) _msg(m)],

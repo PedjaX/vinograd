@@ -7,7 +7,6 @@ package journal
 import (
 	"errors"
 	"math"
-	"sort"
 	"strings"
 	"time"
 
@@ -205,47 +204,6 @@ func YearTotals(entries []Entry, blockID string, year int) Totals {
 		}
 	}
 	return t
-}
-
-// HarvestAllowedFrom returns the earliest harvest date given the pre-harvest
-// intervals (karenca) of all products applied to the block.
-func HarvestAllowedFrom(entries []Entry, blockID string) time.Time {
-	var latest time.Time
-	for _, e := range entries {
-		if e.BlockID != blockID {
-			continue
-		}
-		for _, p := range e.Products {
-			if d := e.Start.AddDate(0, 0, p.PHIDays); d.After(latest) {
-				latest = d
-			}
-		}
-	}
-	return latest
-}
-
-// LastOf returns the most recent entry of a kind on a block (nil if none).
-func LastOf(entries []Entry, blockID string, k Kind) *Entry {
-	var last *Entry
-	for i := range entries {
-		e := &entries[i]
-		if e.BlockID == blockID && e.Kind == k && (last == nil || e.Start.After(last.Start)) {
-			last = e
-		}
-	}
-	return last
-}
-
-// Timeline returns a block's entries newest first, for the "stanje vinograda" screen.
-func Timeline(entries []Entry, blockID string) []Entry {
-	var out []Entry
-	for _, e := range entries {
-		if e.BlockID == blockID {
-			out = append(out, e)
-		}
-	}
-	sort.SliceStable(out, func(i, j int) bool { return out[i].Start.After(out[j].Start) })
-	return out
 }
 
 // AllKinds lists every kind of work, in the order the app offers them.

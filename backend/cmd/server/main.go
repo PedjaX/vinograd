@@ -27,6 +27,7 @@ import (
 	"vinograd/backend/internal/forecast"
 	"vinograd/backend/internal/i18n"
 	"vinograd/backend/internal/store"
+	"vinograd/backend/internal/version"
 )
 
 func env(k, def string) string {
@@ -88,7 +89,7 @@ func main() {
 		defer cancel()
 		srv.Shutdown(sctx)
 	}()
-	logger.Printf("server listening on %s", srv.Addr)
+	logger.Printf("vinograd %s: server listening on %s", version.Version, srv.Addr)
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		logger.Fatal(err)
 	}
