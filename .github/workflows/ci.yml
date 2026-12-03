@@ -49,3 +49,22 @@ jobs:
       - run: docker build -t vinograd-collector backend
       - run: docker build -f Dockerfile.server -t vinograd-app .
       - run: docker build -t vinograd-backup backup
+      - name: Rezervna kopija (proba nad pravom bazom)
+        run: |
+          docker network create proba
+          docker run -d --name db --network proba -e POSTGRES_USER=vinograd -e POSTGRES_PASSWORD=x -e POSTGRES_DB=vinograd postgres:16-alpine
+          for i in $(seq 1 30); do docker exec db pg_isready -U vinograd && break; sleep 1; done
+          sleep 2
+          docker exec db psql -U vinograd -c "create table proba(id int); insert into proba values (1)"
+          mkdir -p kopije arhiva
+          run() { docker run --rm -i --network proba -e PGHOST=db -e PGUSER=vinograd -e PGDATABASE=vinograd -e PGPASSWORD=x -v "$PWD/kopije:/backups" -v "$PWD/arhiva:/archive:ro" vinograd-backup "$@"; }
+          run kopija
+          cat kopije/stanje.json
+          jq -e '.ok != null and .error == "" and .drive == "off"' kopije/stanje.json
+          ls kopije/baza-*.sql.gz
+          docker exec db psql -U vinograd -c "insert into proba values (2)"
+          printf '1\nDA\n' | run vrati-kopiju
+          test "$(docker exec db psql -U vinograd -tAc 'select count(*) from proba')" = 1
+          docker stop db
+          if run kopija; then echo "kopija je morala da ne uspe"; exit 1; fi
+          jq -e '.error != ""' kopije/stanje.json

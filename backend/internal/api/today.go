@@ -45,6 +45,9 @@ type TodayJSON struct {
 	// protection from the journal). The fields above are the most urgent one.
 	// Empty when the holding has no varieties entered.
 	Places []PlaceTodayJSON `json:"places"`
+
+	// Backup is set when the nightly database backup has a problem.
+	Backup *BackupJSON `json:"backup,omitempty"`
 }
 
 // PlaceTodayJSON is the advice for one variety in one vineyard.
@@ -137,7 +140,9 @@ func (s *Server) today(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, s.buildToday(d, lang, s.forecast(r.Context(), d.parcel), holdingPlaces(v)...))
+	out := s.buildToday(d, lang, s.forecast(r.Context(), d.parcel), holdingPlaces(v)...)
+	out.Backup = s.backupProblem(lang)
+	writeJSON(w, http.StatusOK, out)
 }
 
 // buildToday gives the advice for the whole holding, or for each place when

@@ -1,7 +1,7 @@
 // Package api is the HTTP API the app talks to, plus the web app's files.
 //
 //	GET    /api/weather        measured days, last 24 h, forecast, station health
-//	GET    /api/today          risk assessment and what to do today (?lang=sr-Latn)
+//	GET    /api/today          risk assessment and what to do today (?lang=sr-Latn), backup problems
 //	GET    /api/journal        work log, newest first
 //	POST   /api/journal        add an entry
 //	PUT    /api/journal/{id}   change an entry
@@ -77,8 +77,10 @@ type Server struct {
 	Elevation Elevator       // nil = rows drawn on the map get no elevation
 	Catalog   *i18n.Catalogs
 	WebDir    string // built Flutter web app; "" = API only
-	Now       func() time.Time
-	Log       *log.Logger
+	// BackupStatus is the state file of the backup service; "" = no backup check.
+	BackupStatus string
+	Now          func() time.Time
+	Log          *log.Logger
 }
 
 // Handler returns the HTTP handler.

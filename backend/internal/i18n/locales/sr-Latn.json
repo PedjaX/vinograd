@@ -63,5 +63,12 @@
   "report.leaf_wet_24h": "Sati vlažnog lista u poslednja 24 h: {hours}",
   "report.table_header": "Dan         Tmin  Tmax   Kiša  Vlažno  GDD  Merenja",
   "report.events": "Modelovane zaraze u poslednjih 30 dana:",
-  "report.severity": "jačina"
+  "report.severity": "jačina",
+  "backup.title": "Rezervna kopija baze nije u redu",
+  "backup.missing": "Još nema nijedne rezervne kopije baze. Proverite servis backup (docs/REZERVNA-KOPIJA.md).",
+  "backup.unreadable": "Stanje rezervne kopije ne može da se pročita. Proverite servis backup.",
+  "backup.failed": "Poslednja kopija baze nije uspela: {error}",
+  "backup.old": "Poslednja uspešna kopija baze je stara {days} dana. Proverite da li servis backup radi.",
+  "backup.drive_failed": "Kopija je sačuvana na serveru, ali slanje na Google Drive nije uspelo: {error}",
+  "backup.drive_old": "Na Google Drive ništa nije poslato već {days} dana."
 }

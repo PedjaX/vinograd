@@ -49,6 +49,7 @@ class TodayScreen extends StatelessWidget {
         const SizedBox(height: 16),
       ],
       first: [
+        if (t.backup != null) ...[_BackupCard(t.backup!), const SizedBox(height: 16)],
         _ActionCard(status: t),
         const SizedBox(height: 20),
         SectionLabel(l.diseaseRisk),
@@ -325,6 +326,32 @@ class _ActionCard extends StatelessWidget {
           ]),
         ),
       ),
+    );
+  }
+}
+
+/// Upozorenje da noćna rezervna kopija baze ili slanje na Google Drive nije uspelo.
+class _BackupCard extends StatelessWidget {
+  const _BackupCard(this.problem);
+  final BackupProblem problem;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: AppColors.highBg, borderRadius: BorderRadius.circular(12)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Icon(Icons.cloud_off_rounded, color: AppColors.highFg),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(problem.title.display,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.highFg)),
+            const SizedBox(height: 4),
+            Text(problem.text.display, style: const TextStyle(fontSize: 15, color: AppColors.highFg)),
+          ]),
+        ),
+      ]),
     );
   }
 }

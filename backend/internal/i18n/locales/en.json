@@ -63,5 +63,12 @@
   "report.leaf_wet_24h": "Leaf wetness hours in the last 24 h: {hours}",
   "report.table_header": "Day         Tmin  Tmax   Rain  Wet     GDD  Hours",
   "report.events": "Modelled infections in the last 30 days:",
-  "report.severity": "severity"
+  "report.severity": "severity",
+  "backup.title": "Database backup needs attention",
+  "backup.missing": "There is no database backup yet. Check the backup service (docs/REZERVNA-KOPIJA.md).",
+  "backup.unreadable": "The backup state cannot be read. Check the backup service.",
+  "backup.failed": "The last database backup failed: {error}",
+  "backup.old": "The last successful database backup is {days} days old. Check that the backup service is running.",
+  "backup.drive_failed": "The backup was saved on the server, but uploading to Google Drive failed: {error}",
+  "backup.drive_old": "Nothing has been uploaded to Google Drive for {days} days."
 }

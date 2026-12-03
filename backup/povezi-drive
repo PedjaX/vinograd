@@ -6,8 +6,15 @@ DRIVE_FOLDER="${DRIVE_FOLDER:-vinograd-rezerva}"
 LOG=$(mktemp)
 trap 'kill "$RC" 2>/dev/null || true; rm -f "$LOG"' EXIT
 
-# {"scope":"drive.file"} kodirano kao što to radi "rclone config".
-rclone authorize drive eyJzY29wZSI6ImRyaXZlLmZpbGUifQ --auth-no-open-browser >"$LOG" 2>&1 &
+# Sopstveni Google client_id (docs/REZERVNA-KOPIJA.md, korak 5); bez njega rclone-ov deljeni.
+ID="${GOOGLE_CLIENT_ID:-}"; TAJNA="${GOOGLE_CLIENT_SECRET:-}"
+if [ -n "$ID" ] && [ -z "$TAJNA" ]; then
+  echo "U .env je upisan GOOGLE_CLIENT_ID, ali nedostaje GOOGLE_CLIENT_SECRET."; exit 1
+fi
+podesavanja=$(jq -cjn --arg id "$ID" --arg tajna "$TAJNA" \
+  '{scope: "drive.file"} + (if $id != "" then {client_id: $id, client_secret: $tajna} else {} end)' \
+  | base64 | tr '+/' '-_' | tr -d '=\n')
+rclone authorize drive "$podesavanja" --auth-no-open-browser >"$LOG" 2>&1 &
 RC=$!
 
 lokalni=""
@@ -76,9 +83,14 @@ if ! printf '%s' "$token" | jq -e '.refresh_token' >/dev/null 2>&1; then
 fi
 
 rclone config delete gdrive >/dev/null 2>&1 || true
-rclone config create gdrive drive scope=drive.file token="$token" --non-interactive >/dev/null
+if [ -n "$ID" ]; then
+  rclone config create gdrive drive scope=drive.file client_id="$ID" client_secret="$TAJNA" token="$token" --non-interactive >/dev/null
+else
+  rclone config create gdrive drive scope=drive.file token="$token" --non-interactive >/dev/null
+fi
 rclone mkdir "gdrive:$DRIVE_FOLDER"
 echo
+[ -n "$ID" ] && echo "Koristi se vaš Google client_id."
 echo "Google Drive je povezan. Kopije idu u folder \"$DRIVE_FOLDER\" na vašem Drive-u."
 echo "Šaljem prvu kopiju..."
 kopija

@@ -51,13 +51,56 @@ docker compose run --rm backup povezi-drive
 Ako piše da Google nije prihvatio adresu, pokrenite istu komandu ponovo i nalepite adresu odmah
 posle klika na Allow (adresa važi samo nekoliko minuta i samo jednom).
 
+## 2a. Sopstveni Google pristup (obavezno do kraja 2026)
+
+Pri povezivanju rclone upozorava: *"This remote uses rclone's shared Google Drive client_id, which is
+being retired"*. Zajednički pristup koji rclone daje svima gasi se tokom 2026, pa je potreban vaš
+sopstveni (besplatan je, pravi se jednom, oko 10 minuta). Ako slanje na Drive prestane da radi,
+aplikacija to sama prikaže na ekranu **Danas**.
+
+1. Otvorite https://console.cloud.google.com/ i prijavite se svojim Google nalogom.
+2. Gore levo kliknite izbor projekta → **New project** → ime `vinograd-rezerva` → **Create**.
+   Proverite da je gore izabran baš taj projekat.
+3. Otvorite https://console.cloud.google.com/apis/library/drive.googleapis.com i kliknite **Enable**.
+4. Otvorite https://console.cloud.google.com/auth/overview i kliknite **Get started**:
+   - App name: `vinograd-rezerva`, User support email: vaša adresa → **Next**
+   - Audience: **External** → **Next**
+   - Contact information: vaša adresa → **Next**
+   - označite saglasnost → **Continue** → **Create**
+5. Levo **Data Access** → **Add or remove scopes** → u polje **Manually add scopes** upišite
+   `https://www.googleapis.com/auth/drive.file` → **Add to table** → **Update** → dole **Save**.
+6. Levo **Audience** → **Publish app** → **Confirm**.
+   (Ovo je važno: bez toga Google ukida pristup posle 7 dana.)
+7. Levo **Clients** (ili **Overview** → **Create OAuth client**) → **Create client** →
+   Application type: **Desktop app** → **Create**.
+8. Pojaviće se **Client ID** i **Client secret**. Kopirajte oba (ili kliknite **Download JSON** pa ih
+   prepišite iz fajla). Ne šaljite ih nikome, ni u chat.
+9. U Plesk SSH Terminal-u (zamenite `VAŠ_ID` i `VAŠA_TAJNA` onim što ste kopirali):
+
+   ```
+   cd /var/www/vhosts/vinovojo.com/vinograd
+   echo 'GOOGLE_CLIENT_ID=VAŠ_ID' >> .env
+   echo 'GOOGLE_CLIENT_SECRET=VAŠA_TAJNA' >> .env
+   docker compose up -d
+   docker compose run --rm backup povezi-drive
+   ```
+
+10. Povezivanje ide isto kao u koraku 2, sa dve razlike: Google će prikazati upozorenje
+    **"Google hasn't verified this app"**. To je vaša sopstvena aplikacija, pa kliknite **Advanced** →
+    **Go to vinograd-rezerva (unsafe)** → **Continue**. Na kraju treba da piše
+    **"Koristi se vaš Google client_id"**, a upozorenje o rclone-ovom client_id više se ne pojavljuje.
+
+Kopije koje su već na Drive-u ostaju; nove idu u isti folder **vinograd-rezerva**.
+
 ## 3. Da li kopije rade?
 
 ```
 cat data/backups/poslednja-kopija.txt
 ```
 
-Poruke servisa: `docker compose logs --tail 30 backup`.
+Ako kopija ili slanje na Google Drive ne uspe, ili ako dva dana nema nove kopije, aplikacija
+na ekranu **Danas** prikaže crveno upozorenje sa razlogom. Poruke servisa:
+`docker compose logs --tail 30 backup`.
 Kopiju možete napraviti i odmah, bez čekanja noći:
 
 ```

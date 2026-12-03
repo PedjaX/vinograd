@@ -246,6 +246,7 @@ class TodayStatus {
     required this.leafWetHours,
     this.protectedUntil,
     this.places = const [],
+    this.backup,
   });
 
   final DateTime date;
@@ -267,6 +268,16 @@ class TodayStatus {
 
   /// Savet za svaku sortu u svakom vinogradu (prazno: sorte nisu upisane).
   final List<PlaceAdvice> places;
+
+  /// Problem sa noćnom rezervnom kopijom baze (null: sve je u redu).
+  final BackupProblem? backup;
+}
+
+/// Upozorenje servera da rezervna kopija baze ili slanje na Google Drive nije uspelo.
+class BackupProblem {
+  const BackupProblem(this.title, this.text);
+  final Message title;
+  final Message text;
 }
 
 /// Savet za jednu sortu u jednom vinogradu: njena fenofaza i njena zaštita.
