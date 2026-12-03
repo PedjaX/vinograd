@@ -1,11 +1,11 @@
 {
-    "name": "vinograd",
-    "short_name": "vinograd",
+    "name": "Vinograd",
+    "short_name": "Vinograd",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F4F2EC",
+    "theme_color": "#2E5E3A",
+    "description": "Praćenje bolesti vinove loze uz iMETOS stanicu",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

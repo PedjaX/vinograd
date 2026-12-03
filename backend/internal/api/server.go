@@ -25,8 +25,6 @@ import (
 	"log"
 	"math"
 	"net/http"
-	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -106,7 +104,7 @@ func (s *Server) Handler() http.Handler {
 	if s.WebDir != "" {
 		mux.Handle("/", spa(s.WebDir))
 	}
-	return cors(mux)
+	return cors(gzipAPI(mux))
 }
 
 // cors lets the app run from another origin during development (flutter run).
@@ -122,23 +120,6 @@ func cors(h http.Handler) http.Handler {
 			}
 		}
 		h.ServeHTTP(w, r)
-	})
-}
-
-// spa serves the web app and falls back to index.html for unknown paths.
-func spa(dir string) http.Handler {
-	files := http.FileServer(http.Dir(dir))
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		p := filepath.Join(dir, filepath.Clean("/"+r.URL.Path))
-		if st, err := os.Stat(p); err != nil || st.IsDir() {
-			if r.URL.Path != "/" {
-				r.URL.Path = "/"
-			}
-		}
-		if r.URL.Path == "/" || strings.HasSuffix(r.URL.Path, ".html") {
-			w.Header().Set("Cache-Control", "no-cache")
-		}
-		files.ServeHTTP(w, r)
 	})
 }
 

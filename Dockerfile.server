@@ -7,6 +7,9 @@ COPY app/pubspec.yaml app/pubspec.lock ./
 RUN flutter pub get
 COPY app/ ./
 RUN flutter build web --release --pwa-strategy=none --no-web-resources-cdn
+# Sažete kopije (file.gz) velikih datoteka: telefon preuzima ~3 MB umesto ~10 MB.
+RUN find build/web -type f -size +1k \( -name '*.js' -o -name '*.mjs' -o -name '*.wasm' -o -name '*.json' \
+      -o -name '*.html' -o -name '*.css' -o -name '*.ttf' -o -name '*.otf' \) -exec gzip -9 -k {} +
 
 FROM golang:1.24-alpine AS build
 WORKDIR /src

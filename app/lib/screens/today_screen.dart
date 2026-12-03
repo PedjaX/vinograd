@@ -40,7 +40,7 @@ class TodayScreen extends StatelessWidget {
           ),
           const Icon(Icons.wb_sunny_outlined, size: 30, color: Color(0xFFB8860B)),
           const SizedBox(width: 6),
-          Text('${l.num0(t.temperatureC)}°', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+          Text(t.temperatureC == null ? '–' : '${l.num0(t.temperatureC!)}°', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
         ]),
         if (repo.isSample) ...[
           const SizedBox(height: 8),
