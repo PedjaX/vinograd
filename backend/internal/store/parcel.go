@@ -51,6 +51,15 @@ func (s *Store) EnsureParcel(ctx context.Context, stationID string) (Parcel, err
 		return Parcel{}, err
 	}
 	err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		// The app sends several requests at once: without the lock each of
+		// them made its own vineyard for the same station.
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('ensure-parcel:' || $1))`, stationID); err != nil {
+			return err
+		}
+		var exists bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM parcels WHERE station_id = $1)`, stationID).Scan(&exists); err != nil || exists {
+			return err
+		}
 		var user, vineyard, parcel int64
 		if err := tx.QueryRow(ctx, `INSERT INTO users (email) VALUES ($1) ON CONFLICT (email) DO UPDATE SET email = EXCLUDED.email RETURNING id`, defaultUserEmail).Scan(&user); err != nil {
 			return err
