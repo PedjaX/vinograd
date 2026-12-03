@@ -40,6 +40,76 @@ type TodayJSON struct {
 	RainMM         float64       `json:"rain_mm"`
 	LeafWetHours   int           `json:"leaf_wet_hours"`
 	ProtectedUntil *string       `json:"protected_until"` // null: not protected
+
+	// Advice for each variety in each vineyard (its own phenophase and its own
+	// protection from the journal). The fields above are the most urgent one.
+	// Empty when the holding has no varieties entered.
+	Places []PlaceTodayJSON `json:"places"`
+}
+
+// PlaceTodayJSON is the advice for one variety in one vineyard.
+type PlaceTodayJSON struct {
+	Vineyard       int64         `json:"vineyard"`
+	VineyardName   string        `json:"vineyard_name"`
+	Variety        string        `json:"variety"`
+	Phase          string        `json:"phase"`
+	ActionTitle    MessageJSON   `json:"action_title"`
+	ActionReason   MessageJSON   `json:"action_reason"`
+	ActionKind     string        `json:"action_kind"`
+	ActionProduct  string        `json:"action_product"`
+	Risks          []RiskJSON    `json:"risks"`
+	Why            []MessageJSON `json:"why"`
+	ProtectedUntil *string       `json:"protected_until"`
+}
+
+// place is a variety in a vineyard of the holding.
+type place struct {
+	journal.Place
+	name string
+}
+
+// holdingPlaces lists every variety of every vineyard (parcel) of the holding.
+func holdingPlaces(v store.Vineyard) []place {
+	var out []place
+	for _, p := range v.Parcels {
+		for _, name := range p.Varieties {
+			out = append(out, place{Place: journal.Place{Vineyard: p.ID, Variety: name}, name: p.Name})
+		}
+	}
+	return out
+}
+
+// journalFor keeps the entries that apply to a place: those naming it and
+// those without places (whole holding).
+func journalFor(es []journal.Entry, p journal.Place) []journal.Entry {
+	var out []journal.Entry
+	for _, e := range es {
+		if len(e.Places) == 0 {
+			out = append(out, e)
+			continue
+		}
+		for _, q := range e.Places {
+			if journal.SamePlace(p, q) {
+				out = append(out, e)
+				break
+			}
+		}
+	}
+	return out
+}
+
+var levelRank = map[string]int{"low": 0, "medium": 1, "high": 2}
+var actionRank = map[string]int{string(journal.Protection): 3, string(journal.GreenPruning): 2}
+
+// urgency orders advice: a spraying first, then canopy work, then the highest risk.
+func urgency(t TodayJSON) int {
+	top := 0
+	for _, r := range t.Risks {
+		if levelRank[r.Level] > top {
+			top = levelRank[r.Level]
+		}
+	}
+	return actionRank[t.ActionKind]*10 + top
 }
 
 // Advice codes the app's spraying form can start from: it picks the library
@@ -62,10 +132,54 @@ func (s *Server) today(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, s.buildToday(d, lang, s.forecast(r.Context(), d.parcel)))
+	v, err := s.DB.Vineyard(r.Context(), d.parcel.VineyardID)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, s.buildToday(d, lang, s.forecast(r.Context(), d.parcel), holdingPlaces(v)...))
 }
 
-func (s *Server) buildToday(d data, lang string, fc []forecast.Day) TodayJSON {
+// buildToday gives the advice for the whole holding, or for each place when
+// places are given (the most urgent one fills the top-level fields).
+func (s *Server) buildToday(d data, lang string, fc []forecast.Day, places ...place) TodayJSON {
+	var out TodayJSON
+	if len(places) == 0 {
+		out = s.assessToday(d, lang, d.journal)
+	} else {
+		best := -1
+		all := make([]PlaceTodayJSON, 0, len(places))
+		for _, p := range places {
+			t := s.assessToday(d, lang, journalFor(d.journal, p.Place))
+			all = append(all, PlaceTodayJSON{Vineyard: p.Vineyard, VineyardName: p.name, Variety: p.Variety, Phase: t.Phase,
+				ActionTitle: t.ActionTitle, ActionReason: t.ActionReason, ActionKind: t.ActionKind, ActionProduct: t.ActionProduct,
+				Risks: t.Risks, Why: t.Why, ProtectedUntil: t.ProtectedUntil})
+			if best < 0 || urgency(t) > best {
+				best = urgency(t)
+				out = t
+			}
+		}
+		out.Places = all
+	}
+	if out.Places == nil {
+		out.Places = []PlaceTodayJSON{}
+	}
+	if len(fc) > 0 {
+		rain := fc[len(fc)-1]
+		for _, f := range fc {
+			if f.RainMM >= 1 {
+				rain = f
+				break
+			}
+		}
+		ds := rain.Date.Format(time.DateOnly)
+		out.RainDate, out.RainMM = &ds, r2(rain.RainMM)
+	}
+	return out
+}
+
+// assessToday runs the disease models with the journal of one place.
+func (s *Server) assessToday(d data, lang string, entries []journal.Entry) TodayJSON {
 	T := func(m i18n.Message) MessageJSON { return MessageJSON{Key: m.Key, Text: s.Catalog.T(lang, m)} }
 	block := d.parcel.ID
 	blockID := journalBlock(block)
@@ -75,7 +189,7 @@ func (s *Server) buildToday(d data, lang string, fc []forecast.Day) TodayJSON {
 			measured = append(measured, h)
 		}
 	}
-	a := advice.Assess(advice.Input{Now: d.now, Loc: s.Loc, Hours: d.hours, Journal: d.journal, BlockID: blockID, Copper: copperApps(d.journal)})
+	a := advice.Assess(advice.Input{Now: d.now, Loc: s.Loc, Hours: d.hours, Journal: entries, BlockID: blockID, Copper: copperApps(entries)})
 
 	out := TodayJSON{Date: d.now, Phase: a.Phase, ActionTitle: T(a.Action.Title), ActionReason: T(a.Action.Reason),
 		LeafWetHours: a.LeafWetHours24, Why: []MessageJSON{}, Risks: []RiskJSON{}}
@@ -113,7 +227,7 @@ func (s *Server) buildToday(d data, lang string, fc []forecast.Day) TodayJSON {
 			}
 		}
 	}
-	ps := journal.ProtectionStatus(d.journal, blockID, "", d.now, rainBetween(d.hours))
+	ps := journal.ProtectionStatus(entries, blockID, "", d.now, rainBetween(d.hours))
 	if ps.LastEntry != nil {
 		add(ps.Message)
 		if ps.Protected {
@@ -143,17 +257,6 @@ func (s *Server) buildToday(d data, lang string, fc []forecast.Day) TodayJSON {
 		}
 	}
 
-	if len(fc) > 0 {
-		rain := fc[len(fc)-1]
-		for _, f := range fc {
-			if f.RainMM >= 1 {
-				rain = f
-				break
-			}
-		}
-		ds := rain.Date.Format(time.DateOnly)
-		out.RainDate, out.RainMM = &ds, r2(rain.RainMM)
-	}
 	return out
 }
 
