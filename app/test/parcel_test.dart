@@ -110,16 +110,25 @@ void main() {
     final title = tester.widget<Text>(find.textContaining(RegExp(r'^Red \d+ od \d+$'))).data!;
     final i = int.parse(RegExp(r'\d+').firstMatch(title)!.group(0)!) - 1;
     expect(find.text('Visina se uzima sama iz karte terena.'), findsOneWidget);
-    await tester.tap(find.byTooltip('+'));
+    // Prvi „+“: prazna mesta; drugi: broj sadnica u redu.
+    await tester.tap(find.byTooltip('+').first);
     await tester.pump();
-    await tester.tap(find.byTooltip('+'));
+    await tester.tap(find.byTooltip('+').first);
     await tester.pump();
+    final places = before.rows[i].placesFor(before.vineSpacingM);
+    await tester.ensureVisible(find.byTooltip('+').last);
+    await tester.tap(find.byTooltip('+').last);
+    await tester.pump();
+    expect(find.text('Broj sadnica je upisan ručno. Prazna mesta se oduzimaju od tog broja.'), findsOneWidget);
     await tester.tap(find.text('Sačuvaj'));
     await tester.pumpAndSettle();
     final after = home(state);
     expect(after.rows[i].missing, before.rows[i].missing + 2);
+    expect(after.rows[i].vines, places + 1);
+    expect(after.rows[i].lengthM, closeTo(before.rows[i].lengthFor(before.vineSpacingM), 1e-9));
+    expect(after.rows[i].vinesFor(after.vineSpacingM), places + 1 - after.rows[i].missing);
     expect(after.rows[i].lengthM, before.rows[i].lengthM);
-    expect(after.vines, before.vines - 2);
+    expect(after.vines, before.vines - 2 + 1);
   });
 
   testWidgets('više redova odjednom dobija sortu', (tester) async {
@@ -274,28 +283,52 @@ void main() {
     expect(v.cadastralAreaHa, closeTo(1.07, 1e-9));
   });
 
-  testWidgets('fenofaza se označava sa datumom i briše', (tester) async {
+  testWidgets('fenofaza se upisuje u Upiši, u vinogradu se menja i briše uz potvrdu', (tester) async {
     tester.view.physicalSize = const Size(800, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final state = newState();
     await tester.pumpWidget(VineyardApp(state: state));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Upiši'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fenofaza'));
+    await tester.pumpAndSettle();
+    expect(find.text('Koja faza je počela?'), findsOneWidget);
+    await tester.tap(find.text('Lastari 10 cm'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sačuvaj'));
+    await tester.pumpAndSettle();
+    final marked = state.repository.journal().where((e) => e.phase == Phases.shoots).toList();
+    expect(marked.single.date, DateTime(2026, 6, 11));
+
+    // U vinogradu: prazna polja se ne upisuju, datum se menja dodirom.
     await tester.tap(find.text('Vinograd'));
     await tester.pumpAndSettle();
-
-    expect(find.text('Lastari 10 cm'), findsOneWidget);
-    await tester.tap(find.text('Lastari 10 cm'));
+    final cell = find.text('11. jun').first;
+    await tester.ensureVisible(cell);
+    await tester.pumpAndSettle();
+    await tester.tap(cell);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Juče'));
     await tester.pumpAndSettle();
-    final marked = state.repository.journal().where((e) => e.phase == Phases.shoots).toList();
-    expect(marked.single.date, DateTime(2026, 6, 10));
+    // Menja se samo ta sorta.
+    expect(state.repository.journal().where((e) => e.phase == Phases.shoots).map((e) => e.date).toSet(),
+        {DateTime(2026, 6, 10), DateTime(2026, 6, 11)});
 
-    await tester.tap(find.text('Lastari 10 cm'));
+    // Brisanje traži potvrdu: „Otkaži“ ne briše.
+    await tester.tap(find.text('10. jun').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Obriši oznaku'));
     await tester.pumpAndSettle();
-    expect(state.repository.journal().where((e) => e.phase == Phases.shoots), isEmpty);
+    await tester.tap(find.text('Odustani'));
+    await tester.pumpAndSettle();
+    expect(state.repository.journal().where((e) => e.phase == Phases.shoots), isNotEmpty);
+    await tester.tap(find.text('Obriši oznaku'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Obriši'));
+    await tester.pumpAndSettle();
+    expect(state.repository.journal().where((e) => e.phase == Phases.shoots).map((e) => e.date).toSet(),
+        {DateTime(2026, 6, 11)});
   });
 }

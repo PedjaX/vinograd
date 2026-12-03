@@ -9,8 +9,8 @@ import '../l10n/labels.dart';
 import '../theme.dart';
 import '../widgets/charts.dart';
 import '../widgets/common.dart';
-import '../widgets/phase_sheet.dart';
 import '../widgets/responsive.dart';
+import 'phase_form_screen.dart';
 
 /// Vreme u vinogradu: kiša po periodima, kiša od prskanja, fenofaze,
 /// toplotna suma, prognoza i stanje stanice. Detalji su na dodir.
@@ -263,7 +263,7 @@ class _PhasesCard extends StatelessWidget {
       OutlinedButton.icon(
         icon: const Icon(Icons.flag_outlined, color: AppColors.primary),
         label: Text(l.markPhase),
-        onPressed: () => showPhasePicker(context),
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PhaseFormScreen())),
       ),
     ]);
   }

@@ -237,7 +237,11 @@ class _VineyardEditScreenState extends State<VineyardEditScreen> {
                     backgroundColor: AppColors.surface,
                     deleteIcon: const Icon(Icons.close_rounded, size: 22),
                     deleteButtonTooltipMessage: l.removeVariety,
-                    onDeleted: () => setState(() => _varieties.remove(name)),
+                    onDeleted: () async {
+                      if (await confirmDelete(context, l.removeVarietyQuestion(name), action: l.removeVariety)) {
+                        setState(() => _varieties.remove(name));
+                      }
+                    },
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                   ),
             ]),
@@ -530,7 +534,12 @@ class _CadastralFormState extends State<_CadastralForm> {
               OutlinedButton.icon(
                 icon: const Icon(Icons.delete_outline_rounded, color: AppColors.highFg),
                 label: Text(l.removeCadastral, style: const TextStyle(color: AppColors.highFg)),
-                onPressed: () => Navigator.of(context).pop(const _CadastralResult(delete: true)),
+                onPressed: () async {
+                  final nav = Navigator.of(context);
+                  if (await confirmDelete(context, l.removeCadastralQuestion, action: l.removeCadastral)) {
+                    nav.pop(const _CadastralResult(delete: true));
+                  }
+                },
               ),
             ],
           ],

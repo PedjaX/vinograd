@@ -574,7 +574,7 @@
       }
     }
   },
-  "phasesWhy": "Dodirnite fazu i označite dan kada je počela. Od faza zavise procena bolesti i saveti.",
+  "phasesWhy": "Novu fazu upišite u Upiši → Fenofaza. Ovde dodirnite datum da ga promenite ili obrišete. Od faza zavise procena bolesti i saveti.",
   "phaseNotMarked": "nije označeno",
   "phaseMarkedOn": "Upisano: {phase}, {date}",
   "@phaseMarkedOn": {
@@ -1282,5 +1282,61 @@
         "type": "String"
       }
     }
-  }
+  },
+  "phaseEntry": "Fenofaza",
+  "whichPhaseStarted": "Koja faza je počela?",
+  "phaseWhere": "U kom vinogradu i sorti?",
+  "phaseReplaces": "Menja se ranije upisan datum: {list}",
+  "@phaseReplaces": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "removePassageQuestion": "Ukloniti prolaz?",
+  "deleteRowsQuestion": "Obrisati izabrane redove ({rows})?",
+  "@deleteRowsQuestion": {
+    "placeholders": {
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "startOverQuestion": "Obrisati sve postavljene tačke i početi iznova?",
+  "removeItemQuestion": "Ukloniti „{name}“ iz rezervoara?",
+  "@removeItemQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeVarietyQuestion": "Ukloniti sortu „{name}“?",
+  "@removeVarietyQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeCadastralQuestion": "Ukloniti ovu katastarsku parcelu?",
+  "phaseRemoveQuestion": "Obrisati datum: {title}?",
+  "@phaseRemoveQuestion": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "plantsInRow": "Sadnice u redu (mesta)",
+  "plantsFromLength": "Računaj iz dužine reda (razmak {spacing} m)",
+  "@plantsFromLength": {
+    "placeholders": {
+      "spacing": {
+        "type": "String"
+      }
+    }
+  },
+  "plantsManualNote": "Broj sadnica je upisan ručno. Prazna mesta se oduzimaju od tog broja."
 }
