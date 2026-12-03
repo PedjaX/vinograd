@@ -8,6 +8,7 @@ import (
 	"errors"
 	"math"
 	"sort"
+	"strings"
 	"time"
 
 	"vinograd/backend/internal/i18n"
@@ -63,6 +64,39 @@ type Entry struct {
 	Target     string // target disease or pest, for protection
 	Phenophase string
 	Note       string
+
+	// Places: the varieties in the vineyards where the work was done.
+	// Empty means the whole holding (entries made before places existed).
+	Places []Place
+}
+
+// Place is one variety in one vineyard (parcel).
+type Place struct {
+	Vineyard int64  `json:"vineyard"`
+	Variety  string `json:"variety"`
+}
+
+// SamePlace compares places, ignoring the case of the variety name.
+func SamePlace(a, b Place) bool {
+	return a.Vineyard == b.Vineyard && strings.EqualFold(strings.TrimSpace(a.Variety), strings.TrimSpace(b.Variety))
+}
+
+// WithoutPlaces returns ps minus every place in drop.
+func WithoutPlaces(ps, drop []Place) []Place {
+	out := []Place{}
+	for _, p := range ps {
+		gone := false
+		for _, d := range drop {
+			if SamePlace(p, d) {
+				gone = true
+				break
+			}
+		}
+		if !gone {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // Validate checks the entry before it is saved.
@@ -75,6 +109,19 @@ func (e Entry) Validate() error {
 	}
 	if e.WaterL < 0 || e.AreaHa < 0 {
 		return errors.New("journal: invalid water or area")
+	}
+	if len(e.Places) > 200 {
+		return errors.New("journal: too many places")
+	}
+	for i, p := range e.Places {
+		if p.Vineyard <= 0 || len(p.Variety) > 80 {
+			return errors.New("journal: invalid place")
+		}
+		for _, q := range e.Places[:i] {
+			if SamePlace(p, q) {
+				return errors.New("journal: duplicate place")
+			}
+		}
 	}
 	if e.Kind == Protection && len(e.Products) == 0 {
 		return errors.New("journal: a protection entry needs at least one product")

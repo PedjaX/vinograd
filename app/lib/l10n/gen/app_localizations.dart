@@ -2873,6 +2873,126 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Redovi su obrisani'**
   String get rowsDeleted;
+
+  /// No description provided for @whereDone.
+  ///
+  /// In sr, this message translates to:
+  /// **'Gde je rađeno?'**
+  String get whereDone;
+
+  /// No description provided for @placesNone.
+  ///
+  /// In sr, this message translates to:
+  /// **'Izaberite bar jednu sortu.'**
+  String get placesNone;
+
+  /// No description provided for @wholeHolding.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ceo posed'**
+  String get wholeHolding;
+
+  /// No description provided for @allVineyards.
+  ///
+  /// In sr, this message translates to:
+  /// **'Svi vinogradi'**
+  String get allVineyards;
+
+  /// No description provided for @allVarieties.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sve sorte'**
+  String get allVarieties;
+
+  /// No description provided for @worksInVineyard.
+  ///
+  /// In sr, this message translates to:
+  /// **'Radovi u ovom vinogradu'**
+  String get worksInVineyard;
+
+  /// No description provided for @noWorksInVineyard.
+  ///
+  /// In sr, this message translates to:
+  /// **'U ovom vinogradu još nema upisanih radova.'**
+  String get noWorksInVineyard;
+
+  /// No description provided for @editEntry.
+  ///
+  /// In sr, this message translates to:
+  /// **'Izmeni'**
+  String get editEntry;
+
+  /// No description provided for @deleteEntryQuestion.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obrisati upis?'**
+  String get deleteEntryQuestion;
+
+  /// No description provided for @deleteOnlyHere.
+  ///
+  /// In sr, this message translates to:
+  /// **'Samo iz vinograda „{name}“'**
+  String deleteOnlyHere(String name);
+
+  /// No description provided for @deleteOnlyHereHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'U ostalim vinogradima upis ostaje.'**
+  String get deleteOnlyHereHint;
+
+  /// No description provided for @deleteEverywhere.
+  ///
+  /// In sr, this message translates to:
+  /// **'Svuda'**
+  String get deleteEverywhere;
+
+  /// No description provided for @deleteEverywhereHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upis se briše iz dnevnika.'**
+  String get deleteEverywhereHint;
+
+  /// No description provided for @entryDeleted.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upis je obrisan'**
+  String get entryDeleted;
+
+  /// No description provided for @phasesByVariety.
+  ///
+  /// In sr, this message translates to:
+  /// **'Fenofaze po sortama, {year}'**
+  String phasesByVariety(String year);
+
+  /// No description provided for @phaseNotMarkedShort.
+  ///
+  /// In sr, this message translates to:
+  /// **'+ datum'**
+  String get phaseNotMarkedShort;
+
+  /// No description provided for @fixInVineyard.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ispravi u podacima vinograda'**
+  String get fixInVineyard;
+
+  /// No description provided for @adviceByVariety.
+  ///
+  /// In sr, this message translates to:
+  /// **'Po sortama'**
+  String get adviceByVariety;
+
+  /// No description provided for @protectedUntilShort.
+  ///
+  /// In sr, this message translates to:
+  /// **'zaštićeno do {date}'**
+  String protectedUntilShort(String date);
+
+  /// No description provided for @varietyPhase.
+  ///
+  /// In sr, this message translates to:
+  /// **'{variety}: {phase}'**
+  String varietyPhase(String variety, String phase);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1231,5 +1231,56 @@
   "saveBoundary": "Sačuvaj novu granicu",
   "varietiesLater": "Sorte se posle dodele na šemi, za više redova odjednom.",
   "redrawNote": "Redovi se prave ponovo; sorte i prazna mesta ostaju po rednom broju reda.",
-  "rowsDeleted": "Redovi su obrisani"
+  "rowsDeleted": "Redovi su obrisani",
+  "whereDone": "Gde je rađeno?",
+  "placesNone": "Izaberite bar jednu sortu.",
+  "wholeHolding": "Ceo posed",
+  "allVineyards": "Svi vinogradi",
+  "allVarieties": "Sve sorte",
+  "worksInVineyard": "Radovi u ovom vinogradu",
+  "noWorksInVineyard": "U ovom vinogradu još nema upisanih radova.",
+  "editEntry": "Izmeni",
+  "deleteEntryQuestion": "Obrisati upis?",
+  "deleteOnlyHere": "Samo iz vinograda „{name}“",
+  "@deleteOnlyHere": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteOnlyHereHint": "U ostalim vinogradima upis ostaje.",
+  "deleteEverywhere": "Svuda",
+  "deleteEverywhereHint": "Upis se briše iz dnevnika.",
+  "entryDeleted": "Upis je obrisan",
+  "phasesByVariety": "Fenofaze po sortama, {year}",
+  "@phasesByVariety": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "phaseNotMarkedShort": "+ datum",
+  "fixInVineyard": "Ispravi u podacima vinograda",
+  "adviceByVariety": "Po sortama",
+  "protectedUntilShort": "zaštićeno do {date}",
+  "@protectedUntilShort": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "varietyPhase": "{variety}: {phase}",
+  "@varietyPhase": {
+    "placeholders": {
+      "variety": {
+        "type": "String"
+      },
+      "phase": {
+        "type": "String"
+      }
+    }
+  }
 }

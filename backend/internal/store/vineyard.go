@@ -329,6 +329,20 @@ FROM parcels WHERE id = $1 AND vineyard_id = $2 FOR UPDATE`, id, vineyardID).Sca
 				}
 			}
 		}
+		// Work done only in the deleted parcel goes with it; other entries no
+		// longer name its varieties.
+		if _, err := tx.Exec(ctx, `
+DELETE FROM journal_entries j
+WHERE j.parcel_id IN (SELECT id FROM parcels WHERE vineyard_id = $2) AND jsonb_array_length(j.places) > 0
+  AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(j.places) x WHERE (x->>'vineyard')::bigint <> $1)`, id, vineyardID); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `
+UPDATE journal_entries j SET places = COALESCE((SELECT jsonb_agg(x) FROM jsonb_array_elements(j.places) x WHERE (x->>'vineyard')::bigint <> $1), '[]'::jsonb)
+WHERE j.parcel_id IN (SELECT id FROM parcels WHERE vineyard_id = $2) AND j.places @> jsonb_build_array(jsonb_build_object('vineyard', $1::bigint))`,
+			id, vineyardID); err != nil {
+			return err
+		}
 		_, err = tx.Exec(ctx, `DELETE FROM parcels WHERE id = $1 AND vineyard_id = $2`, id, vineyardID)
 		return err
 	})

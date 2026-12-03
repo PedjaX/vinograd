@@ -4,6 +4,7 @@
 //	GET    /api/today          risk assessment and what to do today (?lang=sr-Latn)
 //	GET    /api/journal        work log, newest first
 //	POST   /api/journal        add an entry
+//	PUT    /api/journal/{id}   change an entry
 //	DELETE /api/journal/{id}   remove an entry
 //	GET    /api/products       preparations library (filled with defaults the first time)
 //	POST   /api/products       add a preparation (returns the library)
@@ -48,6 +49,7 @@ type Store interface {
 	DeleteParcel(ctx context.Context, vineyardID, id int64) error
 	Journal(ctx context.Context, parcelID int64) ([]journal.Entry, error)
 	AddJournal(ctx context.Context, parcelID int64, e journal.Entry) (string, error)
+	UpdateJournal(ctx context.Context, parcelID int64, id string, e journal.Entry) error
 	DeleteJournal(ctx context.Context, parcelID int64, id string) error
 	Products(ctx context.Context, vineyardID int64) ([]journal.LibraryProduct, error)
 	SaveProduct(ctx context.Context, vineyardID int64, p journal.LibraryProduct) (int64, error)
@@ -86,6 +88,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/today", s.today)
 	mux.HandleFunc("GET /api/journal", s.listJournal)
 	mux.HandleFunc("POST /api/journal", s.addJournal)
+	mux.HandleFunc("PUT /api/journal/{id}", s.updateJournal)
 	mux.HandleFunc("DELETE /api/journal/{id}", s.deleteJournal)
 	mux.HandleFunc("GET /api/products", s.listProducts)
 	mux.HandleFunc("POST /api/products", s.saveProduct)
@@ -253,6 +256,8 @@ type EntryJSON struct {
 	AreaHa   *float64    `json:"area_ha,omitempty"` // sprayed area
 	WaterL   *float64    `json:"water_l,omitempty"` // water used in total, L
 	Products []SprayJSON `json:"products,omitempty"`
+	// Places: varieties in vineyards where the work was done; empty = whole holding.
+	Places []journal.Place `json:"places"`
 }
 
 // SprayJSON is one preparation in a spraying. The app sends the amount put in
@@ -338,7 +343,7 @@ func (s *Server) toEntry(j EntryJSON) (journal.Entry, error) {
 			return journal.Entry{}, errors.New("journal: date must be YYYY-MM-DD")
 		}
 	}
-	e := journal.Entry{Kind: journal.Kind(j.Kind), Start: t, Note: j.Note, Phenophase: j.Phase}
+	e := journal.Entry{Kind: journal.Kind(j.Kind), Start: t, Note: j.Note, Phenophase: j.Phase, Places: j.Places}
 	if j.AreaHa != nil {
 		e.AreaHa = *j.AreaHa
 	}
@@ -366,7 +371,10 @@ func (s *Server) toEntry(j EntryJSON) (journal.Entry, error) {
 }
 
 func (s *Server) fromEntry(e journal.Entry) EntryJSON {
-	j := EntryJSON{ID: e.ID, Kind: string(e.Kind), Date: e.Start.In(s.Loc).Format(time.DateOnly), Note: e.Note, Phase: e.Phenophase}
+	j := EntryJSON{ID: e.ID, Kind: string(e.Kind), Date: e.Start.In(s.Loc).Format(time.DateOnly), Note: e.Note, Phase: e.Phenophase, Places: e.Places}
+	if j.Places == nil {
+		j.Places = []journal.Place{}
+	}
 	if e.AreaHa > 0 {
 		v := r3(e.AreaHa)
 		j.AreaHa = &v
@@ -426,25 +434,53 @@ func (s *Server) listJournal(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-func (s *Server) addJournal(w http.ResponseWriter, r *http.Request) {
+// readEntry decodes and checks an entry sent by the app. The places must be
+// varieties of vineyards of this holding.
+func (s *Server) readEntry(w http.ResponseWriter, r *http.Request) (journal.Entry, store.Parcel, bool) {
 	var j EntryJSON
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&j); err != nil {
 		badRequest(w, err)
-		return
+		return journal.Entry{}, store.Parcel{}, false
 	}
 	e, err := s.toEntry(j)
 	if err != nil {
 		badRequest(w, err)
-		return
+		return e, store.Parcel{}, false
 	}
 	p, err := s.parcel(r.Context())
 	if err != nil {
 		s.fail(w, err)
-		return
+		return e, p, false
 	}
 	e.BlockID = store.ParcelBlockID(p.ID)
 	if err := e.Validate(); err != nil {
 		badRequest(w, err)
+		return e, p, false
+	}
+	if len(e.Places) > 0 {
+		v, err := s.DB.Vineyard(r.Context(), p.VineyardID)
+		if err != nil {
+			s.fail(w, err)
+			return e, p, false
+		}
+		ours := map[int64]bool{}
+		for _, x := range v.Parcels {
+			ours[x.ID] = true
+		}
+		for i, pl := range e.Places {
+			if !ours[pl.Vineyard] {
+				badRequest(w, errors.New("journal: unknown vineyard in places"))
+				return e, p, false
+			}
+			e.Places[i].Variety = strings.TrimSpace(pl.Variety)
+		}
+	}
+	return e, p, true
+}
+
+func (s *Server) addJournal(w http.ResponseWriter, r *http.Request) {
+	e, p, ok := s.readEntry(w, r)
+	if !ok {
 		return
 	}
 	id, err := s.DB.AddJournal(r.Context(), p.ID, e)
@@ -454,6 +490,25 @@ func (s *Server) addJournal(w http.ResponseWriter, r *http.Request) {
 	}
 	e.ID = id
 	writeJSON(w, http.StatusCreated, s.fromEntry(e))
+}
+
+func (s *Server) updateJournal(w http.ResponseWriter, r *http.Request) {
+	e, p, ok := s.readEntry(w, r)
+	if !ok {
+		return
+	}
+	id := r.PathValue("id")
+	err := s.DB.UpdateJournal(r.Context(), p.ID, id, e)
+	if errors.Is(err, store.ErrNotFound) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+		return
+	}
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	e.ID = id
+	writeJSON(w, http.StatusOK, s.fromEntry(e))
 }
 
 func (s *Server) deleteJournal(w http.ResponseWriter, r *http.Request) {

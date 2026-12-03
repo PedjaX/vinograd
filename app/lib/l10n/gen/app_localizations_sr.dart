@@ -1625,6 +1625,74 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get rowsDeleted => 'Redovi su obrisani';
+
+  @override
+  String get whereDone => 'Gde je rađeno?';
+
+  @override
+  String get placesNone => 'Izaberite bar jednu sortu.';
+
+  @override
+  String get wholeHolding => 'Ceo posed';
+
+  @override
+  String get allVineyards => 'Svi vinogradi';
+
+  @override
+  String get allVarieties => 'Sve sorte';
+
+  @override
+  String get worksInVineyard => 'Radovi u ovom vinogradu';
+
+  @override
+  String get noWorksInVineyard => 'U ovom vinogradu još nema upisanih radova.';
+
+  @override
+  String get editEntry => 'Izmeni';
+
+  @override
+  String get deleteEntryQuestion => 'Obrisati upis?';
+
+  @override
+  String deleteOnlyHere(String name) {
+    return 'Samo iz vinograda „$name“';
+  }
+
+  @override
+  String get deleteOnlyHereHint => 'U ostalim vinogradima upis ostaje.';
+
+  @override
+  String get deleteEverywhere => 'Svuda';
+
+  @override
+  String get deleteEverywhereHint => 'Upis se briše iz dnevnika.';
+
+  @override
+  String get entryDeleted => 'Upis je obrisan';
+
+  @override
+  String phasesByVariety(String year) {
+    return 'Fenofaze po sortama, $year';
+  }
+
+  @override
+  String get phaseNotMarkedShort => '+ datum';
+
+  @override
+  String get fixInVineyard => 'Ispravi u podacima vinograda';
+
+  @override
+  String get adviceByVariety => 'Po sortama';
+
+  @override
+  String protectedUntilShort(String date) {
+    return 'zaštićeno do $date';
+  }
+
+  @override
+  String varietyPhase(String variety, String phase) {
+    return '$variety: $phase';
+  }
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).

@@ -109,6 +109,16 @@ func (f *fakeStore) AddJournal(_ context.Context, _ int64, e journal.Entry) (str
 	f.entries = append(f.entries, e)
 	return e.ID, nil
 }
+func (f *fakeStore) UpdateJournal(_ context.Context, _ int64, id string, e journal.Entry) error {
+	for i, x := range f.entries {
+		if x.ID == id {
+			e.ID = id
+			f.entries[i] = e
+			return nil
+		}
+	}
+	return store.ErrNotFound
+}
 func (f *fakeStore) DeleteJournal(_ context.Context, _ int64, id string) error {
 	for i, e := range f.entries {
 		if e.ID == id {
@@ -470,5 +480,55 @@ func TestHargreaves(t *testing.T) {
 	et := Hargreaves(18, 32, 25, 45.1, 196)
 	if et < 5 || et > 7.5 || math.IsNaN(et) {
 		t.Fatalf("ET0 = %.2f", et)
+	}
+}
+
+// Work and phases per variety: two varieties, the spraying and the phase only on one.
+func TestPlacesPerVariety(t *testing.T) {
+	s, fs := setup(t)
+	fs.vineyard.Parcels[0].Varieties = []string{"Sremska zelenika", "Panonija"}
+	fs.vineyard.Parcels = append(fs.vineyard.Parcels, store.ParcelDetail{ID: 2, Name: "Donji", Varieties: []string{"Panonija"}})
+	h := s.Handler()
+
+	rec := do(t, h, "POST", "/api/journal", `{"kind":"zastita","date":"2026-06-05","product":"bakar","dose_kg_ha":0.5,"places":[{"vineyard":1,"variety":" Sremska zelenika "}]}`)
+	if rec.Code != 201 {
+		t.Fatalf("add: %d %s", rec.Code, rec.Body)
+	}
+	var e EntryJSON
+	json.Unmarshal(rec.Body.Bytes(), &e)
+	if len(e.Places) != 1 || e.Places[0].Variety != "Sremska zelenika" {
+		t.Fatalf("places = %+v", e.Places)
+	}
+	if rec := do(t, h, "POST", "/api/journal", `{"kind":"rezidba","date":"2026-06-05","places":[{"vineyard":9,"variety":"Panonija"}]}`); rec.Code != 400 {
+		t.Fatalf("unknown vineyard must be refused, got %d", rec.Code)
+	}
+	do(t, h, "POST", "/api/journal", `{"kind":"zapazanje","date":"2026-06-01","phase":"cvetanje","places":[{"vineyard":1,"variety":"Sremska zelenika"}]}`)
+
+	rec = do(t, h, "GET", "/api/today?lang=sr-Latn", "")
+	var td TodayJSON
+	json.Unmarshal(rec.Body.Bytes(), &td)
+	if len(td.Places) != 3 {
+		t.Fatalf("places = %+v", td.Places)
+	}
+	sz, pa := td.Places[0], td.Places[1]
+	if sz.Variety != "Sremska zelenika" || sz.Phase != "cvetanje" || sz.ProtectedUntil == nil {
+		t.Fatalf("zelenika = %+v", sz)
+	}
+	if pa.Variety != "Panonija" || pa.Phase == "cvetanje" || pa.ProtectedUntil != nil || td.Places[2].VineyardName != "Donji" {
+		t.Fatalf("panonija = %+v", pa)
+	}
+
+	// Change: the spraying was on both varieties of the first vineyard.
+	body := `{"kind":"zastita","date":"2026-06-06","product":"bakar","dose_kg_ha":0.5,"places":[{"vineyard":1,"variety":"Sremska zelenika"},{"vineyard":1,"variety":"Panonija"}]}`
+	if rec := do(t, h, "PUT", "/api/journal/"+e.ID, body); rec.Code != 200 {
+		t.Fatalf("update: %d %s", rec.Code, rec.Body)
+	}
+	if rec := do(t, h, "PUT", "/api/journal/999", body); rec.Code != 404 {
+		t.Fatalf("update missing: %d", rec.Code)
+	}
+	rec = do(t, h, "GET", "/api/today?lang=sr-Latn", "")
+	json.Unmarshal(rec.Body.Bytes(), &td)
+	if td.Places[1].ProtectedUntil == nil || *td.Places[1].ProtectedUntil != "2026-06-16" || td.Places[2].ProtectedUntil != nil {
+		t.Fatalf("after update = %+v", td.Places)
 	}
 }

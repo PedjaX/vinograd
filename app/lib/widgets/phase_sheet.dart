@@ -6,12 +6,17 @@ import '../l10n/gen/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../theme.dart';
 
-/// Oznaka fenofaze ove sezone: datum početka ili null.
-DateTime? phaseStart(List<JournalEntry> journal, String phase, int year) {
+/// Oznaka fenofaze ove sezone: datum početka ili null. Za jednu sortu
+/// ([place]) ili, bez nje, najraniji početak u posedu (sorta koja je
+/// najdalje odmakla).
+DateTime? phaseStart(List<JournalEntry> journal, String phase, int year, {Place? place}) {
+  DateTime? first;
   for (final e in journal) {
-    if (e.phase == phase && e.date.year == year) return e.date;
+    if (e.phase != phase || e.date.year != year) continue;
+    if (place != null && !e.covers(place)) continue;
+    if (first == null || e.date.isBefore(first)) first = e.date;
   }
-  return null;
+  return first;
 }
 
 /// Lista svih fenofaza ove sezone sa datumom početka; dodir otvara izbor datuma.
@@ -107,16 +112,20 @@ void showPhasePicker(BuildContext context) {
 }
 
 /// Kada je faza počela: danas, juče ili drugi dan; može i da se obriše.
-void showPhaseMarkSheet(BuildContext context, String phase) {
+void showPhaseMarkSheet(BuildContext context, String phase, {Place? place}) {
   final l = AppLocalizations.of(context);
   final repo = AppScope.of(context).repository;
   final messenger = ScaffoldMessenger.of(context);
   final now = repo.now;
   final today = DateTime(now.year, now.month, now.day);
-  final current = phaseStart(repo.journal(), phase, today.year);
+  final current = phaseStart(repo.journal(), phase, today.year, place: place);
+  final vineyard = place == null ? null : repo.holding().vineyard(place.vineyardId);
+  final title = place == null
+      ? l.phase(phase)
+      : l.varietyPhase(place.variety.isEmpty ? (vineyard?.name ?? '') : place.variety, l.phase(phase));
 
   Future<void> save(DateTime d) async {
-    await repo.markPhase(phase, d);
+    await repo.markPhase(phase, d, places: place == null ? null : [place]);
     final err = repo.takeSaveError();
     messenger.showSnackBar(
         SnackBar(content: Text(err == null ? l.phaseMarkedOn(l.phase(phase), l.dayMonth(d)) : l.notSaved(err))));
@@ -138,7 +147,7 @@ void showPhaseMarkSheet(BuildContext context, String phase) {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-              child: Text(l.phase(phase), style: Theme.of(sheet).textTheme.headlineSmall),
+              child: Text(title, style: Theme.of(sheet).textTheme.headlineSmall),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -180,7 +189,7 @@ void showPhaseMarkSheet(BuildContext context, String phase) {
                     style: Theme.of(sheet).textTheme.titleMedium?.copyWith(color: AppColors.highFg)),
                 onTap: () async {
                   Navigator.of(sheet).pop();
-                  await repo.clearPhase(phase, today.year);
+                  await repo.clearPhase(phase, today.year, place: place);
                   final err = repo.takeSaveError();
                   messenger.showSnackBar(
                       SnackBar(content: Text(err == null ? l.phaseRemoved(l.phase(phase)) : l.notSaved(err))));

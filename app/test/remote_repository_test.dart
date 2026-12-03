@@ -209,7 +209,8 @@ void main() {
     await repo.add(
         JournalEntry(kind: Kinds.protection, date: DateTime(2026, 12, 1), product: Products.copper, doseKgHa: 1.5));
     expect(repo.takeSaveError(), isNull);
-    expect(posted.single, {'kind': 'zastita', 'date': '2026-12-01', 'product': 'bakar', 'dose_kg_ha': 1.5});
+    expect(
+        posted.single, {'kind': 'zastita', 'date': '2026-12-01', 'product': 'bakar', 'dose_kg_ha': 1.5, 'places': []});
     expect(repo.journal().first.id, '2');
 
     // Prskanje: 1 kg sumpora i alge u 200 L vode na 0,5 ha.

@@ -41,11 +41,18 @@ abstract class VineyardRepository extends ChangeNotifier {
 
   Future<void> add(JournalEntry e);
 
-  /// Označi početak fenofaze (zamenjuje raniju oznaku iste faze ove godine).
-  Future<void> markPhase(String phase, DateTime date);
+  /// Sačuvaj izmenjen upis (isti broj).
+  Future<void> update(JournalEntry e);
 
-  /// Obriši oznaku fenofaze za godinu [year].
-  Future<void> clearPhase(String phase, int year);
+  /// Obriši upis.
+  Future<void> delete(JournalEntry e);
+
+  /// Označi početak fenofaze za sorte [places] (null: sve sorte u svim
+  /// vinogradima); zamenjuje raniju oznaku iste faze ove godine za te sorte.
+  Future<void> markPhase(String phase, DateTime date, {List<Place>? places});
+
+  /// Obriši oznaku fenofaze za godinu [year], za jednu sortu ili (null) svuda.
+  Future<void> clearPhase(String phase, int year, {Place? place});
 
   /// Posed sa svim vinogradima, parcelama i redovima.
   Holding holding();
@@ -71,11 +78,48 @@ abstract class VineyardRepository extends ChangeNotifier {
   Future<void> deletePreparation(int id);
 }
 
+/// Oznake fenofaze posle nove oznake za [places]: ranije oznake iste faze
+/// te godine gube ta mesta, a oznaka bez ijednog mesta nestaje. Oznaka bez
+/// mesta (stari upis) važi za sva mesta [all]. Isto radi i server.
+List<JournalEntry> trimPhaseMarks(
+    List<JournalEntry> journal, String phase, int year, List<Place> places, List<Place> all) {
+  final out = <JournalEntry>[];
+  for (final e in journal) {
+    if (e.phase != phase || e.date.year != year) {
+      out.add(e);
+      continue;
+    }
+    if (places.isEmpty) continue;
+    final had = e.places.isEmpty ? all : e.places;
+    final left = had.where((p) => !places.contains(p)).toList();
+    if (left.isEmpty) continue;
+    out.add(left.length == had.length && e.places.isNotEmpty ? e : e.withPlaces(left));
+  }
+  return out;
+}
+
 /// Primer podaci u memoriji: zamišljen dan usred sezone.
 class SampleRepository extends VineyardRepository {
-  SampleRepository({DateTime? now})
+  /// [demo]: posed sa dva vinograda i upisima po sortama (probna verzija).
+  SampleRepository({DateTime? now, bool demo = false})
       : now = now ?? kSampleNow,
         super.base() {
+    if (demo) {
+      _holding = Holding(name: _holding.name, vineyards: [
+        _holding.vineyards.single.copyWith(name: 'Gornji vinograd'),
+        Vineyard(
+          id: 2,
+          name: 'Donji vinograd',
+          rowSpacingM: 3,
+          vineSpacingM: 1,
+          varieties: const ['Panonija'],
+          rows: [for (var i = 0; i < 16; i++) const VineRow(variety: 'Panonija', lengthM: 85, orientation: 'ns')],
+        ),
+      ]);
+      _nextId = 3;
+    }
+    const sz = Place(1, 'Sremska zelenika'), pa = Place(1, 'Panonija'), dp = Place(2, 'Panonija');
+    List<Place> at(List<Place> ps) => demo ? ps : const [];
     final d = DateTime(this.now.year, this.now.month, this.now.day);
     DateTime ago(int days) => d.subtract(Duration(days: days));
     _entries.addAll([
@@ -84,31 +128,50 @@ class SampleRepository extends VineyardRepository {
         date: ago(9),
         areaHa: 0.85,
         waterL: 300,
+        places: at([sz, pa, dp]),
         items: [
           SprayItem.of(_samplePreps[3], amount: 1.2, areaHa: 0.85, waterL: 300),
           SprayItem.of(_samplePreps[8], amount: 1.7, areaHa: 0.85, waterL: 300),
         ],
       ),
-      JournalEntry(kind: Kinds.greenPruning, date: ago(13)),
+      JournalEntry(kind: Kinds.greenPruning, date: ago(13), places: at([sz, pa])),
       JournalEntry(
         kind: Kinds.protection,
         date: ago(19),
         areaHa: 0.85,
         waterL: 300,
+        places: at([sz, pa]),
         items: [
           SprayItem.of(_samplePreps[0], amount: 1.3, areaHa: 0.85, waterL: 300),
           SprayItem.of(_samplePreps[11], amount: 15, areaHa: 0.85, waterL: 300),
         ],
       ),
       JournalEntry(
-          kind: Kinds.fertilizing, date: ago(40), product: Fertilizer.manure.code, doseKgHa: 20000, nShare: 0.005),
-      JournalEntry(kind: Kinds.pruning, date: ago(110)),
+          kind: Kinds.fertilizing,
+          date: ago(40),
+          product: Fertilizer.manure.code,
+          doseKgHa: 20000,
+          nShare: 0.005,
+          places: at([sz, pa])),
+      JournalEntry(kind: Kinds.pruning, date: ago(110), places: at([sz, pa, dp])),
       // Fenofaze: korisnik označi početak u dnevniku.
-      JournalEntry(kind: Kinds.observation, date: ago(105), phase: Phases.budbreak),
-      JournalEntry(kind: Kinds.observation, date: ago(61), phase: Phases.flowering),
-      JournalEntry(kind: Kinds.observation, date: ago(46), phase: Phases.fruitSet),
-      JournalEntry(kind: Kinds.observation, date: ago(3), phase: Phases.veraison, note: 'Prve bobice menjaju boju'),
+      JournalEntry(kind: Kinds.observation, date: ago(105), phase: Phases.budbreak, places: at([sz, pa, dp])),
+      JournalEntry(kind: Kinds.observation, date: ago(61), phase: Phases.flowering, places: at([sz])),
+      JournalEntry(kind: Kinds.observation, date: ago(46), phase: Phases.fruitSet, places: at([sz])),
+      JournalEntry(
+          kind: Kinds.observation,
+          date: ago(3),
+          phase: Phases.veraison,
+          note: 'Prve bobice menjaju boju',
+          places: at([sz])),
+      if (demo) ...[
+        JournalEntry(kind: Kinds.observation, date: ago(56), phase: Phases.flowering, places: [pa, dp]),
+        JournalEntry(kind: Kinds.observation, date: ago(41), phase: Phases.fruitSet, places: [pa, dp]),
+      ],
     ]);
+    for (var i = 0; i < _entries.length; i++) {
+      _entries[i] = _numbered(_entries[i]);
+    }
     _weather = WeatherSummary.sample(this.now);
   }
 
@@ -156,7 +219,8 @@ class SampleRepository extends VineyardRepository {
     ));
     final rows = [
       for (final (i, r) in main.rows.indexed)
-        _withElevation(r.copyWith(variety: i < 20 ? 'Sremska zelenika' : 'Panonija', missing: const {6: 3, 11: 2, 24: 4}[i] ?? 0)),
+        _withElevation(
+            r.copyWith(variety: i < 20 ? 'Sremska zelenika' : 'Panonija', missing: const {6: 3, 11: 2, 24: 4}[i] ?? 0)),
     ];
     return Holding(name: 'Moj vinograd', vineyards: [main.copyWith(rows: rows)]);
   }
@@ -192,7 +256,8 @@ class SampleRepository extends VineyardRepository {
   @override
   Future<void> saveVineyard(Vineyard v) async {
     final id = v.id ?? _nextId++;
-    final saved = v.copyWith(id: () => id, varieties: v.allVarieties, rows: [for (final r in v.rows) _withElevation(r)]);
+    final saved =
+        v.copyWith(id: () => id, varieties: v.allVarieties, rows: [for (final r in v.rows) _withElevation(r)]);
     final list = [..._holding.vineyards];
     final i = list.indexWhere((x) => x.id == saved.id);
     i >= 0 ? list[i] = saved : list.add(saved);
@@ -221,8 +286,11 @@ class SampleRepository extends VineyardRepository {
   }
 
   @override
-  Future<void> clearPhase(String phase, int year) async {
-    _entries.removeWhere((e) => e.phase == phase && e.date.year == year);
+  Future<void> clearPhase(String phase, int year, {Place? place}) async {
+    final kept = trimPhaseMarks(_entries, phase, year, place == null ? const [] : [place], _holding.places);
+    _entries
+      ..clear()
+      ..addAll(kept);
     notifyListeners();
   }
 
@@ -232,16 +300,61 @@ class SampleRepository extends VineyardRepository {
     return List.unmodifiable(_entries);
   }
 
+  int _nextEntry = 1;
+
   @override
   Future<void> add(JournalEntry e) async {
-    _entries.add(e);
+    _entries.add(e.id != null ? e : _numbered(e));
+    notifyListeners();
+  }
+
+  JournalEntry _numbered(JournalEntry e) => JournalEntry(
+        id: 's${_nextEntry++}',
+        kind: e.kind,
+        date: e.date,
+        product: e.product,
+        doseKgHa: e.doseKgHa,
+        nShare: e.nShare,
+        note: e.note,
+        phase: e.phase,
+        items: e.items,
+        areaHa: e.areaHa,
+        waterL: e.waterL,
+        places: e.places,
+      );
+
+  @override
+  Future<void> update(JournalEntry e) async {
+    final i = _entries.indexWhere((x) => x.id == e.id);
+    if (i < 0) return;
+    if (e.phase != null) {
+      final others = trimPhaseMarks([
+        for (final x in _entries)
+          if (x.id != e.id) x
+      ], e.phase!, e.date.year, e.places, _holding.places);
+      _entries
+        ..clear()
+        ..addAll([...others, e]);
+    } else {
+      _entries[i] = e;
+    }
     notifyListeners();
   }
 
   @override
-  Future<void> markPhase(String phase, DateTime date) async {
-    _entries.removeWhere((e) => e.phase == phase && e.date.year == date.year);
-    await add(JournalEntry(kind: Kinds.observation, date: date, phase: phase));
+  Future<void> delete(JournalEntry e) async {
+    _entries.removeWhere((x) => x.id == e.id);
+    notifyListeners();
+  }
+
+  @override
+  Future<void> markPhase(String phase, DateTime date, {List<Place>? places}) async {
+    final ps = places ?? _holding.places;
+    final kept = trimPhaseMarks(_entries, phase, date.year, ps, _holding.places);
+    _entries
+      ..clear()
+      ..addAll(kept);
+    await add(JournalEntry(kind: Kinds.observation, date: date, phase: phase, places: ps));
   }
 
   late List<Preparation> _preps = [
@@ -347,6 +460,26 @@ class SampleRepository extends VineyardRepository {
       rainMm: rain.rainMm,
       leafWetHours: 9,
       protectedUntil: null,
+      places: [
+        for (final (i, p) in _holding.places.indexed)
+          PlaceAdvice(
+            place: p,
+            vineyardName: _holding.vineyard(p.vineyardId)?.name ?? '',
+            phase: Phases.veraison,
+            actionTitle: i == 0
+                ? Message('advice.protect_before_rain',
+                    en ? 'Spray copper before the rain on Friday' : 'Zaštititi bakrom pre kiše u petak')
+                : Message('advice.monitor', en ? 'Check the leaves after the rain' : 'Pregledati lišće posle kiše'),
+            actionReason: const Message('', ''),
+            actionKind: i == 0 ? Kinds.protection : Kinds.observation,
+            actionProduct: i == 0 ? Products.copper : null,
+            risks: [
+              DiseaseRisk('downy_mildew', i == 0 ? RiskLevel.high : RiskLevel.medium),
+              const DiseaseRisk('powdery_mildew', RiskLevel.medium),
+            ],
+            protectedUntil: i == 0 ? null : d.add(const Duration(days: 3)),
+          ),
+      ],
     );
   }
 }

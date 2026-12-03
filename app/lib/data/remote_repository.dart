@@ -158,23 +158,64 @@ class RemoteRepository extends VineyardRepository {
     notifyListeners();
   }
 
+  /// Pošalji jedan zahtev za dnevnik i osveži; na grešku ponovo učitaj sve.
+  Future<void> _write(Future<http.Response> Function() send, int ok) async {
+    try {
+      final r = await send().timeout(const Duration(seconds: 30));
+      if (r.statusCode != ok) throw ApiException.from(r);
+      await _refreshAfterWrite();
+    } catch (err) {
+      _saveError = err.toString();
+      await reload(quiet: true);
+    }
+    notifyListeners();
+  }
+
+  Future<http.Response> _put(JournalEntry e) => _client.put(base.resolve('api/journal/${e.id}'),
+      headers: {'Content-Type': 'application/json'}, body: jsonEncode(entryToJson(e)));
+
   @override
-  Future<void> markPhase(String phase, DateTime date) async {
-    _journal = _journal.where((e) => !(e.phase == phase && e.date.year == date.year)).toList();
-    await add(JournalEntry(kind: Kinds.observation, date: date, phase: phase));
+  Future<void> update(JournalEntry e) async {
+    if (e.id == null) return;
+    _journal = [
+      for (final x in _journal) x.id == e.id ? e : x,
+    ]..sort((a, b) => b.date.compareTo(a.date));
+    notifyListeners();
+    await _write(() => _put(e), 200);
   }
 
   @override
-  Future<void> clearPhase(String phase, int year) async {
-    final gone = _journal.where((e) => e.phase == phase && e.date.year == year).toList();
-    if (gone.isEmpty) return;
-    _journal = _journal.where((e) => !gone.contains(e)).toList();
+  Future<void> delete(JournalEntry e) async {
+    if (e.id == null) return;
+    _journal = _journal.where((x) => x.id != e.id).toList();
+    notifyListeners();
+    await _write(() => _client.delete(base.resolve('api/journal/${e.id}')), 204);
+  }
+
+  @override
+  Future<void> markPhase(String phase, DateTime date, {List<Place>? places}) async {
+    final all = holding().places;
+    final ps = places ?? all;
+    _journal = trimPhaseMarks(_journal, phase, date.year, ps, all);
+    await add(JournalEntry(kind: Kinds.observation, date: date, phase: phase, places: ps));
+  }
+
+  @override
+  Future<void> clearPhase(String phase, int year, {Place? place}) async {
+    final all = holding().places;
+    final before = _journal.where((e) => e.phase == phase && e.date.year == year).toList();
+    if (before.isEmpty) return;
+    _journal = trimPhaseMarks(_journal, phase, year, place == null ? const [] : [place], all);
     notifyListeners();
     try {
-      for (final e in gone) {
+      for (final e in before) {
         if (e.id == null) continue;
-        final r = await _client.delete(base.resolve('api/journal/${e.id}')).timeout(const Duration(seconds: 30));
-        if (r.statusCode != 204) throw ApiException.from(r);
+        final now = _journal.where((x) => x.id == e.id).firstOrNull;
+        if (identical(now, e)) continue;
+        final r = now == null
+            ? await _client.delete(base.resolve('api/journal/${e.id}')).timeout(const Duration(seconds: 30))
+            : await _put(now).timeout(const Duration(seconds: 30));
+        if (r.statusCode != (now == null ? 204 : 200)) throw ApiException.from(r);
       }
       await _refreshAfterWrite();
     } catch (err) {
@@ -309,7 +350,27 @@ TodayStatus todayFromJson(Map<String, dynamic> j) => TodayStatus(
       rainMm: _d(j['rain_mm']),
       leafWetHours: (j['leaf_wet_hours'] as num).toInt(),
       protectedUntil: j['protected_until'] == null ? null : _date(j['protected_until'] as String),
+      places: [for (final p in (j['places'] as List?) ?? const []) _placeAdvice(p as Map<String, dynamic>)],
     );
+
+PlaceAdvice _placeAdvice(Map<String, dynamic> j) => PlaceAdvice(
+      place: Place((j['vineyard'] as num).toInt(), j['variety'] as String? ?? ''),
+      vineyardName: j['vineyard_name'] as String? ?? '',
+      phase: j['phase'] as String? ?? '',
+      actionTitle: _msg(j['action_title']),
+      actionReason: _msg(j['action_reason']),
+      actionKind: j['action_kind'] as String,
+      actionProduct: (j['action_product'] as String?)?.isEmpty ?? true ? null : j['action_product'] as String,
+      risks: [
+        for (final r in j['risks'] as List) DiseaseRisk(r['disease'] as String, _level(r['level'] as String)),
+      ],
+      protectedUntil: j['protected_until'] == null ? null : _date(j['protected_until'] as String),
+    );
+
+List<Place> _places(Object? j) => [
+      for (final p in (j as List?) ?? const [])
+        Place(((p as Map<String, dynamic>)['vineyard'] as num).toInt(), p['variety'] as String? ?? ''),
+    ];
 
 List<String> _strings(Object? j) => [for (final v in (j as List?) ?? const []) v as String];
 
@@ -386,6 +447,7 @@ JournalEntry entryFromJson(Map<String, dynamic> j) => JournalEntry(
       areaHa: (j['area_ha'] as num?)?.toDouble(),
       waterL: (j['water_l'] as num?)?.toDouble(),
       items: [for (final i in (j['products'] as List?) ?? const []) sprayItemFromJson(i as Map<String, dynamic>)],
+      places: _places(j['places']),
     );
 
 String _ymd(DateTime d) =>
@@ -402,6 +464,9 @@ Map<String, dynamic> entryToJson(JournalEntry e) => {
       if (e.nShare != null) 'n_share': e.nShare,
       if (e.note != null) 'note': e.note,
       if (e.phase != null) 'phase': e.phase,
+      'places': [
+        for (final p in e.places) {'vineyard': p.vineyardId, 'variety': p.variety},
+      ],
     };
 
 Parcel parcelFromJson(Map<String, dynamic> j) {
