@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vinograd/app_state.dart';
@@ -210,6 +211,42 @@ void main() {
     }
     expect(find.textContaining('4 tačke, površina'), findsOneWidget);
     expect(find.textContaining('Staje '), findsOneWidget);
+  });
+
+  testWidgets('satelit na telefonu: duži dodir i malo pomeren prst postavljaju tačku', (tester) async {
+    tester.view.physicalSize = const Size(393, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final state = newState();
+    await tester.pumpWidget(VineyardApp(state: state));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vinograd'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dodaj vinograd'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Satelit'));
+    await tester.pumpAndSettle();
+    final map = tester.getRect(find.byType(FlutterMap));
+    // Prst zadržan skoro sekund.
+    var g = await tester.startGesture(map.center + const Offset(-80, -60), kind: PointerDeviceKind.touch);
+    await tester.pump(const Duration(milliseconds: 900));
+    await g.up();
+    await tester.pumpAndSettle();
+    // Prst se malo pomerio.
+    g = await tester.startGesture(map.center + const Offset(80, -60), kind: PointerDeviceKind.touch);
+    await g.moveBy(const Offset(6, 5));
+    await g.moveBy(const Offset(6, 5));
+    await g.up();
+    await tester.pumpAndSettle();
+    // Prevlačenje pomera mapu, ne postavlja tačku.
+    g = await tester.startGesture(map.center + const Offset(0, 60), kind: PointerDeviceKind.touch);
+    for (var i = 0; i < 5; i++) {
+      await g.moveBy(const Offset(15, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 tačke'), findsOneWidget);
   });
 
   testWidgets('katastarska parcela: pogrešne koordinate se ne prihvataju', (tester) async {
