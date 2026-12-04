@@ -46,6 +46,7 @@ type ForecastJSON struct {
 	TMax   float64 `json:"t_max"`
 	RainMM float64 `json:"rain_mm"`
 	WindMS float64 `json:"wind_ms"`
+	Sky    string  `json:"sky"` // clear, partly, cloudy, fog, rain, snow, storm; "" unknown
 }
 
 // StationJSON is the health of the station.
@@ -178,7 +179,7 @@ func buildWeather(now time.Time, loc *time.Location, station string, hours []mod
 	}
 
 	for _, f := range fc {
-		w.Forecast = append(w.Forecast, ForecastJSON{Date: f.Date.Format(time.DateOnly), TMin: f.TMinC, TMax: f.TMaxC, RainMM: f.RainMM, WindMS: f.WindMaxMS})
+		w.Forecast = append(w.Forecast, ForecastJSON{Date: f.Date.Format(time.DateOnly), TMin: f.TMinC, TMax: f.TMaxC, RainMM: f.RainMM, WindMS: f.WindMaxMS, Sky: string(f.Sky)})
 	}
 
 	w.Station = stationHealth(now, station, hours, lastData)

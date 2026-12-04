@@ -21,6 +21,57 @@ type Day struct {
 	TMaxC     float64
 	RainMM    float64
 	WindMaxMS float64
+	Sky       Sky // the day's dominant weather, from the WMO weather code
+}
+
+// Now is the weather at the moment (from the same request as the days).
+type Now struct {
+	Sky   Sky
+	Night bool
+}
+
+// Forecast is the answer of one request: the days and the weather now.
+type Forecast struct {
+	Days []Day
+	Now  *Now // nil when Open-Meteo did not send it
+}
+
+// Sky is what the app draws as the weather icon.
+type Sky string
+
+const (
+	Unknown Sky = ""
+	Clear   Sky = "clear"
+	Partly  Sky = "partly" // mainly clear or partly cloudy
+	Cloudy  Sky = "cloudy" // overcast
+	Fog     Sky = "fog"
+	Rain    Sky = "rain" // drizzle, rain, showers
+	Snow    Sky = "snow"
+	Storm   Sky = "storm" // thunderstorm
+)
+
+// SkyOf maps a WMO weather code (as Open-Meteo sends it) to a Sky.
+func SkyOf(code *float64) Sky {
+	if code == nil {
+		return Unknown
+	}
+	switch c := int(*code); {
+	case c == 0:
+		return Clear
+	case c == 1 || c == 2:
+		return Partly
+	case c == 3:
+		return Cloudy
+	case c == 45 || c == 48:
+		return Fog
+	case c >= 51 && c <= 67, c >= 80 && c <= 82:
+		return Rain
+	case c >= 71 && c <= 77, c == 85 || c == 86:
+		return Snow
+	case c >= 95 && c <= 99:
+		return Storm
+	}
+	return Unknown
 }
 
 // Client fetches and caches the forecast.
@@ -32,13 +83,13 @@ type Client struct {
 	mu    sync.Mutex
 	key   string
 	at    time.Time
-	cache []Day
+	cache Forecast
 }
 
 const Days = 5
 
-// Get returns the forecast from today on, in loc.
-func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) ([]Day, error) {
+// Get returns the forecast from today on, in loc, and the weather now.
+func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) (Forecast, error) {
 	key := fmt.Sprintf("%.3f,%.3f,%s", lat, lon, loc)
 	ttl := c.TTL
 	if ttl == 0 {
@@ -59,7 +110,8 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 	q := url.Values{}
 	q.Set("latitude", strconv.FormatFloat(lat, 'f', 4, 64))
 	q.Set("longitude", strconv.FormatFloat(lon, 'f', 4, 64))
-	q.Set("daily", "temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max")
+	q.Set("daily", "temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max,weather_code")
+	q.Set("current", "weather_code,is_day")
 	q.Set("wind_speed_unit", "ms")
 	q.Set("timezone", loc.String())
 	q.Set("forecast_days", strconv.Itoa(Days))
@@ -69,15 +121,15 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"?"+q.Encode(), nil)
 	if err != nil {
-		return nil, err
+		return Forecast{}, err
 	}
 	resp, err := hc.Do(req)
 	if err != nil {
-		return nil, err
+		return Forecast{}, err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("forecast: HTTP %d", resp.StatusCode)
+		return Forecast{}, fmt.Errorf("forecast: HTTP %d", resp.StatusCode)
 	}
 	var body struct {
 		Daily struct {
@@ -86,10 +138,15 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 			Max  []*float64 `json:"temperature_2m_max"`
 			Rain []*float64 `json:"precipitation_sum"`
 			Wind []*float64 `json:"wind_speed_10m_max"`
+			Code []*float64 `json:"weather_code"`
 		} `json:"daily"`
+		Current *struct {
+			Code  *float64 `json:"weather_code"`
+			IsDay *float64 `json:"is_day"`
+		} `json:"current"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-		return nil, fmt.Errorf("forecast: %w", err)
+		return Forecast{}, fmt.Errorf("forecast: %w", err)
 	}
 	d := body.Daily
 	val := func(xs []*float64, i int) float64 {
@@ -98,16 +155,23 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 		}
 		return 0
 	}
-	var out []Day
+	var out Forecast
+	if cur := body.Current; cur != nil && cur.Code != nil {
+		out.Now = &Now{Sky: SkyOf(cur.Code), Night: cur.IsDay != nil && *cur.IsDay == 0}
+	}
 	for i, ts := range d.Time {
 		t, err := time.ParseInLocation(time.DateOnly, ts, loc)
 		if err != nil {
-			return nil, fmt.Errorf("forecast: date %q: %w", ts, err)
+			return Forecast{}, fmt.Errorf("forecast: date %q: %w", ts, err)
 		}
 		if i >= len(d.Min) || d.Min[i] == nil || i >= len(d.Max) || d.Max[i] == nil {
 			continue
 		}
-		out = append(out, Day{Date: t, TMinC: *d.Min[i], TMaxC: *d.Max[i], RainMM: val(d.Rain, i), WindMaxMS: val(d.Wind, i)})
+		var code *float64
+		if i < len(d.Code) {
+			code = d.Code[i]
+		}
+		out.Days = append(out.Days, Day{Date: t, TMinC: *d.Min[i], TMaxC: *d.Max[i], RainMM: val(d.Rain, i), WindMaxMS: val(d.Wind, i), Sky: SkyOf(code)})
 	}
 	c.mu.Lock()
 	c.key, c.at, c.cache = key, time.Now(), out

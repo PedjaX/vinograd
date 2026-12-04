@@ -247,9 +247,17 @@ class TodayStatus {
     this.protectedUntil,
     this.places = const [],
     this.backup,
+    this.sky = '',
+    this.night = false,
   });
 
   final DateTime date;
+
+  /// Vreme sada: clear, partly, cloudy, fog, rain, snow, storm ('' nepoznato).
+  final String sky;
+
+  /// Sunce je zašlo (mesec umesto sunca).
+  final bool night;
   /// null: stanica nije poslala merenje u poslednjih 30 dana.
   final double? temperatureC;
   final Message actionTitle;

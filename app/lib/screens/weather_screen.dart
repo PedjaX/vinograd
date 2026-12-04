@@ -435,19 +435,14 @@ class _ForecastCard extends StatelessWidget {
                   Text(f.date == w.today ? l.today : DateFormat('EEE', l.localeName).format(f.date).replaceAll('.', ''),
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.muted)),
                   const SizedBox(height: 6),
-                  Icon(
-                    f.rainMm >= 1
-                        ? Icons.water_drop_rounded
-                        : f.tMax > kHeatC
-                            ? Icons.local_fire_department_rounded
-                            : Icons.wb_sunny_rounded,
-                    size: 28,
-                    color: f.rainMm >= 1
-                        ? const Color(0xFF2F6FA8)
-                        : f.tMax > kHeatC
-                            ? AppColors.alarm
-                            : const Color(0xFFB8860B),
-                  ),
+                  Builder(builder: (_) {
+                    // Kiša i grmljavina pre svega, pa vrućina (upozorenje), pa nebo.
+                    final sky = f.rainMm >= 1 && f.sky != 'storm' && f.sky != 'snow' ? 'rain' : f.sky;
+                    final (icon, color) = f.tMax > kHeatC && sky != 'rain' && sky != 'storm'
+                        ? (Icons.local_fire_department_rounded, AppColors.alarm)
+                        : skyIcon(sky);
+                    return Icon(icon, size: 28, color: color);
+                  }),
                   const SizedBox(height: 6),
                   Text(l.degrees(l.num0(f.tMax)),
                       style: TextStyle(

@@ -58,7 +58,7 @@ type Store interface {
 
 // Forecaster returns the forecast for a position.
 type Forecaster interface {
-	Get(ctx context.Context, lat, lon float64, loc *time.Location) ([]forecast.Day, error)
+	Get(ctx context.Context, lat, lon float64, loc *time.Location) (forecast.Forecast, error)
 }
 
 // Elevator returns the terrain elevation of [lat, lon] points.
@@ -194,15 +194,15 @@ func (s *Server) load(ctx context.Context, from time.Time) (data, error) {
 	return d, nil
 }
 
-func (s *Server) forecast(ctx context.Context, p store.Parcel) []forecast.Day {
+func (s *Server) forecast(ctx context.Context, p store.Parcel) forecast.Forecast {
 	lat, lon := p.Position()
 	if s.Forecast == nil || lat == nil || lon == nil {
-		return nil
+		return forecast.Forecast{}
 	}
 	fc, err := s.Forecast.Get(ctx, *lat, *lon, s.Loc)
 	if err != nil {
 		s.logf("forecast: %v", err)
-		return nil
+		return forecast.Forecast{}
 	}
 	return fc
 }
@@ -218,7 +218,7 @@ func (s *Server) weather(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	lat, _ := d.parcel.Position()
-	writeJSON(w, http.StatusOK, buildWeather(d.now, s.Loc, d.parcel.StationID, d.hours, d.last, lat, s.forecast(r.Context(), d.parcel)))
+	writeJSON(w, http.StatusOK, buildWeather(d.now, s.Loc, d.parcel.StationID, d.hours, d.last, lat, s.forecast(r.Context(), d.parcel).Days))
 }
 
 // ---------------------------------------------------------------------------

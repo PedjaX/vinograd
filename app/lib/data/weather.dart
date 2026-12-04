@@ -63,8 +63,11 @@ class HourWeather {
 
 /// Dan iz prognoze.
 class ForecastDay {
-  const ForecastDay(this.date, this.tMin, this.tMax, this.rainMm, this.windMs);
+  const ForecastDay(this.date, this.tMin, this.tMax, this.rainMm, this.windMs, [this.sky = '']);
   final DateTime date;
+
+  /// Vreme tog dana: clear, partly, cloudy, fog, rain, snow, storm ('' nepoznato).
+  final String sky;
   final double tMin;
   final double tMax;
   final double rainMm;
@@ -457,11 +460,11 @@ class WeatherSummary {
     );
 
     final forecast = [
-      ForecastDay(today, 17, 31, 0, 1.8),
-      ForecastDay(today.add(const Duration(days: 1)), 18, 33, 0, 2.4),
-      ForecastDay(today.add(const Duration(days: 2)), 20, 36, 0, 2.0),
-      ForecastDay(today.add(const Duration(days: 3)), 19, 27, 12, 5.6),
-      ForecastDay(today.add(const Duration(days: 4)), 16, 25, 3, 4.1),
+      ForecastDay(today, 17, 31, 0, 1.8, 'clear'),
+      ForecastDay(today.add(const Duration(days: 1)), 18, 33, 0, 2.4, 'partly'),
+      ForecastDay(today.add(const Duration(days: 2)), 20, 36, 0, 2.0, 'clear'),
+      ForecastDay(today.add(const Duration(days: 3)), 19, 27, 12, 5.6, 'storm'),
+      ForecastDay(today.add(const Duration(days: 4)), 16, 25, 3, 4.1, 'rain'),
     ];
 
     return WeatherSummary(

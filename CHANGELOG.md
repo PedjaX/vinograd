@@ -1,5 +1,13 @@
 # Promene
 
+## 1.0.2 (decembar 2026)
+
+- **Ikonica vremena prikazuje stvarno stanje.** Uz trenutnu temperaturu na ekranu Danas stajalo je uvek
+  sunce, a u prognozi sunce svakog dana bez kiše. Sada ikonica sledi stanje neba iz prognoze Open-Meteo
+  (vedro, delimično oblačno, oblačno, magla, kiša, sneg, grmljavina), noću mesec, a kad stanica u vinogradu
+  izmeri kišu prikazuje se kiša. Ako stanje nije poznato, prikazuje se termometar umesto sunca.
+  Nema novih zahteva ka FieldClimate-u (stanje neba dolazi u istom zahtevu za prognozu).
+
 ## 1.0.1 (decembar 2026)
 
 - **Sakupljač poštuje dnevnu kvotu FieldClimate-a** (48 zahteva po stanici dnevno). Ranije je trošio
