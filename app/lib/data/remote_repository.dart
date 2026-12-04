@@ -338,6 +338,8 @@ RiskLevel _level(String s) => switch (s) { 'high' => RiskLevel.high, 'medium' =>
 TodayStatus todayFromJson(Map<String, dynamic> j) => TodayStatus(
       date: DateTime.parse(j['date'] as String).toLocal(),
       temperatureC: (j['temperature_c'] as num?)?.toDouble(),
+      sky: j['sky'] as String? ?? '',
+      night: j['night'] as bool? ?? false,
       actionTitle: _msg(j['action_title']),
       actionReason: _msg(j['action_reason']),
       why: [for (final m in j['why'] as List) _msg(m)],
@@ -614,7 +616,8 @@ WeatherSummary weatherFromJson(Map<String, dynamic> j) {
     ],
     forecast: [
       for (final f in j['forecast'] as List)
-        ForecastDay(_date(f['date'] as String), _d(f['t_min']), _d(f['t_max']), _d(f['rain_mm']), _d(f['wind_ms'])),
+        ForecastDay(_date(f['date'] as String), _d(f['t_min']), _d(f['t_max']), _d(f['rain_mm']), _d(f['wind_ms']),
+            f['sky'] as String? ?? ''),
     ],
     station: StationHealth(
       id: st['id'] as String,

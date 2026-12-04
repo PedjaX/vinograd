@@ -38,7 +38,10 @@ class TodayScreen extends StatelessWidget {
               Text(parcel.name, style: text.headlineMedium),
             ]),
           ),
-          const Icon(Icons.wb_sunny_outlined, size: 30, color: Color(0xFFB8860B)),
+          Builder(builder: (_) {
+            final (icon, color) = skyIcon(t.sky, night: t.night);
+            return Icon(icon, size: 30, color: color);
+          }),
           const SizedBox(width: 6),
           Text(t.temperatureC == null ? '–' : '${l.num0(t.temperatureC!)}°', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
         ]),

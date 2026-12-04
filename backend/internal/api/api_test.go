@@ -147,8 +147,8 @@ func (f *fakeStore) LastMeasurement(context.Context, string) (time.Time, error) 
 
 type fakeForecast []forecast.Day
 
-func (f fakeForecast) Get(context.Context, float64, float64, *time.Location) ([]forecast.Day, error) {
-	return f, nil
+func (f fakeForecast) Get(context.Context, float64, float64, *time.Location) (forecast.Forecast, error) {
+	return forecast.Forecast{Days: f, Now: &forecast.Now{Sky: forecast.Cloudy}}, nil
 }
 
 var loc, _ = time.LoadLocation("Europe/Belgrade")
@@ -232,6 +232,9 @@ func TestTodayAndJournal(t *testing.T) {
 	}
 	if td.RainDate == nil || *td.RainDate != "2026-06-11" || td.RainMM != 8 || td.TemperatureC == nil {
 		t.Fatalf("rain/temperature = %+v", td)
+	}
+	if td.Sky != "cloudy" || td.Night {
+		t.Fatalf("sky = %q night %v, want cloudy by day", td.Sky, td.Night)
 	}
 	if td.ActionTitle.Text == "" || td.ActionTitle.Text == td.ActionTitle.Key || len(td.Why) == 0 {
 		t.Fatalf("untranslated action: %+v", td)
@@ -530,5 +533,29 @@ func TestPlacesPerVariety(t *testing.T) {
 	json.Unmarshal(rec.Body.Bytes(), &td)
 	if td.Places[1].ProtectedUntil == nil || *td.Places[1].ProtectedUntil != "2026-06-16" || td.Places[2].ProtectedUntil != nil {
 		t.Fatalf("after update = %+v", td.Places)
+	}
+}
+
+func TestSkyNow(t *testing.T) {
+	at := time.Date(2026, 6, 10, 22, 30, 0, 0, time.UTC)
+	h := models.NaNHour(at.Add(-time.Hour).Truncate(time.Hour))
+	h.TempC, h.RainMM, h.SolarW = 15, 0, 0
+	// Open-Meteo says clear at night; the station does not contradict it.
+	if sky, night := skyNow(&forecast.Now{Sky: forecast.Clear, Night: true}, []models.Hour{h}, at); sky != "clear" || !night {
+		t.Fatalf("clear night: %q %v", sky, night)
+	}
+	// It rains at the vineyard: the station wins over a cloudy forecast.
+	wet := h
+	wet.RainMM = 1.2
+	if sky, _ := skyNow(&forecast.Now{Sky: forecast.Cloudy}, []models.Hour{wet}, at); sky != "rain" {
+		t.Fatalf("station rain: %q", sky)
+	}
+	// Without Open-Meteo: unknown sky (no made-up sun), night from radiation.
+	if sky, night := skyNow(nil, []models.Hour{h}, at); sky != "" || !night {
+		t.Fatalf("no forecast: %q %v", sky, night)
+	}
+	// Old station data is ignored.
+	if sky, _ := skyNow(&forecast.Now{Sky: forecast.Partly}, []models.Hour{wet}, at.Add(6*time.Hour)); sky != "partly" {
+		t.Fatalf("old rain: %q", sky)
 	}
 }

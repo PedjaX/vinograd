@@ -222,3 +222,19 @@ Future<bool> confirmDelete(BuildContext context, String question, {String? detai
   );
   return ok == true;
 }
+
+/// Ikonica vremena za stanje neba sa servera (clear, partly, cloudy, fog, rain,
+/// snow, storm). Nepoznato stanje: termometar, nikad izmišljeno sunce.
+(IconData, Color) skyIcon(String sky, {bool night = false}) {
+  const sun = Color(0xFFB8860B), moon = Color(0xFF5A6B8C), cloud = Color(0xFF7A8794), rain = Color(0xFF2F6FA8);
+  return switch (sky) {
+    'clear' => night ? (Icons.nightlight_round, moon) : (Icons.wb_sunny_rounded, sun),
+    'partly' => night ? (Icons.nights_stay_rounded, moon) : (Icons.wb_cloudy_rounded, cloud),
+    'cloudy' => (Icons.cloud_rounded, cloud),
+    'fog' => (Icons.foggy, cloud),
+    'rain' => (Icons.water_drop_rounded, rain),
+    'snow' => (Icons.ac_unit_rounded, rain),
+    'storm' => (Icons.thunderstorm_rounded, rain),
+    _ => (Icons.thermostat_rounded, AppColors.muted),
+  };
+}

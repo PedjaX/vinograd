@@ -425,6 +425,7 @@ class SampleRepository extends VineyardRepository {
     return TodayStatus(
       date: now,
       temperatureC: w.current.tempC,
+      sky: w.forecast.isEmpty ? '' : w.forecast.first.sky,
       actionTitle: Message('advice.protect_before_rain',
           en ? 'Spray copper before the rain on Friday' : 'Zaštititi bakrom pre kiše u petak'),
       actionReason: Message(

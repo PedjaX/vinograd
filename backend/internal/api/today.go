@@ -1,6 +1,7 @@
 package api
 
 import (
+	"math"
 	"net/http"
 	"time"
 
@@ -30,6 +31,8 @@ type TodayJSON struct {
 	Date           time.Time     `json:"date"`
 	Phase          string        `json:"phase"`
 	TemperatureC   *float64      `json:"temperature_c"`
+	Sky            string        `json:"sky"`   // weather now: clear, partly, cloudy, fog, rain, snow, storm; "" unknown
+	Night          bool          `json:"night"` // the sun is down (moon instead of sun)
 	ActionTitle    MessageJSON   `json:"action_title"`
 	ActionReason   MessageJSON   `json:"action_reason"`
 	Why            []MessageJSON `json:"why"`
@@ -147,7 +150,8 @@ func (s *Server) today(w http.ResponseWriter, r *http.Request) {
 
 // buildToday gives the advice for the whole holding, or for each place when
 // places are given (the most urgent one fills the top-level fields).
-func (s *Server) buildToday(d data, lang string, fc []forecast.Day, places ...place) TodayJSON {
+func (s *Server) buildToday(d data, lang string, f forecast.Forecast, places ...place) TodayJSON {
+	fc := f.Days
 	var out TodayJSON
 	if len(places) == 0 {
 		out = s.assessToday(d, lang, d.journal)
@@ -180,7 +184,36 @@ func (s *Server) buildToday(d data, lang string, fc []forecast.Day, places ...pl
 		ds := rain.Date.Format(time.DateOnly)
 		out.RainDate, out.RainMM = &ds, r2(rain.RainMM)
 	}
+	out.Sky, out.Night = skyNow(f.Now, d.hours, d.now)
 	return out
+}
+
+// skyNow is the weather icon next to the current temperature: Open-Meteo's
+// weather now, corrected by the station (it rains at the vineyard now). Without
+// Open-Meteo the station still tells rain, and night by the sun's radiation.
+func skyNow(now *forecast.Now, hours []models.Hour, at time.Time) (string, bool) {
+	sky, night, known := forecast.Unknown, false, false
+	if now != nil {
+		sky, night, known = now.Sky, now.Night, true
+	}
+	// The last measured hour, if it is recent.
+	for i := len(hours) - 1; i >= 0; i-- {
+		h := hours[i]
+		if !h.Measured() {
+			continue
+		}
+		if at.Sub(h.TS) > 3*time.Hour {
+			break
+		}
+		if !math.IsNaN(h.RainMM) && h.RainMM >= 0.2 && sky != forecast.Storm && sky != forecast.Snow {
+			sky = forecast.Rain
+		}
+		if !known && !math.IsNaN(h.SolarW) {
+			night = h.SolarW < 5
+		}
+		break
+	}
+	return string(sky), night
 }
 
 // assessToday runs the disease models with the journal of one place.
