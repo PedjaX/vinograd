@@ -1,5 +1,11 @@
 # Promene
 
+## 1.0.3 (decembar 2026)
+
+- **Godina sadnje vinograda.** Pri unosu novog vinograda i u podešavanjima vinograda može da se upiše
+  godina kada je vinograd zasađen (nije obavezno). Prikazuje se u podacima vinograda.
+  Migracija baze 0008 dodaje polje; postojeći vinogradi ostaju bez godine dok se ne upiše.
+
 ## 1.0.2 (decembar 2026)
 
 - **Ikonica vremena prikazuje stvarno stanje.** Uz trenutnu temperaturu na ekranu Danas stajalo je uvek

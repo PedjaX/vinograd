@@ -69,6 +69,7 @@ type ParcelDetailJSON struct {
 	Varieties       []string        `json:"varieties"`
 	Rows            []RowJSON       `json:"rows"`
 	Main            bool            `json:"main"`          // station's planting; holds the journal
+	PlantedYear     *int            `json:"planted_year"`  // year of planting, null = not entered
 	Boundary        []store.LatLon  `json:"boundary"`      // outline of the vines
 	BoundaryMode    string          `json:"boundary_mode"` // walk, satellite, manual or ""
 	RowBearingDeg   *float64        `json:"row_bearing_deg"`
@@ -138,7 +139,7 @@ func toDetailJSON(p store.ParcelDetail) ParcelDetailJSON {
 	out := ParcelDetailJSON{ID: p.ID, Name: p.Name, Cadastral: []CadastralJSON{}, RowSpacingM: p.RowSpacingM, VineSpacingM: p.VineSpacingM,
 		Varieties: p.Varieties, Rows: []RowJSON{}, Main: p.Main, Boundary: p.Boundary, BoundaryMode: p.BoundaryMode,
 		RowBearingDeg: p.RowBearingDeg, HeadlandStartM: p.HeadlandStartM, HeadlandEndM: p.HeadlandEndM,
-		PassageAtM: p.PassageAtM, PassageWidthM: p.PassageWidthM, AreaHa: math.Round(parcelArea(p)) / 10000,
+		PassageAtM: p.PassageAtM, PassageWidthM: p.PassageWidthM, PlantedYear: p.PlantedYear, AreaHa: math.Round(parcelArea(p)) / 10000,
 		CadastralAreaHa: math.Round(cadastralArea(p)) / 10000, WidthM: r2(float64(len(p.Rows)) * p.RowSpacingM), Vines: parcelVines(p)}
 	if len(p.Rows) > 0 {
 		out.AvgRowLengthM = r2(rowsLength(p) / float64(len(p.Rows)))
@@ -177,7 +178,8 @@ func validLatLon(p store.LatLon) bool {
 func fromDetailJSON(in ParcelDetailJSON) (store.ParcelDetail, error) {
 	p := store.ParcelDetail{Name: clean(in.Name), RowSpacingM: in.RowSpacingM, VineSpacingM: in.VineSpacingM,
 		Boundary: in.Boundary, BoundaryMode: in.BoundaryMode, RowBearingDeg: in.RowBearingDeg,
-		HeadlandStartM: in.HeadlandStartM, HeadlandEndM: in.HeadlandEndM, PassageAtM: in.PassageAtM, PassageWidthM: in.PassageWidthM}
+		HeadlandStartM: in.HeadlandStartM, HeadlandEndM: in.HeadlandEndM, PassageAtM: in.PassageAtM, PassageWidthM: in.PassageWidthM,
+		PlantedYear: in.PlantedYear}
 	for _, b := range in.Boundary {
 		if !validLatLon(b) {
 			return p, errors.New("parcel: boundary point out of range")
@@ -200,6 +202,8 @@ func fromDetailJSON(in ParcelDetailJSON) (store.ParcelDetail, error) {
 	switch {
 	case p.Name == "" || len(p.Name) > 100:
 		return p, errors.New("parcel: name required (up to 100 characters)")
+	case in.PlantedYear != nil && (*in.PlantedYear < 1900 || *in.PlantedYear > time.Now().Year()+1):
+		return p, errors.New("parcel: planting year out of range")
 	case in.RowSpacingM < 0 || in.RowSpacingM > 20 || in.VineSpacingM < 0 || in.VineSpacingM > 20:
 		return p, errors.New("parcel: spacing must be between 0 and 20 m")
 	case len(in.Cadastral) > 100:

@@ -43,6 +43,7 @@ type ParcelDetail struct {
 	Varieties    []string
 	Rows         []Row
 	Main         bool // the station's parcel: holds the journal
+	PlantedYear  *int // year the vines were planted, nil = not entered
 
 	// Shape of the planting (all optional).
 	Boundary       []LatLon // outline of the vines, not of the cadastral parcel
@@ -75,7 +76,7 @@ func (s *Store) Vineyard(ctx context.Context, vineyardID int64) (Vineyard, error
 	}
 	rows, err := s.DB.Query(ctx, `
 SELECT id, name, row_spacing_m, vine_spacing_m, station_id IS NOT NULL,
-       boundary, boundary_mode, row_bearing_deg, headland_start_m, headland_end_m, passage_at_m, passage_width_m
+       boundary, boundary_mode, row_bearing_deg, headland_start_m, headland_end_m, passage_at_m, passage_width_m, planted_year
 FROM parcels WHERE vineyard_id = $1 ORDER BY id`, vineyardID)
 	if err != nil {
 		return v, err
@@ -85,7 +86,7 @@ FROM parcels WHERE vineyard_id = $1 ORDER BY id`, vineyardID)
 		var spacing, vine *float64
 		var boundary []byte
 		if err := rows.Scan(&p.ID, &p.Name, &spacing, &vine, &p.Main, &boundary, &p.BoundaryMode, &p.RowBearingDeg,
-			&p.HeadlandStartM, &p.HeadlandEndM, &p.PassageAtM, &p.PassageWidthM); err != nil {
+			&p.HeadlandStartM, &p.HeadlandEndM, &p.PassageAtM, &p.PassageWidthM, &p.PlantedYear); err != nil {
 			rows.Close()
 			return v, err
 		}
@@ -222,8 +223,9 @@ WHERE id = $1 AND vineyard_id = $2`,
 		}
 		if _, err := tx.Exec(ctx, `
 UPDATE parcels SET boundary = $2, boundary_mode = $3, row_bearing_deg = $4, headland_start_m = $5, headland_end_m = $6,
-  passage_at_m = $7, passage_width_m = $8
-WHERE id = $1`, id, boundary, p.BoundaryMode, p.RowBearingDeg, p.HeadlandStartM, p.HeadlandEndM, p.PassageAtM, p.PassageWidthM); err != nil {
+  passage_at_m = $7, passage_width_m = $8, planted_year = $9
+WHERE id = $1`, id, boundary, p.BoundaryMode, p.RowBearingDeg, p.HeadlandStartM, p.HeadlandEndM, p.PassageAtM, p.PassageWidthM,
+			p.PlantedYear); err != nil {
 			return err
 		}
 

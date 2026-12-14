@@ -594,6 +594,7 @@ class Vineyard {
     this.headlandEndM = 0,
     this.passageAtM,
     this.passageWidthM,
+    this.plantedYear,
   });
 
   /// null: još nije sačuvan.
@@ -626,6 +627,9 @@ class Vineyard {
   /// Prolaz preko redova: udaljenost od početka redova i širina.
   final double? passageAtM;
   final double? passageWidthM;
+
+  /// Godina sadnje; null: nije uneta.
+  final int? plantedYear;
 
   bool get hasPassage => passageAtM != null && passageWidthM != null;
 
@@ -684,6 +688,7 @@ class Vineyard {
     double? headlandEndM,
     double? Function()? passageAtM,
     double? Function()? passageWidthM,
+    int? Function()? plantedYear,
     bool? main,
   }) =>
       Vineyard(
@@ -702,6 +707,7 @@ class Vineyard {
         headlandEndM: headlandEndM ?? this.headlandEndM,
         passageAtM: passageAtM != null ? passageAtM() : this.passageAtM,
         passageWidthM: passageWidthM != null ? passageWidthM() : this.passageWidthM,
+        plantedYear: plantedYear != null ? plantedYear() : this.plantedYear,
       );
 }
 

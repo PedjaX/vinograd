@@ -1747,6 +1747,15 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get plantsManualNote => 'Broj sadnica je upisan ručno. Prazna mesta se oduzimaju od tog broja.';
+
+  @override
+  String get plantedYear => 'Godina sadnje';
+
+  @override
+  String get plantedYearHint => 'na primer 2015';
+
+  @override
+  String get badPlantedYear => 'Upišite godinu, na primer 2015';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).

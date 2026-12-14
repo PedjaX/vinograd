@@ -41,6 +41,7 @@ class _NewVineyardScreenState extends State<NewVineyardScreen> {
   late bool _passage = widget.existing?.hasPassage ?? false;
 
   final _name = TextEditingController();
+  final _plantedYear = TextEditingController();
   final _rowSpacing = TextEditingController();
   final _vineSpacing = TextEditingController();
   final _headStart = TextEditingController();
@@ -84,7 +85,7 @@ class _NewVineyardScreenState extends State<NewVineyardScreen> {
   void dispose() {
     _gps?.cancel();
     for (final c in [
-      _name, _rowSpacing, _vineSpacing, _headStart, _headEnd, _passageAt, _passageWidth, _rowCount, _firstLen, _lastLen,
+      _name, _plantedYear, _rowSpacing, _vineSpacing, _headStart, _headEnd, _passageAt, _passageWidth, _rowCount, _firstLen, _lastLen,
     ]) {
       c.dispose();
     }
@@ -106,7 +107,8 @@ class _NewVineyardScreenState extends State<NewVineyardScreen> {
         lastLengthM: parseNumber(_lastLen.text) ?? 0,
       );
 
-  Vineyard get _base => widget.existing ?? Vineyard(name: _name.text.trim());
+  Vineyard get _base =>
+      widget.existing ?? Vineyard(name: _name.text.trim(), plantedYear: parsePlantedYear(_plantedYear.text).year);
 
   void _setMode(String m) => setState(() {
         _mode = m;
@@ -189,6 +191,7 @@ class _NewVineyardScreenState extends State<NewVineyardScreen> {
     setState(() => _tried = true);
     final layout = _layout;
     if ((widget.existing == null && _name.text.trim().isEmpty) ||
+        !parsePlantedYear(_plantedYear.text).ok ||
         !layout.ready ||
         layout.rowSpacing <= 0 ||
         layout.vineSpacing <= 0) {
@@ -257,6 +260,8 @@ class _NewVineyardScreenState extends State<NewVineyardScreen> {
                 decoration: fieldDecoration(l.vineyardName,
                     hint: l.vineyardNameHint, error: _tried && _name.text.trim().isEmpty ? l.nameRequired : null),
               ),
+              gap,
+              PlantedYearField(controller: _plantedYear, onChanged: (_) => setState(() {})),
               const SizedBox(height: 16),
             ] else ...[
               Text(l.redrawNote, style: muted),

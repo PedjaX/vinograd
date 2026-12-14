@@ -1338,5 +1338,8 @@
       }
     }
   },
-  "plantsManualNote": "Broj sadnica je upisan ručno. Prazna mesta se oduzimaju od tog broja."
+  "plantsManualNote": "Broj sadnica je upisan ručno. Prazna mesta se oduzimaju od tog broja.",
+  "plantedYear": "Godina sadnje",
+  "plantedYearHint": "na primer 2015",
+  "badPlantedYear": "Upišite godinu, na primer 2015"
 }
