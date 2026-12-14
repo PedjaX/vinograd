@@ -496,5 +496,8 @@
   "phaseRemoveQuestion": "Delete the date: {title}?",
   "plantsInRow": "Vines in the row (places)",
   "plantsFromLength": "Count from row length (spacing {spacing} m)",
-  "plantsManualNote": "The number of vines was entered by hand. Empty places are subtracted from it."
+  "plantsManualNote": "The number of vines was entered by hand. Empty places are subtracted from it.",
+  "plantedYear": "Year planted",
+  "plantedYearHint": "for example 2015",
+  "badPlantedYear": "Enter a year, for example 2015"
 }

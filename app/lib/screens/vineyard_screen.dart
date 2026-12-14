@@ -284,6 +284,7 @@ class _VineyardScreenState extends State<VineyardScreen> {
             Panel(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
               child: Column(children: [
+                if (v.plantedYear != null) _Fact(l.plantedYear, '${v.plantedYear}'),
                 _Fact(
                   l.factPlanted,
                   '${l.num2(v.areaHa)} ha'

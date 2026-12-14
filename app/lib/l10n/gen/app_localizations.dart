@@ -3077,6 +3077,24 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Broj sadnica je upisan ručno. Prazna mesta se oduzimaju od tog broja.'**
   String get plantsManualNote;
+
+  /// No description provided for @plantedYear.
+  ///
+  /// In sr, this message translates to:
+  /// **'Godina sadnje'**
+  String get plantedYear;
+
+  /// No description provided for @plantedYearHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'na primer 2015'**
+  String get plantedYearHint;
+
+  /// No description provided for @badPlantedYear.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upišite godinu, na primer 2015'**
+  String get badPlantedYear;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

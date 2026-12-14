@@ -53,6 +53,8 @@ func TestParcelAndJournal(t *testing.T) {
 	main.Boundary = []LatLon{{45.1, 19.9}, {45.101, 19.9}, {45.101, 19.901}}
 	main.BoundaryMode, main.RowBearingDeg, main.HeadlandStartM, main.HeadlandEndM = "walk", &bearing, 5, 6
 	main.PassageAtM, main.PassageWidthM = &at, &width
+	year := 2015
+	main.PlantedYear = &year
 	if _, err := s.SaveParcel(ctx, p.VineyardID, main); err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +69,8 @@ func TestParcelAndJournal(t *testing.T) {
 		len(got.Cadastral) != 2 || got.Cadastral[0].AreaM2 != 6000 || got.Cadastral[1].Lat != nil || v.Parcels[1].Main ||
 		got.Rows[0].Missing != 3 || len(got.Rows[0].Line) != 1 || got.Rows[0].Line[0][1][0] != 45.1009 || got.Rows[1].Line != nil ||
 		len(got.Boundary) != 3 || got.BoundaryMode != "walk" || *got.RowBearingDeg != 2.5 || got.HeadlandEndM != 6 ||
-		*got.PassageWidthM != 4 || v.Parcels[1].Boundary != nil || v.Parcels[1].PassageAtM != nil {
+		*got.PassageWidthM != 4 || v.Parcels[1].Boundary != nil || v.Parcels[1].PassageAtM != nil ||
+		got.PlantedYear == nil || *got.PlantedYear != 2015 || v.Parcels[1].PlantedYear != nil {
 		t.Fatalf("saved vineyard = %+v", v)
 	}
 	if p3, _ := s.EnsureParcel(ctx, "ST"); p3.ParcelLat == nil || *p3.ParcelLat != 45.1 {

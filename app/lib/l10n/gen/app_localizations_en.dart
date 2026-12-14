@@ -1742,4 +1742,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plantsManualNote => 'The number of vines was entered by hand. Empty places are subtracted from it.';
+
+  @override
+  String get plantedYear => 'Year planted';
+
+  @override
+  String get plantedYearHint => 'for example 2015';
+
+  @override
+  String get badPlantedYear => 'Enter a year, for example 2015';
 }

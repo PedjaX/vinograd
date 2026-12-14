@@ -66,6 +66,7 @@ void main() {
     final j = vineyardToJson(const Vineyard(
       id: 1,
       name: 'V',
+      plantedYear: 2015,
       rowSpacingM: 2.5,
       cadastral: [CadastralParcel(number: '12/3', areaM2: 500, lat: 45, lon: 19)],
       rows: [VineRow(variety: 'Panonija', lengthM: 10, orientation: 'ns', elevStartM: 100)],
@@ -82,6 +83,14 @@ void main() {
     expect(v.rows.single.orientation, 'ns');
     expect(v.rows.single.elevStartM, 100);
     expect(v.rows.single.vines, isNull);
+    expect(v.plantedYear, 2015);
+  });
+
+  test('godina sadnje nije obavezna, ali mora biti prava godina', () {
+    expect(parsePlantedYear('').year, isNull);
+    expect(parsePlantedYear(' 2015 ').year, 2015);
+    expect(parsePlantedYear('15').ok, isFalse);
+    expect(parsePlantedYear('${DateTime.now().year + 2}').ok, isFalse);
   });
 
   AppState newState() => AppState(repository: VineyardRepository(now: DateTime(2026, 6, 11, 8)));

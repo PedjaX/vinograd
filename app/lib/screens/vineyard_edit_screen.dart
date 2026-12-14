@@ -29,6 +29,7 @@ class _VineyardEditScreenState extends State<VineyardEditScreen> {
   late final _name = TextEditingController(text: widget.vineyard.name);
   final _rowSpacing = TextEditingController();
   final _vineSpacing = TextEditingController();
+  late final _plantedYear = TextEditingController(text: widget.vineyard.plantedYear?.toString() ?? '');
   final _newVariety = TextEditingController();
   late final List<String> _varieties = [...widget.vineyard.allVarieties];
   late List<CadastralParcel> _cadastral = [...widget.vineyard.cadastral];
@@ -48,7 +49,7 @@ class _VineyardEditScreenState extends State<VineyardEditScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _rowSpacing, _vineSpacing, _newVariety]) {
+    for (final c in [_name, _plantedYear, _rowSpacing, _vineSpacing, _newVariety]) {
       c.dispose();
     }
     super.dispose();
@@ -58,6 +59,7 @@ class _VineyardEditScreenState extends State<VineyardEditScreen> {
 
   Vineyard get _current => widget.vineyard.copyWith(
         name: _name.text.trim(),
+        plantedYear: () => parsePlantedYear(_plantedYear.text).year,
         rowSpacingM: parseNumber(_rowSpacing.text) ?? 0,
         vineSpacingM: _vineSpacingM,
         varieties: List.unmodifiable(_varieties),
@@ -95,7 +97,10 @@ class _VineyardEditScreenState extends State<VineyardEditScreen> {
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
     setState(() => _tried = true);
-    if (_name.text.trim().isEmpty || parseNumber(_rowSpacing.text) == null || parseNumber(_vineSpacing.text) == null) {
+    if (_name.text.trim().isEmpty ||
+        !parsePlantedYear(_plantedYear.text).ok ||
+        parseNumber(_rowSpacing.text) == null ||
+        parseNumber(_vineSpacing.text) == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.fixFields)));
       return;
     }
@@ -186,6 +191,8 @@ class _VineyardEditScreenState extends State<VineyardEditScreen> {
               decoration: fieldDecoration(l.vineyardName,
                   hint: l.vineyardNameHint, error: _tried && _name.text.trim().isEmpty ? l.nameRequired : null),
             ),
+            gap,
+            PlantedYearField(controller: _plantedYear, onChanged: (_) => setState(() {})),
             const SizedBox(height: 20),
             SectionLabel(l.spacingSection),
             NumberField(
