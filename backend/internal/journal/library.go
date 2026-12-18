@@ -16,10 +16,14 @@ const (
 	CatFoliar    Category = "prihrana"  // folijarna prihrana i biostimulatori: alge, aminokiseline
 	CatHomemade  Category = "domaci"    // domaći biljni preparati: kopriva, rastavić (preslica)
 	CatOtherPrep Category = "ostalo"    // okvašivači i sve ostalo
+
+	// CatFertilizer is what goes into the soil (stajnjak, kompost, pelet). It is
+	// logged as đubrenje, not as a spraying.
+	CatFertilizer Category = "djubrivo"
 )
 
 // AllCategories in the order the app shows them.
-var AllCategories = []Category{CatDisease, CatPest, CatFoliar, CatHomemade, CatOtherPrep}
+var AllCategories = []Category{CatDisease, CatPest, CatFoliar, CatHomemade, CatOtherPrep, CatFertilizer}
 
 // Diseases a preparation may be counted as protection against (models.Disease* codes).
 var AllTargets = []string{"downy_mildew", "powdery_mildew", "grey_mould"}
@@ -27,14 +31,15 @@ var AllTargets = []string{"downy_mildew", "powdery_mildew", "grey_mould"}
 // LibraryProduct is one preparation in the user's library. The numbers are
 // suggestions the entry form starts from; the grower checks them on the label.
 type LibraryProduct struct {
-	ID               int64    `json:"id"`
-	Code             string   `json:"code,omitempty"` // advice product code (bakar, sumpor, …) for built-in entries
-	Name             string   `json:"name"`
-	Category         Category `json:"category"`
-	Unit             string   `json:"unit"` // kg or L
-	ActiveSubstance  string   `json:"active_substance"`
-	CopperPct        float64  `json:"copper_pct"`        // metallic copper, % of the product
-	NPct             float64  `json:"n_pct"`             // nitrogen, % of the product
+	ID              int64    `json:"id"`
+	Code            string   `json:"code,omitempty"` // advice product code (bakar, sumpor, …) for built-in entries
+	Name            string   `json:"name"`
+	Category        Category `json:"category"`
+	Unit            string   `json:"unit"` // kg or L
+	ActiveSubstance string   `json:"active_substance"`
+	CopperPct       float64  `json:"copper_pct"` // metallic copper, % of the product
+	NPct            float64  `json:"n_pct"`      // nitrogen, % of the product
+	Nutrients
 	DoseHa           float64  `json:"dose_ha"`           // usual dose per hectare (kg or L), 0 = not given
 	ConcentrationPct float64  `json:"concentration_pct"` // usual concentration in the tank, %, 0 = not given
 	PHIDays          int      `json:"phi_days"`          // karenca
@@ -54,7 +59,9 @@ func (p *LibraryProduct) Validate() error {
 		return errors.New("product: unit must be kg or L")
 	case p.CopperPct < 0 || p.CopperPct > 100 || p.NPct < 0 || p.NPct > 100 || p.ConcentrationPct < 0 || p.ConcentrationPct > 100:
 		return errors.New("product: percentages must be between 0 and 100")
-	case p.DoseHa < 0 || p.DoseHa > 10000 || p.PHIDays < 0 || p.PHIDays > 365:
+	case !p.Nutrients.Valid():
+		return errors.New("product: percentages must be between 0 and 100")
+	case p.DoseHa < 0 || p.DoseHa > 100000 || p.PHIDays < 0 || p.PHIDays > 365:
 		return errors.New("product: invalid dose or pre-harvest interval")
 	case len(p.Recipe) > 4000 || len(p.ActiveSubstance) > 200:
 		return errors.New("product: text too long")
@@ -71,6 +78,28 @@ func (p *LibraryProduct) Validate() error {
 	}
 	p.Targets = ts
 	return nil
+}
+
+// Nutrients is the rest of a fertilizer's composition, % of the product as on
+// the label: phosphorus and potassium as oxides (P2O5, K2O), calcium and
+// magnesium as oxides (CaO, MgO), sulphur, and organic matter.
+type Nutrients struct {
+	PPct  float64 `json:"p_pct"`  // P2O5
+	KPct  float64 `json:"k_pct"`  // K2O
+	CaPct float64 `json:"ca_pct"` // CaO
+	MgPct float64 `json:"mg_pct"` // MgO
+	SPct  float64 `json:"s_pct"`  // S
+	OMPct float64 `json:"om_pct"` // organska materija
+}
+
+// Valid reports whether every share is between 0 and 100 %.
+func (n Nutrients) Valid() bool {
+	for _, x := range []float64{n.PPct, n.KPct, n.CaPct, n.MgPct, n.SPct, n.OMPct} {
+		if x < 0 || x > 100 {
+			return false
+		}
+	}
+	return true
 }
 
 // ValidCategory reports whether c is a known category.
@@ -122,4 +151,23 @@ var DefaultLibrary = []LibraryProduct{
 		Targets: []string{}, Recipe: "Primer: 150 g suve (ili 1 kg sveže) preslice potopiti u 10 L vode 24 sata, kuvati 30 minuta, ohladiti i procediti. Prskati razblaženo 1 : 5. Jača otpornost lista; ne zamenjuje bakar i sumpor kod velikog rizika."},
 	{Name: "Kopriva, macerat", Category: CatHomemade, Unit: "L", ActiveSubstance: "Urtica dioica", NPct: 0.1, ConcentrationPct: 5,
 		Targets: []string{}, Recipe: "Primer: 1 kg sveže koprive (bez semena) na 10 L kišnice, 1 do 2 nedelje uz svakodnevno mešanje, dok ne prestane da peni. Procediti; na list prskati razblaženo 1 : 20."},
+}
+
+// DefaultFertilizers are the soil fertilizers a user starts with. The
+// composition is typical for organic fertilizers; it varies a lot, so the user
+// corrects it from the declaration or a lab analysis. The codes match the
+// fertilizer codes of entries logged before the library had fertilizers.
+var DefaultFertilizers = []LibraryProduct{
+	{Code: "stajnjak", Name: "Stajnjak (zgoreli)", Category: CatFertilizer, Unit: "kg", DoseHa: 20000, NPct: 0.5,
+		Nutrients: Nutrients{PPct: 0.3, KPct: 0.6, CaPct: 0.5, MgPct: 0.15, OMPct: 20}, Targets: []string{},
+		Recipe: "Tipičan sastav; zavisi od vrste stoke i zrelosti. Upišite vrednosti iz analize ako je imate."},
+	{Code: "kompost", Name: "Kompost", Category: CatFertilizer, Unit: "kg", DoseHa: 10000, NPct: 1,
+		Nutrients: Nutrients{PPct: 0.5, KPct: 0.8, CaPct: 2, MgPct: 0.3, OMPct: 30}, Targets: []string{},
+		Recipe: "Tipičan sastav zrelog komposta; proverite deklaraciju ili analizu."},
+	{Code: "kokosije_pelet", Name: "Kokošiji pelet", Category: CatFertilizer, Unit: "kg", DoseHa: 1500, NPct: 4,
+		Nutrients: Nutrients{PPct: 3, KPct: 2.5, CaPct: 8, MgPct: 0.8, OMPct: 60}, Targets: []string{},
+		Recipe: "Upišite sastav sa deklaracije na džaku."},
+	{Code: "glistenjak", Name: "Glistenjak", Category: CatFertilizer, Unit: "kg", DoseHa: 3000, NPct: 1.5,
+		Nutrients: Nutrients{PPct: 1, KPct: 1, CaPct: 2, MgPct: 0.5, OMPct: 30}, Targets: []string{},
+		Recipe: "Upišite sastav sa deklaracije."},
 }

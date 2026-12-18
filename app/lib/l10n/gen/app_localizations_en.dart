@@ -568,7 +568,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tipFruitSet => 'Until bunch closure berries are most sensitive to downy and powdery mildew.';
 
   @override
-  String get tipVeraison => 'At veraison rain matters most: heavy rain after drought splits berries and brings grey mould.';
+  String get tipVeraison =>
+      'At veraison rain matters most: heavy rain after drought splits berries and brings grey mould.';
 
   @override
   String get tipHarvest => 'Rain before harvest dilutes sugar and spreads grey mould.';
@@ -577,7 +578,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gddSection => 'Heat units (GDD)';
 
   @override
-  String get gddExplain => 'Sum of warm degrees above 10 °C since April 1. The higher it is, the further the vines are. Once history builds up, it will be compared with last year.';
+  String get gddExplain =>
+      'Sum of warm degrees above 10 °C since April 1. The higher it is, the further the vines are. Once history builds up, it will be compared with last year.';
 
   @override
   String gddTodayAdd(String value) {
@@ -687,7 +689,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colSun => 'Sun';
 
   @override
-  String get hourlyLegend => 'Humid.: air humidity in %. Dew pt.: dew point in °C. Leaf: minutes of wet leaves in the hour. Wind in m/s. Sun: radiation in W/m².';
+  String get hourlyLegend =>
+      'Humid.: air humidity in %. Dew pt.: dew point in °C. Leaf: minutes of wet leaves in the hour. Wind in m/s. Sun: radiation in W/m².';
 
   @override
   String get hourlySwipe => 'Swipe the table sideways for more columns.';
@@ -716,10 +719,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phaseShoots => 'Shoots 10 cm';
 
   @override
-  String get tipShoots => '10 cm shoots are susceptible to downy mildew: 10 mm of rain at 10 °C can start the first infection (3-10 rule).';
+  String get tipShoots =>
+      '10 cm shoots are susceptible to downy mildew: 10 mm of rain at 10 °C can start the first infection (3-10 rule).';
 
   @override
-  String get noPhasesYet => 'No stages marked this season yet. When a stage starts, mark it here or on the Vineyard screen.';
+  String get noPhasesYet =>
+      'No stages marked this season yet. When a stage starts, mark it here or on the Vineyard screen.';
 
   @override
   String phasesThisSeason(String year) {
@@ -727,7 +732,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get phasesWhy => 'Enter a new stage in Log → Growth stage. Here, tap a date to change or delete it. Disease risk and advice depend on the stages.';
+  String get phasesWhy =>
+      'Enter a new stage in Log → Growth stage. Here, tap a date to change or delete it. Disease risk and advice depend on the stages.';
 
   @override
   String get phaseNotMarked => 'not marked';
@@ -822,7 +828,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coordinates => 'Coordinates from Google Maps';
 
   @override
-  String get coordinatesHelp => 'Phone: in Google Maps, press and hold the middle of the parcel and copy the numbers from the search box. Computer: right-click the parcel, then click the numbers. Paste them here.';
+  String get coordinatesHelp =>
+      'Phone: in Google Maps, press and hold the middle of the parcel and copy the numbers from the search box. Computer: right-click the parcel, then click the numbers. Paste them here.';
 
   @override
   String get coordinatesInvalid => 'These are not coordinates. Example: 45.17950, 19.93060';
@@ -831,7 +838,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkOnMap => 'Check on the map';
 
   @override
-  String get cadastreNote => 'Parcel boundaries cannot be fetched from the cadastre yet, because RGZ offers no public service. Copy the area from the land register and the position from Google Maps.';
+  String get cadastreNote =>
+      'Parcel boundaries cannot be fetched from the cadastre yet, because RGZ offers no public service. Copy the area from the land register and the position from Google Maps.';
 
   @override
   String get renameHolding => 'Rename the holding';
@@ -952,7 +960,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cadastralSection => 'Cadastral parcels';
 
   @override
-  String get noCadastral => 'Enter the parcels the vineyard lies on, with the cadastral area, to see how much of them is planted.';
+  String get noCadastral =>
+      'Enter the parcels the vineyard lies on, with the cadastral area, to see how much of them is planted.';
 
   @override
   String get addCadastral => 'Add a cadastral parcel';
@@ -1191,7 +1200,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suggestedAmount => 'The amount is a suggestion from the product list. Check the label.';
 
   @override
-  String get noDiseaseProtection => 'This spraying does not count as disease protection (no product is marked against downy mildew, powdery mildew or grey mould).';
+  String get noDiseaseProtection =>
+      'This spraying does not count as disease protection (no product is marked against downy mildew, powdery mildew or grey mould).';
 
   @override
   String get catDisease => 'Disease protection';
@@ -1212,7 +1222,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preparationsTitle => 'Products';
 
   @override
-  String get preparationsIntro => 'Everything that goes into the sprayer: protection, foliar feeding and homemade preparations. Algae and amino acids are foliar feeding: log them in the same spraying (e.g. with copper or sulfur); their nitrogen counts as feeding. Fertilizing is for what goes into the soil.';
+  String get preparationsIntro =>
+      'Everything that goes into the sprayer: protection, foliar feeding and homemade preparations. Algae and amino acids are foliar feeding: log them in the same spraying (e.g. with copper or sulfur); their nitrogen counts as feeding. Fertilizers that go into the soil (manure, compost, pellets) are at the end of the list and are logged as fertilizing.';
 
   @override
   String get newPreparation => 'New product';
@@ -1245,7 +1256,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prepCopper => 'Copper (Cu) in the product';
 
   @override
-  String get prepCopperHelp => 'Metallic copper from the label. E.g. 50 % for copper hydroxide 50 WP; for liquids 250 g/L is 25 %. Copper per hectare is computed from this.';
+  String get prepCopperHelp =>
+      'Metallic copper from the label. E.g. 50 % for copper hydroxide 50 WP; for liquids 250 g/L is 25 %. Copper per hectare is computed from this.';
 
   @override
   String get prepN => 'Nitrogen (N) in the product';
@@ -1257,7 +1269,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prepConc => 'Usual concentration';
 
   @override
-  String get prepConcHelp => 'E.g. 1 kg in 200 L of water is 0.5 %. If set, the app suggests the amount from the water; otherwise from the dose per hectare.';
+  String get prepConcHelp =>
+      'E.g. 1 kg in 200 L of water is 0.5 %. If set, the app suggests the amount from the water; otherwise from the dose per hectare.';
 
   @override
   String get prepPhi => 'Pre-harvest interval';
@@ -1269,7 +1282,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prepTargets => 'Counts as protection against';
 
   @override
-  String get prepTargetsHelp => 'If nothing is marked (feeding, homemade preparations), spraying this product does not change the protection advice.';
+  String get prepTargetsHelp =>
+      'If nothing is marked (feeding, homemade preparations), spraying this product does not change the protection advice.';
 
   @override
   String get prepRecipe => 'Recipe or note';
@@ -1502,7 +1516,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkTipSecond => 'Now go to the end of the first row, to the last vine.';
 
   @override
-  String get walkTipMore => 'Walk along the row ends to the last row, then back along the row starts. Add a point wherever the line bends.';
+  String get walkTipMore =>
+      'Walk along the row ends to the last row, then back along the row starts. Add a point wherever the line bends.';
 
   @override
   String pointsCount(int n) {
@@ -1550,7 +1565,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get satelliteTip => 'Tap the corners of the vines on the satellite image, in order.';
 
   @override
-  String get manualTip => 'Without a boundary: enter the number of rows and the length of the first and last; the app spreads the rest evenly. You can place it on the map later.';
+  String get manualTip =>
+      'Without a boundary: enter the number of rows and the length of the first and last; the app spreads the rest evenly. You can place it on the map later.';
 
   @override
   String get rowCountField => 'Number of rows';
@@ -1562,7 +1578,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lastRowLength => 'Last row';
 
   @override
-  String get cadastralLater => 'Enter the cadastral parcel (municipality, number, area) later in the vineyard settings, for the records.';
+  String get cadastralLater =>
+      'Enter the cadastral parcel (municipality, number, area) later in the vineyard settings, for the records.';
 
   @override
   String get rowsStep => '2. Rows';
@@ -1751,4 +1768,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get badPlantedYear => 'Enter a year, for example 2015';
+
+  @override
+  String get catFertilizer => 'Fertilizers (into the soil)';
+
+  @override
+  String get newFertilizer => 'New fertilizer';
+
+  @override
+  String get editFertilizer => 'Fertilizer';
+
+  @override
+  String get fertNameHint => 'E.g. Composted manure';
+
+  @override
+  String get fertNoneYet => 'No fertilizers yet. Add the fertilizer you use.';
+
+  @override
+  String get fertEditComposition => 'Composition and details';
+
+  @override
+  String get fertHowMuch => 'How much did you put on in total?';
+
+  @override
+  String get fertAmount => 'Amount';
+
+  @override
+  String get unitTonnes => 't';
+
+  @override
+  String fertPerHa(String dose, String area) {
+    return 'That is $dose per hectare, on $area ha.';
+  }
+
+  @override
+  String get fertNoArea => 'The area is not known, so the amount per hectare is not computed.';
+
+  @override
+  String get fertAddedPerHa => 'Added per hectare';
+
+  @override
+  String get fertNoComposition => 'No composition entered. Tap “Composition and details” to enter it.';
+
+  @override
+  String get fertComposition => 'Composition, % (from the label or a lab analysis)';
+
+  @override
+  String get fertCompositionHelp =>
+      'Labels give phosphorus and potassium as P₂O₅ and K₂O, calcium and magnesium as CaO and MgO. Empty means not known.';
+
+  @override
+  String get fertUsualDose => 'Usual amount per hectare';
+
+  @override
+  String get nutN => 'Nitrogen (N)';
+
+  @override
+  String get nutP => 'Phosphorus (P₂O₅)';
+
+  @override
+  String get nutK => 'Potassium (K₂O)';
+
+  @override
+  String get nutCa => 'Calcium (CaO)';
+
+  @override
+  String get nutMg => 'Magnesium (MgO)';
+
+  @override
+  String get nutS => 'Sulphur (S)';
+
+  @override
+  String get nutOM => 'Organic matter';
+
+  @override
+  String get fertSaved => 'Fertilizer saved.';
+
+  @override
+  String get fertDelete => 'Delete fertilizer';
+
+  @override
+  String get fertDeleteHint => 'Earlier fertilizing entries stay in the log.';
 }

@@ -116,6 +116,10 @@ String entryTitle(AppLocalizations l, JournalEntry e) {
   if (e.items.length == 1 && e.items.first.code != null && e.items.first.doseHa > 0) {
     return l.doseWithUnit(l.itemName(e.items.first), l.num1(e.items.first.doseHa));
   }
+  if (e.items.length == 1 && e.items.first.isFertilizer && e.items.first.amount > 0) {
+    final i = e.items.first;
+    return '${i.name}, ${l.fertAmountText(i.amount, i.unit)}';
+  }
   if (e.items.isNotEmpty) {
     final names = e.items.map(l.itemName).toList();
     return names.length <= 3 ? names.join(' + ') : l.andMore(names.take(2).join(' + '), '${names.length - 2}');
@@ -138,6 +142,15 @@ List<String> sprayLines(AppLocalizations l, JournalEntry e) {
     out.add(l.sprayWaterLine(l.numMax(e.waterL!, 0), l.numMax(e.waterL! / area, 0), l.num2(area)));
   }
   for (final i in e.items) {
+    if (i.isFertilizer) {
+      // Đubrivo: količina je već u naslovu; ovde po hektaru i hraniva.
+      final parts = <String>[
+        if (i.doseHa > 0) '${l.fertAmountText(i.doseHa, i.unit)}/ha',
+        if (i.doseHa > 0 && l.nutrientsPerHa(i, i.doseHa).isNotEmpty) l.nutrientsPerHa(i, i.doseHa, suffix: '/ha'),
+      ];
+      if (parts.isNotEmpty) out.add(parts.join(' · '));
+      continue;
+    }
     final parts = <String>[
       if (i.amount > 0) l.amount(i.amount, i.unit),
       if (i.doseHa > 0) '${l.numMax(i.doseHa)} ${i.unit}/ha',

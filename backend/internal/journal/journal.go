@@ -38,8 +38,15 @@ type Product struct {
 	Unit        string  // "kg" or "L"
 	CopperShare float64 // share of metallic copper, 0..1 (0 if none)
 	NShare      float64 // share of nitrogen, 0..1 (0 if none)
-	Organic     bool    // allowed in organic production (from the curated product list)
-	PHIDays     int     // karenca in days
+	// Fertilizers: the rest of the composition, shares 0..1 (P and K as P2O5 and K2O).
+	PShare  float64 `json:",omitempty"`
+	KShare  float64 `json:",omitempty"`
+	CaShare float64 `json:",omitempty"`
+	MgShare float64 `json:",omitempty"`
+	SShare  float64 `json:",omitempty"`
+	OMShare float64 `json:",omitempty"`
+	Organic bool    // allowed in organic production (from the curated product list)
+	PHIDays int     // karenca in days
 
 	// From the preparations library (empty for entries made before the library):
 	// what went into the sprayer tank.
@@ -126,8 +133,13 @@ func (e Entry) Validate() error {
 		return errors.New("journal: a protection entry needs at least one product")
 	}
 	for _, p := range e.Products {
-		if p.DoseHa < 0 || p.Amount < 0 || p.ConcentrationPct < 0 || p.CopperShare < 0 || p.CopperShare > 1 || p.NShare < 0 || p.NShare > 1 {
+		if p.DoseHa < 0 || p.Amount < 0 || p.ConcentrationPct < 0 {
 			return errors.New("journal: invalid product dose or share")
+		}
+		for _, x := range []float64{p.CopperShare, p.NShare, p.PShare, p.KShare, p.CaShare, p.MgShare, p.SShare, p.OMShare} {
+			if x < 0 || x > 1 {
+				return errors.New("journal: invalid product dose or share")
+			}
 		}
 	}
 	return nil
@@ -189,9 +201,11 @@ func round1(x float64) float64 { return math.Round(x*10) / 10 }
 type Totals struct {
 	CopperKgHa   float64
 	NitrogenKgHa float64
+	P2O5KgHa     float64
+	K2OKgHa      float64
 }
 
-// YearTotals sums metallic copper and nitrogen applied per hectare in a year.
+// YearTotals sums metallic copper, nitrogen, P2O5 and K2O applied per hectare in a year.
 func YearTotals(entries []Entry, blockID string, year int) Totals {
 	var t Totals
 	for _, e := range entries {
@@ -201,6 +215,8 @@ func YearTotals(entries []Entry, blockID string, year int) Totals {
 		for _, p := range e.Products {
 			t.CopperKgHa += p.DoseHa * p.CopperShare
 			t.NitrogenKgHa += p.DoseHa * p.NShare
+			t.P2O5KgHa += p.DoseHa * p.PShare
+			t.K2OKgHa += p.DoseHa * p.KShare
 		}
 	}
 	return t

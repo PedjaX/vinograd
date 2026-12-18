@@ -2169,7 +2169,7 @@ abstract class AppLocalizations {
   /// No description provided for @preparationsIntro.
   ///
   /// In sr, this message translates to:
-  /// **'Sve što ide u prskalicu: zaštita, folijarna prihrana i domaći preparati. Alge i aminokiseline su folijarna prihrana: upisuju se u isto prskanje (npr. sa bakrom ili sumporom), a azot iz njih se računa u prihranu. Đubrenje je za ono što ide u zemlju.'**
+  /// **'Sve što ide u prskalicu: zaštita, folijarna prihrana i domaći preparati. Alge i aminokiseline su folijarna prihrana: upisuju se u isto prskanje (npr. sa bakrom ili sumporom), a azot iz njih se računa u prihranu. Đubriva koja idu u zemlju (stajnjak, kompost, pelet) su na kraju spiska i upisuju se kao đubrenje.'**
   String get preparationsIntro;
 
   /// No description provided for @newPreparation.
@@ -3095,6 +3095,162 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Upišite godinu, na primer 2015'**
   String get badPlantedYear;
+
+  /// No description provided for @catFertilizer.
+  ///
+  /// In sr, this message translates to:
+  /// **'Đubriva (u zemlju)'**
+  String get catFertilizer;
+
+  /// No description provided for @newFertilizer.
+  ///
+  /// In sr, this message translates to:
+  /// **'Novo đubrivo'**
+  String get newFertilizer;
+
+  /// No description provided for @editFertilizer.
+  ///
+  /// In sr, this message translates to:
+  /// **'Đubrivo'**
+  String get editFertilizer;
+
+  /// No description provided for @fertNameHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Npr. Kompostirani stajnjak'**
+  String get fertNameHint;
+
+  /// No description provided for @fertNoneYet.
+  ///
+  /// In sr, this message translates to:
+  /// **'Još nema upisanih đubriva. Dodajte đubrivo koje koristite.'**
+  String get fertNoneYet;
+
+  /// No description provided for @fertEditComposition.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sastav i podaci'**
+  String get fertEditComposition;
+
+  /// No description provided for @fertHowMuch.
+  ///
+  /// In sr, this message translates to:
+  /// **'Koliko ste stavili ukupno?'**
+  String get fertHowMuch;
+
+  /// No description provided for @fertAmount.
+  ///
+  /// In sr, this message translates to:
+  /// **'Količina'**
+  String get fertAmount;
+
+  /// No description provided for @unitTonnes.
+  ///
+  /// In sr, this message translates to:
+  /// **'t'**
+  String get unitTonnes;
+
+  /// No description provided for @fertPerHa.
+  ///
+  /// In sr, this message translates to:
+  /// **'To je {dose} po hektaru, na {area} ha.'**
+  String fertPerHa(String dose, String area);
+
+  /// No description provided for @fertNoArea.
+  ///
+  /// In sr, this message translates to:
+  /// **'Površina nije poznata, pa se ne računa količina po hektaru.'**
+  String get fertNoArea;
+
+  /// No description provided for @fertAddedPerHa.
+  ///
+  /// In sr, this message translates to:
+  /// **'Uneto po hektaru'**
+  String get fertAddedPerHa;
+
+  /// No description provided for @fertNoComposition.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sastav nije upisan. Dodirnite „Sastav i podaci“ da ga upišete.'**
+  String get fertNoComposition;
+
+  /// No description provided for @fertComposition.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sastav, % (sa deklaracije ili iz analize)'**
+  String get fertComposition;
+
+  /// No description provided for @fertCompositionHelp.
+  ///
+  /// In sr, this message translates to:
+  /// **'Na deklaraciji se fosfor i kalijum pišu kao P₂O₅ i K₂O, a kalcijum i magnezijum kao CaO i MgO. Prazno znači da nije poznato.'**
+  String get fertCompositionHelp;
+
+  /// No description provided for @fertUsualDose.
+  ///
+  /// In sr, this message translates to:
+  /// **'Uobičajena količina po hektaru'**
+  String get fertUsualDose;
+
+  /// No description provided for @nutN.
+  ///
+  /// In sr, this message translates to:
+  /// **'Azot (N)'**
+  String get nutN;
+
+  /// No description provided for @nutP.
+  ///
+  /// In sr, this message translates to:
+  /// **'Fosfor (P₂O₅)'**
+  String get nutP;
+
+  /// No description provided for @nutK.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kalijum (K₂O)'**
+  String get nutK;
+
+  /// No description provided for @nutCa.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kalcijum (CaO)'**
+  String get nutCa;
+
+  /// No description provided for @nutMg.
+  ///
+  /// In sr, this message translates to:
+  /// **'Magnezijum (MgO)'**
+  String get nutMg;
+
+  /// No description provided for @nutS.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sumpor (S)'**
+  String get nutS;
+
+  /// No description provided for @nutOM.
+  ///
+  /// In sr, this message translates to:
+  /// **'Organska materija'**
+  String get nutOM;
+
+  /// No description provided for @fertSaved.
+  ///
+  /// In sr, this message translates to:
+  /// **'Đubrivo je sačuvano.'**
+  String get fertSaved;
+
+  /// No description provided for @fertDelete.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obriši đubrivo'**
+  String get fertDelete;
+
+  /// No description provided for @fertDeleteHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ranija đubrenja ostaju u dnevniku.'**
+  String get fertDeleteHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
@@ -3113,27 +3269,28 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
   // Lookup logic when language+script codes are specified.
   switch (locale.languageCode) {
-    case 'sr': {
-  switch (locale.scriptCode) {
-    case 'Latn': return AppLocalizationsSrLatn();
-   }
-  break;
-   }
+    case 'sr':
+      {
+        switch (locale.scriptCode) {
+          case 'Latn':
+            return AppLocalizationsSrLatn();
+        }
+        break;
+      }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en': return AppLocalizationsEn();
-    case 'sr': return AppLocalizationsSr();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'sr':
+      return AppLocalizationsSr();
   }
 
-  throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
-  );
+  throw FlutterError('AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

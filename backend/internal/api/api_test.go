@@ -317,6 +317,58 @@ func TestSprayingTankMix(t *testing.T) {
 	}
 }
 
+func TestFertilizingWithLibrary(t *testing.T) {
+	s, fs := setup(t)
+	h := s.Handler()
+	// 500 kg of compost on a 0.25 ha vineyard: 2 t/ha.
+	body := `{"kind":"djubrenje","date":"2026-03-10","area_ha":0.25,"products":[
+		{"product_id":7,"name":"Kompostirani stajnjak","category":"djubrivo","unit":"kg","amount":500,
+		 "n_pct":0.7,"p_pct":0.4,"k_pct":0.9,"ca_pct":1,"mg_pct":0.2,"s_pct":0.1,"om_pct":25}],
+		"places":[{"vineyard":1,"variety":"Panonija"}]}`
+	rec := do(t, h, "POST", "/api/journal", body)
+	if rec.Code != 201 {
+		t.Fatalf("add: %d %s", rec.Code, rec.Body)
+	}
+	var e EntryJSON
+	json.Unmarshal(rec.Body.Bytes(), &e)
+	if len(e.Products) != 1 {
+		t.Fatalf("entry = %+v", e)
+	}
+	f := e.Products[0]
+	if f.Amount != 500 || f.DoseHa != 2000 || f.Category != "djubrivo" || f.PPct != 0.4 || f.KPct != 0.9 || f.OMPct != 25 || f.Code != "" {
+		t.Fatalf("fertilizer = %+v", f)
+	}
+	got := journal.YearTotals(fs.entries, fs.entries[0].BlockID, 2026)
+	if math.Abs(got.NitrogenKgHa-14) > 1e-9 || math.Abs(got.P2O5KgHa-8) > 1e-9 || math.Abs(got.K2OKgHa-18) > 1e-9 {
+		t.Fatalf("totals = %+v", got)
+	}
+
+	// No known area: the amount is kept, the dose stays empty.
+	rec = do(t, h, "POST", "/api/journal", `{"kind":"djubrenje","date":"2026-03-11","products":[
+		{"name":"Pepeo","category":"djubrivo","unit":"kg","amount":30,"k_pct":6}]}`)
+	if rec.Code != 201 {
+		t.Fatalf("no area: %d %s", rec.Code, rec.Body)
+	}
+	e = EntryJSON{}
+	json.Unmarshal(rec.Body.Bytes(), &e)
+	if e.Products[0].Amount != 30 || e.Products[0].DoseHa != 0 {
+		t.Fatalf("no area = %+v", e.Products[0])
+	}
+
+	// Old fertilizings keep the single product code.
+	rec = do(t, h, "POST", "/api/journal", `{"kind":"djubrenje","date":"2026-03-12","product":"stajnjak","dose_kg_ha":20000,"n_share":0.005}`)
+	e = EntryJSON{}
+	json.Unmarshal(rec.Body.Bytes(), &e)
+	if rec.Code != 201 || e.Product != "stajnjak" || len(e.Products) != 0 {
+		t.Fatalf("old style: %d %+v", rec.Code, e)
+	}
+
+	if rec := do(t, h, "POST", "/api/journal", `{"kind":"djubrenje","date":"2026-03-10","area_ha":1,"products":[
+		{"name":"X","category":"djubrivo","unit":"kg","amount":1,"k_pct":120}]}`); rec.Code != 400 {
+		t.Fatalf("K2O over 100 %%: want 400, got %d", rec.Code)
+	}
+}
+
 func TestProducts(t *testing.T) {
 	s, _ := setup(t)
 	h := s.Handler()

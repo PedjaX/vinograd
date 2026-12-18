@@ -44,6 +44,51 @@ void main() {
     expect(e.places, [pa, dp]);
   });
 
+  testWidgets('novo đubrivo sa sastavom i 500 kg samo na jednom vinogradu', (tester) async {
+    final state = await start(tester);
+    await tester.tap(find.text('Upiši'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Đubrenje'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Novo đubrivo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Organska materija'), findsOneWidget);
+    expect(find.text('Karenca'), findsNothing);
+    await tester.enterText(find.widgetWithText(TextField, 'Naziv'), 'Kompostirani stajnjak');
+    await tester.enterText(find.widgetWithText(TextField, 'Azot (N)'), '0,7');
+    await tester.enterText(find.widgetWithText(TextField, 'Fosfor (P₂O₅)'), '0,4');
+    await tester.enterText(find.widgetWithText(TextField, 'Kalijum (K₂O)'), '0,9');
+    await tester.enterText(find.widgetWithText(TextField, 'Organska materija'), '25');
+    await tester.enterText(find.widgetWithText(TextField, 'Uobičajena količina po hektaru'), '20');
+    await tester.tap(find.text('Sačuvaj'));
+    await tester.pumpAndSettle();
+    final p = state.repository.preparations().firstWhere((p) => p.name == 'Kompostirani stajnjak');
+    expect(p.category, PrepCategories.fertilizer);
+    expect(p.doseHa, 20000);
+    expect(p.kPct, 0.9);
+
+    // Nazad u đubrenju, novo đubrivo je izabrano. Samo Donji vinograd, 500 kg.
+    expect(find.text('Koliko ste stavili ukupno?'), findsOneWidget);
+    await tester.tap(find.textContaining('Gornji vinograd ('));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Količina'), '500');
+    await tester.pumpAndSettle();
+    if (find.text('kg').evaluate().isNotEmpty) await tester.tap(find.text('kg'));
+    await tester.pumpAndSettle();
+    expect(find.text('To je 1,23\u00A0t po hektaru, na 0,41 ha.'), findsOneWidget);
+    expect(find.text('N\u00A08,6\u00A0kg · P₂O₅\u00A04,9\u00A0kg · K₂O\u00A011\u00A0kg'), findsOneWidget);
+    await tester.tap(find.text('Sačuvaj'));
+    await tester.pumpAndSettle();
+
+    final e = state.repository.journal().firstWhere(
+        (e) => e.kind == Kinds.fertilizing && e.items.isNotEmpty && e.items.first.name == 'Kompostirani stajnjak');
+    expect(e.places, [dp]);
+    expect(e.items.single.amount, 500);
+    expect(e.items.single.omPct, 25);
+    expect(e.areaHa, closeTo(0.408, 1e-9));
+  });
+
   testWidgets('izbor celog vinograda i/ili pojedinih sorti', (tester) async {
     final state = await start(tester);
     await tester.tap(find.text('Upiši'));
@@ -133,6 +178,8 @@ void main() {
     await openSettings(tester, state, 1);
     await tester.scrollUntilVisible(find.text('Fenofaze po sortama, 2026'), 300,
         scrollable: find.byType(Scrollable).first);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('+ datum').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('+ datum').first);

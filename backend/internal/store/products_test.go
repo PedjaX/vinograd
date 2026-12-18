@@ -35,7 +35,8 @@ func TestProductsAndSpraying(t *testing.T) {
 	}
 
 	ps, err := s.Products(ctx, p.VineyardID)
-	if err != nil || len(ps) != len(journal.DefaultLibrary) || ps[0].Category != journal.CatDisease || ps[len(ps)-1].Category != journal.CatHomemade {
+	if err != nil || len(ps) != len(journal.DefaultLibrary)+len(journal.DefaultFertilizers) || ps[0].Category != journal.CatDisease ||
+		ps[len(ps)-1].Category != journal.CatFertilizer || ps[len(ps)-1].KPct == 0 {
 		t.Fatalf("library = %d %v", len(ps), err)
 	}
 	// Deleting all built-ins must not bring them back.
@@ -43,6 +44,31 @@ func TestProductsAndSpraying(t *testing.T) {
 		if err := s.DeleteProduct(ctx, p.VineyardID, x.ID); err != nil {
 			t.Fatal(err)
 		}
+	}
+	// A user who had the library before fertilizers existed gets only the fertilizers.
+	if _, err := s.DB.Exec(ctx, `UPDATE vineyards SET fertilizers_seeded = false WHERE id = $1`, p.VineyardID); err != nil {
+		t.Fatal(err)
+	}
+	ps, _ = s.Products(ctx, p.VineyardID)
+	if len(ps) != len(journal.DefaultFertilizers) || ps[0].Code != "glistenjak" {
+		t.Fatalf("fertilizers for old users = %+v", ps)
+	}
+	for _, x := range ps {
+		if err := s.DeleteProduct(ctx, p.VineyardID, x.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	fid, err := s.SaveProduct(ctx, p.VineyardID, journal.LibraryProduct{Name: "Kompostirani stajnjak", Category: journal.CatFertilizer, Unit: "kg",
+		NPct: 0.7, DoseHa: 25000, Nutrients: journal.Nutrients{PPct: 0.4, KPct: 0.9, OMPct: 25}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ps, _ = s.Products(ctx, p.VineyardID)
+	if len(ps) != 1 || ps[0].ID != fid || ps[0].PPct != 0.4 || ps[0].KPct != 0.9 || ps[0].OMPct != 25 || ps[0].DoseHa != 25000 {
+		t.Fatalf("fertilizer = %+v", ps)
+	}
+	if err := s.DeleteProduct(ctx, p.VineyardID, fid); err != nil {
+		t.Fatal(err)
 	}
 	id, err := s.SaveProduct(ctx, p.VineyardID, journal.LibraryProduct{Name: "Kopriva", Category: journal.CatHomemade, Unit: "L", NPct: 0.1, Recipe: "1 kg na 10 L"})
 	if err != nil {

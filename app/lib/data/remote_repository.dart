@@ -393,6 +393,12 @@ Preparation preparationFromJson(Map<String, dynamic> j) => Preparation(
       phiDays: (j['phi_days'] as num? ?? 0).toInt(),
       targets: _strings(j['targets']),
       recipe: j['recipe'] as String? ?? '',
+      pPct: _d(j['p_pct']),
+      kPct: _d(j['k_pct']),
+      caPct: _d(j['ca_pct']),
+      mgPct: _d(j['mg_pct']),
+      sPct: _d(j['s_pct']),
+      omPct: _d(j['om_pct']),
     );
 
 Map<String, dynamic> preparationToJson(Preparation p) => {
@@ -407,6 +413,12 @@ Map<String, dynamic> preparationToJson(Preparation p) => {
       'phi_days': p.phiDays,
       'targets': p.targets,
       'recipe': p.recipe,
+      'p_pct': p.pPct,
+      'k_pct': p.kPct,
+      'ca_pct': p.caPct,
+      'mg_pct': p.mgPct,
+      's_pct': p.sPct,
+      'om_pct': p.omPct,
     };
 
 SprayItem sprayItemFromJson(Map<String, dynamic> j) => SprayItem(
@@ -423,6 +435,12 @@ SprayItem sprayItemFromJson(Map<String, dynamic> j) => SprayItem(
       phiDays: (j['phi_days'] as num? ?? 0).toInt(),
       targets: _strings(j['targets']),
       activeSubstance: j['active_substance'] as String? ?? '',
+      pPct: _d(j['p_pct']),
+      kPct: _d(j['k_pct']),
+      caPct: _d(j['ca_pct']),
+      mgPct: _d(j['mg_pct']),
+      sPct: _d(j['s_pct']),
+      omPct: _d(j['om_pct']),
     );
 
 Map<String, dynamic> sprayItemToJson(SprayItem i) => {
@@ -438,6 +456,12 @@ Map<String, dynamic> sprayItemToJson(SprayItem i) => {
       // Stari upis sa šifrom (npr. „ponovi poslednje"): zaštita se čita iz šifre.
       'targets': i.code != null && i.category.isEmpty ? Products.targetsOf(i.code) : i.targets,
       'active_substance': i.activeSubstance,
+      if (i.pPct > 0) 'p_pct': i.pPct,
+      if (i.kPct > 0) 'k_pct': i.kPct,
+      if (i.caPct > 0) 'ca_pct': i.caPct,
+      if (i.mgPct > 0) 'mg_pct': i.mgPct,
+      if (i.sPct > 0) 's_pct': i.sPct,
+      if (i.omPct > 0) 'om_pct': i.omPct,
     };
 
 JournalEntry entryFromJson(Map<String, dynamic> j) => JournalEntry(

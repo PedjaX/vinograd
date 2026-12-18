@@ -906,7 +906,7 @@
   "catHomemade": "Domaći biljni preparati",
   "catOther": "Ostalo",
   "preparationsTitle": "Preparati",
-  "preparationsIntro": "Sve što ide u prskalicu: zaštita, folijarna prihrana i domaći preparati. Alge i aminokiseline su folijarna prihrana: upisuju se u isto prskanje (npr. sa bakrom ili sumporom), a azot iz njih se računa u prihranu. Đubrenje je za ono što ide u zemlju.",
+  "preparationsIntro": "Sve što ide u prskalicu: zaštita, folijarna prihrana i domaći preparati. Alge i aminokiseline su folijarna prihrana: upisuju se u isto prskanje (npr. sa bakrom ili sumporom), a azot iz njih se računa u prihranu. Đubriva koja idu u zemlju (stajnjak, kompost, pelet) su na kraju spiska i upisuju se kao đubrenje.",
   "newPreparation": "Novi preparat",
   "editPreparation": "Preparat",
   "prepName": "Naziv",
@@ -1341,5 +1341,41 @@
   "plantsManualNote": "Broj sadnica je upisan ručno. Prazna mesta se oduzimaju od tog broja.",
   "plantedYear": "Godina sadnje",
   "plantedYearHint": "na primer 2015",
-  "badPlantedYear": "Upišite godinu, na primer 2015"
+  "badPlantedYear": "Upišite godinu, na primer 2015",
+  "catFertilizer": "Đubriva (u zemlju)",
+  "newFertilizer": "Novo đubrivo",
+  "editFertilizer": "Đubrivo",
+  "fertNameHint": "Npr. Kompostirani stajnjak",
+  "fertNoneYet": "Još nema upisanih đubriva. Dodajte đubrivo koje koristite.",
+  "fertEditComposition": "Sastav i podaci",
+  "fertHowMuch": "Koliko ste stavili ukupno?",
+  "fertAmount": "Količina",
+  "unitTonnes": "t",
+  "fertPerHa": "To je {dose} po hektaru, na {area} ha.",
+  "@fertPerHa": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "fertNoArea": "Površina nije poznata, pa se ne računa količina po hektaru.",
+  "fertAddedPerHa": "Uneto po hektaru",
+  "fertNoComposition": "Sastav nije upisan. Dodirnite „Sastav i podaci“ da ga upišete.",
+  "fertComposition": "Sastav, % (sa deklaracije ili iz analize)",
+  "fertCompositionHelp": "Na deklaraciji se fosfor i kalijum pišu kao P₂O₅ i K₂O, a kalcijum i magnezijum kao CaO i MgO. Prazno znači da nije poznato.",
+  "fertUsualDose": "Uobičajena količina po hektaru",
+  "nutN": "Azot (N)",
+  "nutP": "Fosfor (P₂O₅)",
+  "nutK": "Kalijum (K₂O)",
+  "nutCa": "Kalcijum (CaO)",
+  "nutMg": "Magnezijum (MgO)",
+  "nutS": "Sumpor (S)",
+  "nutOM": "Organska materija",
+  "fertSaved": "Đubrivo je sačuvano.",
+  "fertDelete": "Obriši đubrivo",
+  "fertDeleteHint": "Ranija đubrenja ostaju u dnevniku."
 }
