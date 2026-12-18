@@ -206,7 +206,7 @@ class _SprayFormScreenState extends State<SprayFormScreen> {
           return ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
             Text(l.pickPreparation, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
-            for (final cat in PrepCategories.all)
+            for (final cat in PrepCategories.sprayable)
               if (preps.any((p) => p.category == cat)) ...[
                 Padding(
                   padding: const EdgeInsets.only(top: 12, bottom: 4),

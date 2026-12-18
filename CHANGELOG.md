@@ -1,5 +1,18 @@
 # Promene
 
+## 1.0.4 (decembar 2026)
+
+- **Đubrenje sa sopstvenim đubrivima.** U unosu đubrenja dugme „Novo đubrivo“ otvara unos đubriva
+  (npr. kompostirani stajnjak), a „Sastav i podaci“ menja sastav izabranog. Đubriva su u spisku
+  preparata kao nova vrsta „Đubriva (u zemlju)“ i ne pojavljuju se pri prskanju.
+- **Sastav đubriva**: azot (N), fosfor (P₂O₅), kalijum (K₂O), kalcijum (CaO), magnezijum (MgO),
+  sumpor (S) i organska materija, u % kao na deklaraciji ili u analizi.
+- **Količina se upisuje ukupno** za izabrane vinograde i sorte, u kg ili t (npr. 500 kg na Vinograd
+  pored kuće). Aplikacija sama računa koliko je to po hektaru i koliko je uneto N, P₂O₅, K₂O… po hektaru.
+- Postojeći korisnici dobijaju četiri početna đubriva (stajnjak, kompost, kokošiji pelet, glistenjak)
+  sa tipičnim sastavom koji treba proveriti. Raniji upisi đubrenja ostaju kakvi su bili.
+  Migracija baze 0009 dodaje polja za sastav.
+
 ## 1.0.3 (decembar 2026)
 
 - **Godina sadnje vinograda.** Pri unosu novog vinograda i u podešavanjima vinograda može da se upiše

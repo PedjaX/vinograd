@@ -225,8 +225,9 @@ func (s *Server) weather(w http.ResponseWriter, r *http.Request) {
 // Journal
 
 // EntryJSON is a journal entry as the app sees it. A spraying (kind zastita)
-// lists everything that went into the tank in Products; other kinds (đubrenje)
-// use the single Product and DoseKgHa.
+// lists everything that went into the tank in Products; a fertilizing
+// (đubrenje) lists its library fertilizers there too, with the total amount.
+// Fertilizings logged before that use the single Product and DoseKgHa.
 type EntryJSON struct {
 	ID       string      `json:"id,omitempty"`
 	Kind     string      `json:"kind"`
@@ -246,20 +247,21 @@ type EntryJSON struct {
 // SprayJSON is one preparation in a spraying. The app sends the amount put in
 // the tank(s); the server computes dose per hectare, concentration and copper.
 type SprayJSON struct {
-	ProductID        int64    `json:"product_id,omitempty"` // library id, 0 = not from the library
-	Code             string   `json:"code,omitempty"`       // old entries: bakar, sumpor, bakar_sumpor, drugo
-	Name             string   `json:"name"`
-	Category         string   `json:"category,omitempty"`
-	Unit             string   `json:"unit"`   // kg or L
-	Amount           float64  `json:"amount"` // total, in Unit
-	DoseHa           float64  `json:"dose_ha"`
-	ConcentrationPct float64  `json:"concentration_pct"`
-	CopperPct        float64  `json:"copper_pct"`
-	CopperKgHa       float64  `json:"copper_kg_ha"`
-	NPct             float64  `json:"n_pct"`
-	PHIDays          int      `json:"phi_days"`
-	Targets          []string `json:"targets"`
-	ActiveSubstance  string   `json:"active_substance,omitempty"`
+	ProductID        int64   `json:"product_id,omitempty"` // library id, 0 = not from the library
+	Code             string  `json:"code,omitempty"`       // old entries: bakar, sumpor, bakar_sumpor, drugo
+	Name             string  `json:"name"`
+	Category         string  `json:"category,omitempty"`
+	Unit             string  `json:"unit"`   // kg or L
+	Amount           float64 `json:"amount"` // total, in Unit
+	DoseHa           float64 `json:"dose_ha"`
+	ConcentrationPct float64 `json:"concentration_pct"`
+	CopperPct        float64 `json:"copper_pct"`
+	CopperKgHa       float64 `json:"copper_kg_ha"`
+	NPct             float64 `json:"n_pct"`
+	journal.Nutrients
+	PHIDays         int      `json:"phi_days"`
+	Targets         []string `json:"targets"`
+	ActiveSubstance string   `json:"active_substance,omitempty"`
 }
 
 // The app's copper products are logged as kg of copper per hectare.
@@ -272,9 +274,10 @@ func copperShare(product string) float64 {
 
 func r3(x float64) float64 { return math.Round(x*1000) / 1000 }
 
-// sprayProducts turns the tank mix into journal products: dose per hectare from
-// the amount and the sprayed area, concentration from the water.
-func sprayProducts(ps []SprayJSON, areaHa, waterL float64) ([]journal.Product, error) {
+// sprayProducts turns the tank mix (or the fertilizers) into journal products:
+// dose per hectare from the amount and the area, concentration from the water.
+// A fertilizing on a vineyard with no known area keeps the amount only.
+func sprayProducts(kind journal.Kind, ps []SprayJSON, areaHa, waterL float64) ([]journal.Product, error) {
 	var out []journal.Product
 	for _, x := range ps {
 		cat := journal.Category(x.Category)
@@ -289,7 +292,7 @@ func sprayProducts(ps []SprayJSON, areaHa, waterL float64) ([]journal.Product, e
 			return nil, errors.New("journal: unknown preparation category")
 		case x.Unit != "kg" && x.Unit != "L":
 			return nil, errors.New("journal: unit must be kg or L")
-		case x.Amount < 0 || x.DoseHa < 0 || x.CopperPct < 0 || x.CopperPct > 100 || x.NPct < 0 || x.NPct > 100 || x.PHIDays < 0:
+		case x.Amount < 0 || x.DoseHa < 0 || x.CopperPct < 0 || x.CopperPct > 100 || x.NPct < 0 || x.NPct > 100 || x.PHIDays < 0 || !x.Nutrients.Valid():
 			return nil, errors.New("journal: invalid amount or share")
 		}
 		for _, t := range x.Targets {
@@ -298,10 +301,12 @@ func sprayProducts(ps []SprayJSON, areaHa, waterL float64) ([]journal.Product, e
 			}
 		}
 		p := journal.Product{ProductID: x.ProductID, Name: name, ActiveSub: x.ActiveSubstance, Unit: x.Unit, Category: cat,
-			CopperShare: x.CopperPct / 100, NShare: x.NPct / 100, Organic: true, PHIDays: x.PHIDays, Targets: x.Targets, Amount: x.Amount}
+			CopperShare: x.CopperPct / 100, NShare: x.NPct / 100, Organic: true, PHIDays: x.PHIDays, Targets: x.Targets, Amount: x.Amount,
+			PShare: x.PPct / 100, KShare: x.KPct / 100, CaShare: x.CaPct / 100, MgShare: x.MgPct / 100, SShare: x.SPct / 100, OMShare: x.OMPct / 100}
 		switch {
 		case x.Amount > 0 && areaHa > 0:
 			p.DoseHa = x.Amount / areaHa
+		case x.Amount > 0 && kind != journal.Protection:
 		case x.Amount > 0:
 			return nil, errors.New("journal: sprayed area is required to compute the dose")
 		default: // only a dose per hectare was given
@@ -337,7 +342,7 @@ func (s *Server) toEntry(j EntryJSON) (journal.Entry, error) {
 		if len(j.Products) > 20 {
 			return e, errors.New("journal: at most 20 preparations per spraying")
 		}
-		e.Products, err = sprayProducts(j.Products, e.AreaHa, e.WaterL)
+		e.Products, err = sprayProducts(e.Kind, j.Products, e.AreaHa, e.WaterL)
 		return e, err
 	}
 	if j.Product != "" {
@@ -378,12 +383,13 @@ func (s *Server) fromEntry(e journal.Entry) EntryJSON {
 			j.NShare = &v
 		}
 	}
-	if e.Kind == journal.Protection {
+	if e.Kind == journal.Protection || len(e.Products) > 0 && e.Products[0].Category != "" {
 		for _, p := range e.Products {
 			x := SprayJSON{ProductID: p.ProductID, Name: p.Name, Category: string(p.Category), Unit: p.Unit, Amount: r3(p.Amount),
 				DoseHa: r3(p.DoseHa), ConcentrationPct: r3(p.ConcentrationPct), CopperPct: r3(p.CopperShare * 100),
 				CopperKgHa: r3(p.DoseHa * p.CopperShare), NPct: r3(p.NShare * 100), PHIDays: p.PHIDays, Targets: p.Targets,
-				ActiveSubstance: p.ActiveSub}
+				ActiveSubstance: p.ActiveSub, Nutrients: journal.Nutrients{PPct: r3(p.PShare * 100), KPct: r3(p.KShare * 100),
+					CaPct: r3(p.CaShare * 100), MgPct: r3(p.MgShare * 100), SPct: r3(p.SShare * 100), OMPct: r3(p.OMShare * 100)}}
 			if p.Category == "" { // logged before the library: the name is the app's product code
 				x.Code = p.Name
 			}

@@ -57,8 +57,33 @@ extension Labels on AppLocalizations {
         PrepCategories.pest => catPest,
         PrepCategories.foliar => catFoliar,
         PrepCategories.homemade => catHomemade,
+        PrepCategories.fertilizer => catFertilizer,
         _ => catOther,
       };
+
+  /// Naziv hraniva za polje unosa: „Fosfor (P₂O₅)".
+  String nutrient(String symbol) => switch (symbol) {
+        'N' => nutN,
+        'P₂O₅' => nutP,
+        'K₂O' => nutK,
+        'CaO' => nutCa,
+        'MgO' => nutMg,
+        'S' => nutS,
+        _ => symbol,
+      };
+
+  /// Količina đubriva: od 1000 kg u tonama.
+  String fertAmountText(double kg, String unit) {
+    if (unit == 'kg' && kg >= 1000) return '${numMax(kg / 1000)}\u00A0t';
+    return amount(kg, unit).replaceAll(' ', '\u00A0');
+  }
+
+  /// Hraniva po hektaru: „N 14 kg · P₂O₅ 8 kg · K₂O 18 kg".
+  String nutrientsPerHa(Composition c, double doseHa, {String suffix = ''}) => [
+        for (final (sym, pct) in c.nutrients)
+          if (pct > 0 && doseHa * pct / 100 >= 0.05)
+            '$sym\u00A0${numMax(doseHa * pct / 100, doseHa * pct / 100 < 10 ? 1 : 0)}\u00A0kg$suffix',
+      ].join(' · ');
 
   /// Naziv preparata u prskanju (stari upisi imaju šifru: bakar, sumpor...).
   String itemName(SprayItem i) => i.code != null ? product(i.code!) : i.name;

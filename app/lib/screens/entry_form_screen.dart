@@ -6,8 +6,10 @@ import '../l10n/gen/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/forms.dart';
 import '../widgets/place_picker.dart';
 import '../widgets/responsive.dart';
+import 'preparations_screen.dart';
 import 'spray_form_screen.dart';
 
 /// Unos jednog rada. Datum i parcelu popunjava sama aplikacija.
@@ -27,31 +29,141 @@ class EntryFormScreen extends StatefulWidget {
 
 class _EntryFormScreenState extends State<EntryFormScreen> {
   late DateTime _date = _today;
-  Fertilizer _fert = Fertilizer.manure;
-  double _tonnes = Fertilizer.manure.defaultTHa;
-  double _nPercent = Fertilizer.manure.nPercent;
   final _note = TextEditingController();
   Set<Place> _places = {};
   bool _ready = false;
+
+  // Đubrenje: đubrivo iz spiska i ukupna količina za izabrana mesta.
+  int? _fertId;
+
+  /// Đubrivo koje više nije u spisku (ispravka starog upisa).
+  Preparation? _orphan;
+  final _amount = TextEditingController();
+
+  /// Jedinica u polju za količinu: kg, t ili L.
+  String _amountUnit = 'kg';
+
+  /// Korisnik je sam upisao količinu: ne menjati je pri promeni mesta.
+  bool _amountTyped = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_ready) return;
     _ready = true;
-    final all = AppScope.of(context).repository.holding().places;
+    final repo = AppScope.of(context).repository;
+    final all = repo.holding().places;
     _places = {...all};
     final e = widget.entry;
-    if (e == null) return;
-    _date = e.date;
-    _note.text = e.note ?? '';
-    if (e.places.isNotEmpty) _places = {...e.places.where(all.contains)};
-    final f = Fertilizer.all.where((f) => f.code == e.product).firstOrNull;
-    if (f != null) {
-      _fert = f;
-      if (e.doseKgHa != null) _tonnes = e.doseKgHa! / 1000;
-      if (e.nShare != null) _nPercent = e.nShare! * 100;
+    if (e != null) {
+      _date = e.date;
+      _note.text = e.note ?? '';
+      if (e.places.isNotEmpty) _places = {...e.places.where(all.contains)};
     }
+    if (_isFertilizing) _initFertilizer(e);
+  }
+
+  List<Preparation> get _fertilizers =>
+      AppScope.of(context).repository.preparations().where((p) => p.isFertilizer).toList();
+
+  Preparation? get _fert => _fertilizers.where((p) => p.id == _fertId).firstOrNull ?? _orphan;
+
+  void _initFertilizer(JournalEntry? e) {
+    final ferts = _fertilizers;
+    if (e == null) {
+      // Predlog: đubrivo iz poslednjeg đubrenja, inače prvo iz spiska.
+      final last = AppScope.of(context)
+          .repository
+          .journal()
+          .where((x) => x.kind == Kinds.fertilizing && x.items.isNotEmpty)
+          .fold<JournalEntry?>(null, (a, x) => a == null || x.date.isAfter(a.date) ? x : a);
+      final id = last?.items.first.productId;
+      _fertId = ferts.any((p) => p.id == id) ? id : ferts.firstOrNull?.id;
+      _suggestAmount();
+      return;
+    }
+    if (e.items.isNotEmpty) {
+      final i = e.items.first;
+      final p = ferts.where((p) => p.id == i.productId).firstOrNull ?? ferts.where((p) => p.name == i.name).firstOrNull;
+      if (p != null) {
+        _fertId = p.id;
+      } else {
+        _orphan = Preparation(
+            name: i.name,
+            category: PrepCategories.fertilizer,
+            unit: i.unit,
+            nPct: i.nPct,
+            pPct: i.pPct,
+            kPct: i.kPct,
+            caPct: i.caPct,
+            mgPct: i.mgPct,
+            sPct: i.sPct,
+            omPct: i.omPct);
+      }
+      _setAmount(i.amount > 0 ? i.amount : i.doseHa * _area, i.unit);
+    } else {
+      // Upis pre spiska đubriva: šifra i doza po hektaru.
+      final p = ferts.where((p) => p.code.isNotEmpty && p.code == e.product).firstOrNull;
+      _fertId = p?.id ?? ferts.firstOrNull?.id;
+      final f = Fertilizer.all.where((f) => f.code == e.product).firstOrNull;
+      if (p == null && f != null) {
+        _orphan = Preparation(
+            name: AppLocalizations.of(context).product(f.code),
+            category: PrepCategories.fertilizer,
+            nPct: (e.nShare ?? f.nPercent / 100) * 100);
+        _fertId = null;
+      }
+      _setAmount((e.doseKgHa ?? 0) * _area, 'kg');
+    }
+    _amountTyped = true;
+  }
+
+  /// Količina u kg (ili L) iz polja; null ako nije broj.
+  double? get _amountKg {
+    final v = parseNumber(_amount.text);
+    return v == null ? null : (_amountUnit == 't' ? v * 1000 : v);
+  }
+
+  void _setAmount(double kg, String unit) {
+    final l = AppLocalizations.of(context);
+    if (unit == 'L') {
+      _amountUnit = 'L';
+    } else {
+      _amountUnit = kg >= 1000 ? 't' : 'kg';
+    }
+    _amount.text = numberText(l, _amountUnit == 't' ? kg / 1000 : kg);
+  }
+
+  /// Predlog količine iz uobičajene količine po hektaru i površine.
+  void _suggestAmount() {
+    final f = _fert;
+    if (f == null) return;
+    final kg = f.doseHa * _area;
+    _setAmount(kg >= 1000 ? (kg / 100).roundToDouble() * 100 : kg.roundToDouble(), f.unit);
+  }
+
+  Future<void> _newFertilizer() async {
+    final before = {for (final p in _fertilizers) p.id};
+    final name = await Navigator.of(context).push<String>(
+        MaterialPageRoute(builder: (_) => const PreparationEditScreen(category: PrepCategories.fertilizer)));
+    if (name == null || !mounted) return;
+    final added = _fertilizers.where((p) => !before.contains(p.id) && p.name == name).firstOrNull ??
+        _fertilizers.where((p) => !before.contains(p.id)).firstOrNull;
+    if (added == null) return;
+    setState(() {
+      _fertId = added.id;
+      _orphan = null;
+      _amountTyped = false;
+      _suggestAmount();
+    });
+  }
+
+  Future<void> _editFertilizer(Preparation p) async {
+    await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => PreparationEditScreen(preparation: p)));
+    if (!mounted) return;
+    setState(() {
+      if (!_fertilizers.any((x) => x.id == _fertId)) _fertId = _fertilizers.firstOrNull?.id;
+    });
   }
 
   /// Površina izabranih sorti (bez sorti: ceo posed).
@@ -91,20 +203,28 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   @override
   void dispose() {
     _note.dispose();
+    _amount.dispose();
     super.dispose();
   }
+
+  bool get _fertOk => _fert != null && (_amountKg ?? 0) > 0;
 
   void _save() {
     final repo = AppScope.of(context).repository;
     final note = _note.text.trim();
     final old = widget.entry;
+    final area = _area;
+    final fert = _isFertilizing ? _fert : null;
     final e = JournalEntry(
       id: old?.id,
       kind: widget.kind,
       date: _date,
-      product: _isFertilizing ? _fert.code : old?.product,
-      doseKgHa: _isFertilizing ? _tonnes * 1000 : old?.doseKgHa,
-      nShare: _isFertilizing ? _nPercent / 100 : old?.nShare,
+      product: fert != null ? null : old?.product,
+      doseKgHa: fert != null ? null : old?.doseKgHa,
+      nShare: fert != null ? null : old?.nShare,
+      items: fert != null ? [SprayItem.of(fert, amount: _amountKg!, areaHa: area, waterL: 0)] : old?.items ?? const [],
+      areaHa: fert != null ? (area > 0 ? area : null) : old?.areaHa,
+      waterL: old?.waterL,
       note: note.isEmpty ? null : note,
       phase: old?.phase,
       places: orderedPlaces(repo.holding(), _places),
@@ -115,54 +235,114 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     Navigator.of(context).pop();
   }
 
-  /// Đubrenje: vrsta organskog đubriva, količina u t/ha i azot (N).
-  List<Widget> _fertilizerSection(AppLocalizations l, Parcel parcel) {
+  /// Đubrenje, prvi deo: koje đubrivo (iz spiska, novo ili izmena sastava).
+  List<Widget> _fertilizerChoice(AppLocalizations l) {
     const muted = TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600);
-    final nKgHa = _tonnes * 1000 * _nPercent / 100;
+    final ferts = [..._fertilizers, if (_orphan != null) _orphan!];
+    final sel = _fert;
+    final summary = sel == null ? '' : preparationSummary(l, sel);
     return [
       SectionLabel(l.fertWhich),
-      TileGrid(
-        spacing: 10,
-        minHeight: 56,
-        children: [
-          for (final f in Fertilizer.all)
-            ChoiceButton(
-              label: l.product(f.code),
-              selected: _fert == f,
-              onTap: () => setState(() {
-                _fert = f;
-                _tonnes = f.defaultTHa;
-                _nPercent = f.nPercent;
-              }),
+      if (ferts.isEmpty)
+        Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(l.fertNoneYet, style: muted))
+      else
+        TileGrid(
+          spacing: 10,
+          minHeight: 56,
+          children: [
+            for (final f in ferts)
+              ChoiceButton(
+                label: f.name,
+                selected: identical(f, sel) || (f.id != null && f.id == sel?.id),
+                onTap: () => setState(() {
+                  _fertId = f.id;
+                  if (f.id != null) _orphan = null;
+                  _amountTyped = false;
+                  _suggestAmount();
+                }),
+              ),
+          ],
+        ),
+      const SizedBox(height: 10),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, kTouch)),
+          icon: const Icon(Icons.add_rounded),
+          label: Text(l.newFertilizer),
+          onPressed: _newFertilizer,
+        ),
+        if (sel?.id != null)
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, kTouch)),
+            icon: const Icon(Icons.edit_outlined),
+            label: Text(l.fertEditComposition),
+            onPressed: () => _editFertilizer(sel!),
+          ),
+      ]),
+      if (sel != null) ...[
+        const SizedBox(height: 8),
+        Text(summary.isEmpty ? l.fertNoComposition : summary, style: muted),
+      ],
+      const SizedBox(height: 20),
+    ];
+  }
+
+  /// Đubrenje, drugi deo: ukupna količina za izabrano i šta to znači po hektaru.
+  List<Widget> _fertilizerAmount(AppLocalizations l) {
+    final sel = _fert;
+    if (sel == null) return const [];
+    const muted = TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600);
+    final area = _area;
+    final kg = _amountKg ?? 0;
+    final doseHa = area > 0 ? kg / area : 0.0;
+    final perHa = l.nutrientsPerHa(sel, doseHa);
+    final liquid = sel.unit == 'L';
+    return [
+      SectionLabel(l.fertHowMuch),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: NumberField(
+            controller: _amount,
+            label: l.fertAmount,
+            suffix: _amountUnit,
+            onChanged: (_) => setState(() => _amountTyped = true),
+          ),
+        ),
+        if (!liquid) ...[
+          const SizedBox(width: 10),
+          SegmentedButton<String>(
+            showSelectedIcon: false,
+            style: SegmentedButton.styleFrom(
+              minimumSize: const Size(0, 58),
+              textStyle: const TextStyle(fontFamily: kFont, fontSize: 18, fontWeight: FontWeight.w700),
             ),
+            segments: [
+              const ButtonSegment(value: 'kg', label: Text('kg')),
+              ButtonSegment(value: 't', label: Text(l.unitTonnes)),
+            ],
+            selected: {_amountUnit},
+            // Broj u polju ostaje, menja se samo jedinica (upisano 500, izabrano kg).
+            onSelectionChanged: (s) => setState(() {
+              _amountUnit = s.first;
+              _amountTyped = true;
+            }),
+          ),
         ],
-      ),
-      const SizedBox(height: 20),
-      SectionLabel(l.howMuchTonnes),
-      ValueStepper(
-        value: l.num1(_tonnes),
-        unit: l.tPerHa,
-        onLess: _tonnes > _fert.stepTHa ? () => setState(() => _tonnes -= _fert.stepTHa) : null,
-        onMore: () => setState(() => _tonnes += _fert.stepTHa),
-      ),
-      const SizedBox(height: 8),
-      Text(l.totalForParcelTonnes(l.num2(_area), l.num1(_area * _tonnes)), style: muted),
-      const SizedBox(height: 20),
-      SectionLabel(l.nitrogenShare),
-      ValueStepper(
-        big: false,
-        value: '${l.num1(_nPercent)} %',
-        unit: 'N',
-        onLess:
-            _nPercent >= 0.1 ? () => setState(() => _nPercent = ((_nPercent - 0.1) * 10).roundToDouble() / 10) : null,
-        onMore: () => setState(() => _nPercent = ((_nPercent + 0.1) * 10).roundToDouble() / 10),
-      ),
-      const SizedBox(height: 8),
-      Text(l.nitrogenHint, style: muted),
-      const SizedBox(height: 12),
-      Panel(
-        child: Text(l.nitrogenAdded(l.num0(nKgHa)), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-      ),
+      ]),
+      if (kg > 0 || area <= 0) ...[
+        const SizedBox(height: 8),
+        Text(area > 0 ? l.fertPerHa(l.fertAmountText(doseHa, sel.unit), l.num2(area)) : l.fertNoArea, style: muted),
+      ],
+      if (area > 0 && kg > 0 && perHa.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Panel(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.fertAddedPerHa, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text(perHa, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+          ]),
+        ),
+      ],
       const SizedBox(height: 20),
     ];
   }
@@ -172,8 +352,8 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     if (widget.kind == Kinds.protection) return SprayFormScreen(product: widget.product, entry: widget.entry);
     final l = AppLocalizations.of(context);
     final repo = AppScope.of(context).repository;
-    final parcel = repo.parcel();
     final pick = repo.holding().places.length > 1;
+    final canSave = !(_places.isEmpty && pick) && (!_isFertilizing || _fertOk);
 
     return Scaffold(
       appBar: AppBar(
@@ -189,7 +369,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           children: [
-            if (_isFertilizing) ..._fertilizerSection(l, parcel),
+            if (_isFertilizing) ..._fertilizerChoice(l),
             Wrap(spacing: 8, runSpacing: 8, children: [
               InfoChip(
                 icon: Icons.calendar_today_rounded,
@@ -201,9 +381,16 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
             ]),
             if (pick) ...[
               const SizedBox(height: 16),
-              PlacePicker(title: l.whereDone, selected: _places, onChanged: (p) => setState(() => _places = p)),
+              PlacePicker(
+                  title: l.whereDone,
+                  selected: _places,
+                  onChanged: (p) => setState(() {
+                        _places = p;
+                        if (_isFertilizing && !_amountTyped) _suggestAmount();
+                      })),
             ],
             const SizedBox(height: 16),
+            if (_isFertilizing) ..._fertilizerAmount(l),
             TextField(
               controller: _note,
               minLines: 1,
@@ -226,7 +413,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(68)),
-              onPressed: _places.isEmpty && pick ? null : _save,
+              onPressed: canSave ? _save : null,
               child: Text(l.save),
             ),
           ),

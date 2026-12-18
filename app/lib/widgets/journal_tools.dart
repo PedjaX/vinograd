@@ -80,22 +80,7 @@ Future<void> deleteEntryFrom(BuildContext context, JournalEntry e, Vineyard here
     final area = e.areaHa == null ? null : e.areaHa! * k;
     final water = e.waterL == null ? null : e.waterL! * k;
     await repo.update(e.withPlaces(others, areaHa: area, waterL: water, items: [
-      for (final i in e.items)
-        SprayItem(
-          productId: i.productId,
-          code: i.code,
-          name: i.name,
-          category: i.category,
-          unit: i.unit,
-          amount: i.amount * k,
-          doseHa: i.doseHa,
-          concentrationPct: i.concentrationPct,
-          copperPct: i.copperPct,
-          nPct: i.nPct,
-          phiDays: i.phiDays,
-          targets: i.targets,
-          activeSubstance: i.activeSubstance,
-        ),
+      for (final i in e.items) i.scaled(k),
     ]));
   }
   final err = repo.takeSaveError();

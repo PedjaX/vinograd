@@ -149,9 +149,8 @@ class SampleRepository extends VineyardRepository {
       JournalEntry(
           kind: Kinds.fertilizing,
           date: ago(40),
-          product: Fertilizer.manure.code,
-          doseKgHa: 20000,
-          nShare: 0.005,
+          areaHa: 0.85,
+          items: [SprayItem.of(_samplePreps[_samplePreps.length - 4], amount: 17000, areaHa: 0.85, waterL: 0)],
           places: at([sz, pa])),
       JournalEntry(kind: Kinds.pruning, date: ago(110), places: at([sz, pa, dp])),
       // Fenofaze: korisnik označi početak u dnevniku.
@@ -357,24 +356,7 @@ class SampleRepository extends VineyardRepository {
     await add(JournalEntry(kind: Kinds.observation, date: date, phase: phase, places: ps));
   }
 
-  late List<Preparation> _preps = [
-    for (final (i, p) in _samplePreps.indexed)
-      Preparation(
-        id: i + 1,
-        code: p.code,
-        name: p.name,
-        category: p.category,
-        unit: p.unit,
-        activeSubstance: p.activeSubstance,
-        copperPct: p.copperPct,
-        nPct: p.nPct,
-        doseHa: p.doseHa,
-        concentrationPct: p.concentrationPct,
-        phiDays: p.phiDays,
-        targets: p.targets,
-        recipe: p.recipe,
-      ),
-  ];
+  late List<Preparation> _preps = [for (final (i, p) in _samplePreps.indexed) p.withId(i + 1)];
 
   @override
   List<Preparation> preparations() => _preps;
@@ -387,20 +369,7 @@ class SampleRepository extends VineyardRepository {
       list[i] = p;
     } else {
       final id = list.fold(0, (a, x) => (x.id ?? 0) > a ? x.id! : a) + 1;
-      list.add(Preparation(
-        id: id,
-        name: p.name,
-        category: p.category,
-        unit: p.unit,
-        activeSubstance: p.activeSubstance,
-        copperPct: p.copperPct,
-        nPct: p.nPct,
-        doseHa: p.doseHa,
-        concentrationPct: p.concentrationPct,
-        phiDays: p.phiDays,
-        targets: p.targets,
-        recipe: p.recipe,
-      ));
+      list.add(p.withId(id, keepCode: false));
     }
     list.sort((a, b) {
       final c = PrepCategories.all.indexOf(a.category).compareTo(PrepCategories.all.indexOf(b.category));
@@ -587,4 +556,53 @@ const _samplePreps = [
       concentrationPct: 5,
       recipe: 'Primer: 1 kg sveže koprive (bez semena) na 10 L kišnice, 1 do 2 nedelje uz svakodnevno mešanje, '
           'dok ne prestane da peni. Procediti; na list prskati razblaženo 1 : 20.'),
+  // Đubriva (tipičan sastav; korisnik ga ispravi sa deklaracije).
+  Preparation(
+      code: 'stajnjak',
+      name: 'Stajnjak (zgoreli)',
+      category: PrepCategories.fertilizer,
+      doseHa: 20000,
+      nPct: 0.5,
+      pPct: 0.3,
+      kPct: 0.6,
+      caPct: 0.5,
+      mgPct: 0.15,
+      omPct: 20,
+      recipe: 'Tipičan sastav; zavisi od vrste stoke i zrelosti. Upišite vrednosti iz analize ako je imate.'),
+  Preparation(
+      code: 'kompost',
+      name: 'Kompost',
+      category: PrepCategories.fertilizer,
+      doseHa: 10000,
+      nPct: 1,
+      pPct: 0.5,
+      kPct: 0.8,
+      caPct: 2,
+      mgPct: 0.3,
+      omPct: 30,
+      recipe: 'Tipičan sastav zrelog komposta; proverite deklaraciju ili analizu.'),
+  Preparation(
+      code: 'kokosije_pelet',
+      name: 'Kokošiji pelet',
+      category: PrepCategories.fertilizer,
+      doseHa: 1500,
+      nPct: 4,
+      pPct: 3,
+      kPct: 2.5,
+      caPct: 8,
+      mgPct: 0.8,
+      omPct: 60,
+      recipe: 'Upišite sastav sa deklaracije na džaku.'),
+  Preparation(
+      code: 'glistenjak',
+      name: 'Glistenjak',
+      category: PrepCategories.fertilizer,
+      doseHa: 3000,
+      nPct: 1.5,
+      pPct: 1,
+      kPct: 1,
+      caPct: 2,
+      mgPct: 0.5,
+      omPct: 30,
+      recipe: 'Upišite sastav sa deklaracije.'),
 ];

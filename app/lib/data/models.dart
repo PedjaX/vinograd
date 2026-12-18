@@ -59,7 +59,29 @@ class PrepCategories {
   static const homemade = 'domaci';
   static const other = 'ostalo';
 
-  static const all = [disease, pest, foliar, homemade, other];
+  /// Đubriva koja idu u zemlju (stajnjak, kompost, pelet): upisuju se kao đubrenje.
+  static const fertilizer = 'djubrivo';
+
+  static const all = [disease, pest, foliar, homemade, other, fertilizer];
+
+  /// Ono što ide u prskalicu.
+  static const sprayable = [disease, pest, foliar, homemade, other];
+}
+
+/// Sastav đubriva u %: hraniva kako se pišu na deklaraciji (fosfor i kalijum
+/// kao P₂O₅ i K₂O, kalcijum i magnezijum kao CaO i MgO) i organska materija.
+mixin Composition {
+  double get nPct;
+  double get pPct;
+  double get kPct;
+  double get caPct;
+  double get mgPct;
+  double get sPct;
+  double get omPct;
+
+  /// Hraniva sa oznakom, redom kao na deklaraciji (bez organske materije).
+  List<(String, double)> get nutrients =>
+      [('N', nPct), ('P₂O₅', pPct), ('K₂O', kPct), ('CaO', caPct), ('MgO', mgPct), ('S', sPct)];
 }
 
 /// Bolesti protiv kojih se preparat računa kao zaštita.
@@ -71,7 +93,7 @@ class Targets {
 }
 
 /// Preparat iz biblioteke. Brojevi su predlog za unos; prava doza je na etiketi.
-class Preparation {
+class Preparation with Composition {
   const Preparation({
     this.id,
     this.code = '',
@@ -86,6 +108,12 @@ class Preparation {
     this.phiDays = 0,
     this.targets = const [],
     this.recipe = '',
+    this.pPct = 0,
+    this.kPct = 0,
+    this.caPct = 0,
+    this.mgPct = 0,
+    this.sPct = 0,
+    this.omPct = 0,
   });
 
   /// null: još nije sačuvan.
@@ -102,7 +130,12 @@ class Preparation {
 
   /// Metalni bakar i azot, % preparata.
   final double copperPct;
+  @override
   final double nPct;
+
+  /// Ostatak sastava đubriva, % (vidi [Composition]).
+  @override
+  final double pPct, kPct, caPct, mgPct, sPct, omPct;
 
   /// Uobičajena doza po hektaru i koncentracija u rezervoaru (0: nije upisano).
   final double doseHa;
@@ -114,6 +147,30 @@ class Preparation {
   final String recipe;
 
   bool get liquid => unit == 'L';
+  bool get isFertilizer => category == PrepCategories.fertilizer;
+
+  /// Isti preparat sa brojem [id] (šifra se zadržava samo ako se traži).
+  Preparation withId(int id, {bool keepCode = true}) => Preparation(
+        id: id,
+        code: keepCode ? code : '',
+        name: name,
+        category: category,
+        unit: unit,
+        activeSubstance: activeSubstance,
+        copperPct: copperPct,
+        nPct: nPct,
+        doseHa: doseHa,
+        concentrationPct: concentrationPct,
+        phiDays: phiDays,
+        targets: targets,
+        recipe: recipe,
+        pPct: pPct,
+        kPct: kPct,
+        caPct: caPct,
+        mgPct: mgPct,
+        sPct: sPct,
+        omPct: omPct,
+      );
 
   /// Koliko staviti: po koncentraciji iz vode, inače po dozi iz površine.
   double suggestAmount({required double waterL, required double areaHa}) {
@@ -124,7 +181,7 @@ class Preparation {
 }
 
 /// Jedan preparat u prskanju: koliko je stavljeno u rezervoar i šta to znači po hektaru.
-class SprayItem {
+class SprayItem with Composition {
   const SprayItem({
     this.productId,
     this.code,
@@ -139,6 +196,12 @@ class SprayItem {
     this.phiDays = 0,
     this.targets = const [],
     this.activeSubstance = '',
+    this.pPct = 0,
+    this.kPct = 0,
+    this.caPct = 0,
+    this.mgPct = 0,
+    this.sPct = 0,
+    this.omPct = 0,
   });
 
   factory SprayItem.of(Preparation p, {required double amount, required double areaHa, required double waterL}) =>
@@ -155,6 +218,35 @@ class SprayItem {
         phiDays: p.phiDays,
         targets: p.targets,
         activeSubstance: p.activeSubstance,
+        pPct: p.pPct,
+        kPct: p.kPct,
+        caPct: p.caPct,
+        mgPct: p.mgPct,
+        sPct: p.sPct,
+        omPct: p.omPct,
+      );
+
+  /// Ista stavka sa količinom pomnoženom sa [k] (doza po hektaru ostaje).
+  SprayItem scaled(double k) => SprayItem(
+        productId: productId,
+        code: code,
+        name: name,
+        category: category,
+        unit: unit,
+        amount: amount * k,
+        doseHa: doseHa,
+        concentrationPct: concentrationPct,
+        copperPct: copperPct,
+        nPct: nPct,
+        phiDays: phiDays,
+        targets: targets,
+        activeSubstance: activeSubstance,
+        pPct: pPct,
+        kPct: kPct,
+        caPct: caPct,
+        mgPct: mgPct,
+        sPct: sPct,
+        omPct: omPct,
       );
 
   final int? productId;
@@ -170,10 +262,17 @@ class SprayItem {
   final double doseHa;
   final double concentrationPct;
   final double copperPct;
+  @override
   final double nPct;
   final int phiDays;
   final List<String> targets;
   final String activeSubstance;
+
+  /// Ostatak sastava đubriva, % (vidi [Composition]).
+  @override
+  final double pPct, kPct, caPct, mgPct, sPct, omPct;
+
+  bool get isFertilizer => category == PrepCategories.fertilizer;
 
   /// Metalni bakar po hektaru.
   double get copperKgHa => doseHa * copperPct / 100;
@@ -258,6 +357,7 @@ class TodayStatus {
 
   /// Sunce je zašlo (mesec umesto sunca).
   final bool night;
+
   /// null: stanica nije poslala merenje u poslednjih 30 dana.
   final double? temperatureC;
   final Message actionTitle;
