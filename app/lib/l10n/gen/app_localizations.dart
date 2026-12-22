@@ -459,7 +459,7 @@ abstract class AppLocalizations {
   /// No description provided for @organicReportHint.
   ///
   /// In sr, this message translates to:
-  /// **'Prskanja, đubrenja i bakar za godinu, za štampu'**
+  /// **'Godišnji pregled za štampu'**
   String get organicReportHint;
 
   /// No description provided for @journalEmpty.
