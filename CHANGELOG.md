@@ -1,5 +1,13 @@
 # Promene
 
+## 1.0.10 (decembar 2026)
+
+- **Izveštaj za organsku kontrolu.** Dugme u Dnevniku otvara godišnji pregled za štampu ili PDF: vinogradi sa
+  katastarskim parcelama, sva prskanja (datum, gde, preparat, aktivna materija, protiv čega, količina, karenca),
+  sva đubrenja i utrošen bakar po vinogradu i sorti, za godinu i za sedam godina. Godina se bira na vrhu.
+- Iznad izveštaja piše šta nedostaje u dnevniku (npr. broj katastarske parcele ili udeo bakra); to se ne štampa.
+- Podaci o proizvođaču i kontrolnom telu upisuju se rukom na odštampanom listu. Nema migracija baze.
+
 ## 1.0.6 (decembar 2026)
 
 - **Prognoza sa severne strane brda.** Prognoza se više ne uzima sa tačke na vrhu brda (45.157566, 20.206726),

@@ -69,6 +69,9 @@ abstract class VineyardRepository extends ChangeNotifier {
   /// Šta danas uraditi; [lang] je jezik aplikacije (sr ili en).
   TodayStatus today(String lang);
 
+  /// Stranica sa izveštajem za organsku kontrolu; null: nema servera (primer).
+  Uri? organicReportUri(String lang) => null;
+
   /// Biblioteka preparata, po vrsti i nazivu.
   List<Preparation> preparations();
 

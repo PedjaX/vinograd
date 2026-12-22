@@ -53,6 +53,9 @@ class RemoteRepository extends VineyardRepository {
 
   static String _serverLang(String lang) => lang == 'en' ? 'en' : 'sr-Latn';
 
+  @override
+  Uri? organicReportUri(String lang) => base.resolve('api/report/organic?lang=${_serverLang(lang)}');
+
   Future<dynamic> _get(String path) async {
     final r = await _client.get(base.resolve(path)).timeout(const Duration(seconds: 30));
     if (r.statusCode != 200) throw ApiException.from(r);

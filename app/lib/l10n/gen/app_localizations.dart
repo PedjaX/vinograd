@@ -450,6 +450,18 @@ abstract class AppLocalizations {
   /// **'Dnevnik radova'**
   String get journalTitle;
 
+  /// No description provided for @organicReport.
+  ///
+  /// In sr, this message translates to:
+  /// **'Izveštaj za organsku kontrolu'**
+  String get organicReport;
+
+  /// No description provided for @organicReportHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prskanja, đubrenja i bakar za godinu, za štampu'**
+  String get organicReportHint;
+
   /// No description provided for @journalEmpty.
   ///
   /// In sr, this message translates to:

@@ -204,6 +204,12 @@ class AppLocalizationsSr extends AppLocalizations {
   String get journalTitle => 'Dnevnik radova';
 
   @override
+  String get organicReport => 'Izveštaj za organsku kontrolu';
+
+  @override
+  String get organicReportHint => 'Prskanja, đubrenja i bakar za godinu, za štampu';
+
+  @override
   String get journalEmpty => 'Još nema upisanih radova.';
 
   @override

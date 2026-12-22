@@ -204,6 +204,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalTitle => 'Work journal';
 
   @override
+  String get organicReport => 'Organic control report';
+
+  @override
+  String get organicReportHint => 'Sprayings, fertilizing and copper for the year, to print';
+
+  @override
   String get journalEmpty => 'No work logged yet.';
 
   @override

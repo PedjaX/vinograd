@@ -59,6 +59,8 @@
   "saved": "Saved to the journal",
   "doseWithUnit": "{product}, {dose} kg/ha",
   "journalTitle": "Work journal",
+  "organicReport": "Organic control report",
+  "organicReportHint": "Sprayings, fertilizing and copper for the year, to print",
   "journalEmpty": "No work logged yet.",
   "area": "Area",
   "rowsTimesLength": "{rows} rows × {length} m",

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{t "organic.title"}} {{.Year}}</title>
+<style>
+  :root { --ink:#1d231d; --muted:#5a635a; --line:#b9c0b5; --green:#2e5e3a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#f4f2ec; color:var(--ink); font:15px/1.4 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+  .bar { background:var(--green); color:#fff; padding:12px 16px; display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; }
+  .bar a, .bar button { font:inherit; font-weight:700; min-height:48px; padding:0 18px; border-radius:14px; display:inline-flex; align-items:center; text-decoration:none; cursor:pointer; }
+  .bar a { color:#fff; border:2px solid rgba(255,255,255,.6); }
+  .bar a.on { background:#fff; color:var(--green); border-color:#fff; }
+  .bar button { background:#fff; color:var(--green); border:0; font-size:17px; margin-left:auto; }
+  .years { display:flex; flex-wrap:wrap; gap:8px; }
+  .hint, main { max-width:1120px; margin:16px auto; padding:18px 20px; border-radius:16px; }
+  .hint { background:#fdf0d2; }
+  .hint ul { margin:6px 0 0; padding-left:20px; }
+  main { background:#fff; }
+  h1 { font-size:24px; line-height:1.2; margin:0 0 4px; }
+  h2 { font-size:18px; margin:26px 0 8px; break-after:avoid; }
+  p { margin:6px 0; }
+  .muted { color:var(--muted); }
+  .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px 28px; margin-top:16px; }
+  .fields div, .sign div { display:flex; align-items:flex-end; gap:8px; white-space:nowrap; }
+  .fields i, .sign i { flex:1; border-bottom:1px solid var(--ink); height:24px; }
+  .wide { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { border:1px solid var(--line); padding:5px 7px; text-align:left; vertical-align:top; }
+  th { background:#eaf0e6; font-size:12.5px; line-height:1.25; }
+  .n { text-align:right; white-space:nowrap; }
+  .d { white-space:nowrap; }
+  .place { display:block; }
+  small { display:block; color:var(--muted); font-size:12.5px; }
+  tbody, tr { break-inside:avoid; }
+  thead { display:table-header-group; }
+  .over { font-weight:700; }
+  .sign { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:40px; break-inside:avoid; }
+  @media (max-width:700px) {
+    .bar button { margin-left:0; width:100%; justify-content:center; }
+    main, .hint { margin:10px; padding:14px; }
+    .wide table { min-width:760px; }
+  }
+  @page { size:A4 landscape; margin:12mm; @bottom-right { content:counter(page) " / " counter(pages); font:9pt sans-serif; } }
+  @media print {
+    .bar, .hint { display:none; }
+    body { background:#fff; font-size:10pt; }
+    main { max-width:none; margin:0; padding:0; border-radius:0; }
+    .wide { overflow:visible; }
+    .wide table { min-width:0; }
+    table { font-size:8.5pt; }
+    th { font-size:8pt; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    small { font-size:8pt; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="/">{{t "organic.back"}}</a>
+  <div class="years">{{range .Years}}<a href="?year={{.}}&amp;lang={{$.Lang}}"{{if eq . $.Year}} class="on" aria-current="page"{{end}}>{{.}}</a>{{end}}</div>
+  <button type="button" onclick="window.print()">{{t "organic.print"}}</button>
+</div>
+{{if .Missing}}<div class="hint"><strong>{{t "organic.missing"}}</strong><ul>{{range .Missing}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+<main>
+  <h1>{{t "organic.title"}}, {{.Year}}{{if ne .Lang "en"}}.{{end}}</h1>
+  <p class="muted">{{.Name}} · {{t "organic.printed" "date" .Printed}}</p>
+  <div class="fields">
+    <div>{{t "organic.producer"}}: <i></i></div>
+    <div>{{t "organic.address"}}: <i></i></div>
+    <div>{{t "organic.bpg"}}: <i></i></div>
+    <div>{{t "organic.body"}}: <i></i></div>
+  </div>
+
+  <h2>1. {{t "organic.parcels"}}</h2>
+  <div class="wide"><table>
+    <thead><tr><th>{{t "organic.vineyard"}}</th><th>{{t "organic.cadastral"}}</th><th>{{t "organic.varieties"}}</th><th class="n">{{t "organic.planted_area"}}</th><th class="n">{{t "organic.cadastral_area"}}</th><th class="n">{{t "organic.vines"}}</th><th class="n">{{t "organic.planted_year"}}</th></tr></thead>
+    {{range .Parcels}}<tbody><tr><td>{{.Name}}</td><td>{{.Cadastral}}</td><td>{{.Varieties}}</td><td class="n">{{.Area}}</td><td class="n">{{.CadastralArea}}</td><td class="n">{{.Vines}}</td><td class="n">{{.Planted}}</td></tr></tbody>{{end}}
+  </table></div>
+
+  <h2>2. {{t "organic.sprays"}}</h2>
+  {{if .Sprays}}<div class="wide"><table>
+    <thead><tr><th>{{t "organic.date"}}</th><th>{{t "organic.where"}}</th><th class="n">{{t "organic.area"}}</th><th class="n">{{t "organic.water"}}</th><th>{{t "organic.product"}}</th><th>{{t "organic.against"}}</th><th class="n">{{t "organic.amount"}}</th><th class="n">{{t "organic.per_ha"}}</th><th class="n">{{t "organic.cu_kg"}}</th><th class="n">{{t "organic.cu_ha"}}</th><th class="n">{{t "organic.phi"}}</th></tr></thead>
+    {{range .Sprays}}{{$e := .}}{{$n := len .Items}}<tbody>{{range $i, $x := .Items}}<tr>
+      {{if eq $i 0}}<td rowspan="{{$n}}" class="d">{{$e.Date}}</td><td rowspan="{{$n}}">{{range $e.Places}}<span class="place">{{.}}</span>{{end}}{{if $e.Note}}<small>{{$e.Note}}</small>{{end}}</td><td rowspan="{{$n}}" class="n">{{$e.Area}}</td><td rowspan="{{$n}}" class="n">{{$e.Water}}</td>{{end}}
+      <td>{{.Name}}{{if .Active}}<small>{{.Active}}</small>{{end}}</td><td>{{.Against}}</td><td class="n">{{.Amount}}</td><td class="n">{{.Dose}}</td><td class="n">{{.Copper}}</td><td class="n">{{.CopperHa}}</td><td class="n">{{.PHI}}</td>
+    </tr>{{end}}</tbody>{{end}}
+  </table></div>{{else}}<p>{{t "organic.no_sprays" "year" .Year}}</p>{{end}}
+
+  <h2>3. {{t "organic.ferts"}}</h2>
+  {{if .Ferts}}<div class="wide"><table>
+    <thead><tr><th>{{t "organic.date"}}</th><th>{{t "organic.where"}}</th><th class="n">{{t "organic.area"}}</th><th>{{t "organic.fertilizer"}}</th><th class="n">{{t "organic.amount"}}</th><th class="n">{{t "organic.per_ha"}}</th><th class="n">N kg/ha</th><th class="n">P₂O₅ kg/ha</th><th class="n">K₂O kg/ha</th></tr></thead>
+    {{range .Ferts}}{{$e := .}}{{$n := len .Items}}<tbody>{{range $i, $x := .Items}}<tr>
+      {{if eq $i 0}}<td rowspan="{{$n}}" class="d">{{$e.Date}}</td><td rowspan="{{$n}}">{{range $e.Places}}<span class="place">{{.}}</span>{{end}}{{if $e.Note}}<small>{{$e.Note}}</small>{{end}}</td><td rowspan="{{$n}}" class="n">{{$e.Area}}</td>{{end}}
+      <td>{{.Name}}</td><td class="n">{{.Amount}}</td><td class="n">{{.Dose}}</td><td class="n">{{.N}}</td><td class="n">{{.P}}</td><td class="n">{{.K}}</td>
+    </tr>{{end}}</tbody>{{end}}
+  </table></div>{{else}}<p>{{t "organic.no_ferts" "year" .Year}}</p>{{end}}
+
+  <h2>4. {{t "organic.copper"}}</h2>
+  <p>{{t "organic.copper_total" "year" .Year}} <strong>{{.CopperKg}} kg</strong></p>
+  <div class="wide"><table>
+    <thead><tr><th>{{t "organic.where"}}</th><th class="n">{{t "organic.planted_area"}}</th><th class="n">{{t "organic.copper_year" "year" .Year}}</th><th class="n">{{t "organic.copper_window" "from" .FromYear "to" .Year}}</th></tr></thead>
+    {{range .Copper}}<tbody><tr><td>{{.Place}}</td><td class="n">{{.Area}}</td><td class="n">{{.Year}}</td><td class="n{{if .Over}} over{{end}}">{{.Window}}{{if .Over}} ({{t "organic.over"}}){{end}}</td></tr></tbody>{{end}}
+  </table></div>
+  <p class="muted">{{t "organic.copper_limit" "limit" .Limit "years" .Window}}{{if .Since}} {{t "organic.copper_since" "date" .Since}}{{end}}</p>
+
+  <div class="sign"><div>{{t "organic.sign_date"}}: <i></i></div><div>{{t "organic.sign"}}: <i></i></div></div>
+</main>
+</body>
+</html>

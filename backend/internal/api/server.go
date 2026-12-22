@@ -6,6 +6,7 @@
 //	POST   /api/journal        add an entry
 //	PUT    /api/journal/{id}   change an entry
 //	DELETE /api/journal/{id}   remove an entry
+//	GET    /api/report/organic printable yearly report for the organic control (?year=2026&lang=sr-Latn)
 //	GET    /api/products       preparations library (filled with defaults the first time)
 //	POST   /api/products       add a preparation (returns the library)
 //	PUT    /api/products/{id}  change a preparation (returns the library)
@@ -90,6 +91,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/journal", s.addJournal)
 	mux.HandleFunc("PUT /api/journal/{id}", s.updateJournal)
 	mux.HandleFunc("DELETE /api/journal/{id}", s.deleteJournal)
+	mux.HandleFunc("GET /api/report/organic", s.organicReport)
 	mux.HandleFunc("GET /api/products", s.listProducts)
 	mux.HandleFunc("POST /api/products", s.saveProduct)
 	mux.HandleFunc("PUT /api/products/{id}", s.saveProduct)

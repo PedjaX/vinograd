@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
 import '../data/models.dart';
@@ -37,6 +38,7 @@ class _JournalScreenState extends State<JournalScreen> {
           (_variety == null || p.variety.toLowerCase() == _variety!.toLowerCase()));
     }
 
+    final report = repo.organicReportUri(Localizations.localeOf(context).languageCode);
     final entries = repo.journal().where(shown).toList();
 
     Widget chip(String label, bool on, VoidCallback onTap) => ChoiceChip(
@@ -51,6 +53,10 @@ class _JournalScreenState extends State<JournalScreen> {
       header: [
         Text(l.journalTitle, style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 12),
+        if (report != null) ...[
+          _ReportButton(uri: report),
+          const SizedBox(height: 16),
+        ],
         if (vineyards.length > 1) ...[
           Wrap(spacing: 8, runSpacing: 8, children: [
             chip(l.allVineyards, _vineyard == null, () => _vineyard = null),
@@ -106,6 +112,37 @@ class _JournalScreenState extends State<JournalScreen> {
           ]),
         ),
       ),
+    );
+  }
+}
+
+/// Otvara izveštaj za organsku kontrolu. Na webu u istom prozoru: tako važi
+/// prijava i kad je aplikacija na početnom ekranu telefona.
+class _ReportButton extends StatelessWidget {
+  const _ReportButton({required this.uri});
+  final Uri uri;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(68),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        alignment: Alignment.centerLeft,
+      ),
+      onPressed: () => launchUrl(uri, mode: LaunchMode.externalApplication, webOnlyWindowName: '_self'),
+      child: Row(children: [
+        const Icon(Icons.print_outlined, size: 28, color: AppColors.primary),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(l.organicReport, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text(l.organicReportHint,
+                style: const TextStyle(fontSize: 15, color: AppColors.muted, fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      ]),
     );
   }
 }
