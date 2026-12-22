@@ -1,5 +1,11 @@
 # Promene
 
+## 1.0.14 (decembar 2026)
+
+- **Nova ikona aplikacije** (grozd na zelenoj podlozi) na početnom ekranu telefona, u obaveštenjima i na kartici
+  pregledača. Aplikaciju instaliranu sa starom ikonom najsigurnije je ukloniti i ponovo instalirati iz Chrome-a.
+- Bez migracija baze.
+
 ## 1.0.13 (decembar 2026)
 
 - **Najbolji termin za prskanje i na kartici „Danas uradi“**, kad ona predlaže prskanje: prvi dan sa dobrim

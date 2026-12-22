@@ -9,7 +9,7 @@ self.addEventListener('push', (e) => {
     body: m.body || '',
     tag: m.tag || 'vinograd',
     renotify: true,
-    icon: 'icons/Icon-192.png',
+    icon: 'icons/Icon-192.png?v=2',
     lang: 'sr-Latn',
   }));
 });
