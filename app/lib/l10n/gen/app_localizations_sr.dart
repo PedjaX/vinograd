@@ -207,7 +207,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get organicReport => 'Izveštaj za organsku kontrolu';
 
   @override
-  String get organicReportHint => 'Prskanja, đubrenja i bakar za godinu, za štampu';
+  String get organicReportHint => 'Godišnji pregled za štampu';
 
   @override
   String get journalEmpty => 'Još nema upisanih radova.';

@@ -117,7 +117,7 @@ func TestOrganicReportPage(t *testing.T) {
 		t.Fatalf("%d %s", rec.Code, rec.Header())
 	}
 	for _, w := range []string{"Izveštaj za organsku kontrolu, 2026.", "Čortanovci 1234/5", "Bakarni kreč", "&lt;b&gt;pege",
-		"Donji: nije upisan broj katastarske parcele", "udeo bakra je 0 %", "nije upisana aktivna materija", "U dnevniku nema đubrenja za 2026"} {
+		"Donji: nije upisan broj katastarske parcele", "udeo bakra je 0 %", "nije upisana aktivna materija", "U dnevniku nema đubrenja za 2026"} {
 		if !strings.Contains(body, w) {
 			t.Errorf("missing %q", w)
 		}

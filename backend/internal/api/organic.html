@@ -33,7 +33,7 @@
   .d { white-space:nowrap; }
   .place { display:block; }
   small { display:block; color:var(--muted); font-size:12.5px; }
-  tbody, tr { break-inside:avoid; }
+  tbody, tr, section { break-inside:avoid; }
   thead { display:table-header-group; }
   .over { font-weight:700; }
   .sign { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:40px; break-inside:avoid; }
@@ -96,6 +96,7 @@
     </tr>{{end}}</tbody>{{end}}
   </table></div>{{else}}<p>{{t "organic.no_ferts" "year" .Year}}</p>{{end}}
 
+  <section>
   <h2>4. {{t "organic.copper"}}</h2>
   <p>{{t "organic.copper_total" "year" .Year}} <strong>{{.CopperKg}} kg</strong></p>
   <div class="wide"><table>
@@ -103,6 +104,7 @@
     {{range .Copper}}<tbody><tr><td>{{.Place}}</td><td class="n">{{.Area}}</td><td class="n">{{.Year}}</td><td class="n{{if .Over}} over{{end}}">{{.Window}}{{if .Over}} ({{t "organic.over"}}){{end}}</td></tr></tbody>{{end}}
   </table></div>
   <p class="muted">{{t "organic.copper_limit" "limit" .Limit "years" .Window}}{{if .Since}} {{t "organic.copper_since" "date" .Since}}{{end}}</p>
+  </section>
 
   <div class="sign"><div>{{t "organic.sign_date"}}: <i></i></div><div>{{t "organic.sign"}}: <i></i></div></div>
 </main>

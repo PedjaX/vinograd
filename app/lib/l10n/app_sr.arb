@@ -132,7 +132,7 @@
   },
   "journalTitle": "Dnevnik radova",
   "organicReport": "Izveštaj za organsku kontrolu",
-  "organicReportHint": "Prskanja, đubrenja i bakar za godinu, za štampu",
+  "organicReportHint": "Godišnji pregled za štampu",
   "journalEmpty": "Još nema upisanih radova.",
   "area": "Površina",
   "rowsTimesLength": "{rows} redova × {length} m",

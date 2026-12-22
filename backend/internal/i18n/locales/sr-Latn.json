@@ -32,7 +32,7 @@
   "organic.missing.vineyard_area": "{name}: površina nije poznata, upišite redove i razmake.",
   "organic.missing.active": "{date} {name}: nije upisana aktivna materija.",
   "organic.missing.target": "{date} {name}: nije upisano protiv čega je korišćeno.",
-  "organic.missing.copper": "{date} {name}: udeo bakra je 0 %, pa bakar iz ovog preparata nije uračunat.",
+  "organic.missing.copper": "{date} {name}: udeo bakra je 0 %, pa bakar iz ovog preparata nije uračunat.",
   "organic.missing.amount": "{date} {name}: količina nije poznata.",
   "organic.missing.product": "{date}: đubrenje je upisano bez đubriva.",
   "organic.producer": "Proizvođač",

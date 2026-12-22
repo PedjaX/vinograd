@@ -274,7 +274,11 @@ func buildOrganic(v store.Vineyard, es []journal.Entry, year int, now time.Time,
 				it.Amount = num(amount, 3) + " " + unit
 			}
 			if dose > 0 {
-				it.Dose = num(dose, 2) + " " + unit
+				digits := 2
+				if dose >= 1000 {
+					digits = 0
+				}
+				it.Dose = num(dose, digits) + " " + unit
 			}
 			if p.PHIDays > 0 {
 				it.PHI = strconv.Itoa(p.PHIDays)

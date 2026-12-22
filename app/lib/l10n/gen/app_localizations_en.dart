@@ -207,7 +207,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get organicReport => 'Organic control report';
 
   @override
-  String get organicReportHint => 'Sprayings, fertilizing and copper for the year, to print';
+  String get organicReportHint => 'Yearly overview to print';
 
   @override
   String get journalEmpty => 'No work logged yet.';
