@@ -10,6 +10,7 @@ self.addEventListener('push', (e) => {
     tag: m.tag || 'vinograd',
     renotify: true,
     icon: 'icons/Icon-192.png?v=2',
+    badge: 'icons/badge-96.png?v=2', // bela silueta: Android boji samo oblik
     lang: 'sr-Latn',
   }));
 });
