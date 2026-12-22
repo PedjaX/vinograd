@@ -7,11 +7,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"net/url"
 	"strconv"
 	"sync"
 	"time"
+
+	"vinograd/backend/internal/models"
 )
 
 // Day is one forecast day.
@@ -32,8 +35,29 @@ type Now struct {
 
 // Forecast is the answer of one request: the days and the weather now.
 type Forecast struct {
-	Days []Day
-	Now  *Now // nil when Open-Meteo did not send it
+	Days  []Day
+	Hours []models.Hour // hourly values for the disease models, from local midnight today
+	Now   *Now          // nil when Open-Meteo did not send it
+}
+
+// Leaf wetness is not in the forecast, so it is estimated: an hour is wet when
+// it rains or the air is nearly saturated.
+const (
+	WetRainMM = 0.2
+	WetRH     = models.WetRHFallback
+)
+
+// hour builds a model hour; a missing temperature or humidity stays NaN.
+func hour(ts time.Time, temp, rh, rain float64) models.Hour {
+	h := models.NaNHour(ts)
+	h.TempC, h.RH, h.RainMM, h.Forecast = temp, rh, rain, true
+	switch {
+	case rain >= WetRainMM || rh >= WetRH: // false for NaN
+		h.LeafWetMin = 60
+	case !math.IsNaN(rh):
+		h.LeafWetMin = 0
+	}
+	return h
 }
 
 // Sky is what the app draws as the weather icon.
@@ -111,6 +135,7 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 	q.Set("latitude", strconv.FormatFloat(lat, 'f', 4, 64))
 	q.Set("longitude", strconv.FormatFloat(lon, 'f', 4, 64))
 	q.Set("daily", "temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max,weather_code")
+	q.Set("hourly", "temperature_2m,relative_humidity_2m,precipitation")
 	q.Set("current", "weather_code,is_day")
 	q.Set("wind_speed_unit", "ms")
 	q.Set("timezone", loc.String())
@@ -132,6 +157,13 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 		return Forecast{}, fmt.Errorf("forecast: HTTP %d", resp.StatusCode)
 	}
 	var body struct {
+		UTCOffset int `json:"utc_offset_seconds"`
+		Hourly    struct {
+			Time []string   `json:"time"`
+			Temp []*float64 `json:"temperature_2m"`
+			RH   []*float64 `json:"relative_humidity_2m"`
+			Rain []*float64 `json:"precipitation"`
+		} `json:"hourly"`
 		Daily struct {
 			Time []string   `json:"time"`
 			Min  []*float64 `json:"temperature_2m_min"`
@@ -172,6 +204,22 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 			code = d.Code[i]
 		}
 		out.Days = append(out.Days, Day{Date: t, TMinC: *d.Min[i], TMaxC: *d.Max[i], RainMM: val(d.Rain, i), WindMaxMS: val(d.Wind, i), Sky: SkyOf(code)})
+	}
+	hv := func(xs []*float64, i int) float64 {
+		if i < len(xs) && xs[i] != nil {
+			return *xs[i]
+		}
+		return math.NaN()
+	}
+	for i, ts := range body.Hourly.Time {
+		t, err := time.Parse("2006-01-02T15:04", ts)
+		if err != nil {
+			return Forecast{}, fmt.Errorf("forecast: hour %q: %w", ts, err)
+		}
+		// Open-Meteo's precipitation is the sum of the preceding hour, so the rain
+		// of the hour starting at t is in the next value.
+		out.Hours = append(out.Hours, hour(t.Add(-time.Duration(body.UTCOffset)*time.Second),
+			hv(body.Hourly.Temp, i), hv(body.Hourly.RH, i), hv(body.Hourly.Rain, i+1)))
 	}
 	c.mu.Lock()
 	c.key, c.at, c.cache = key, time.Now(), out

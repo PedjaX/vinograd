@@ -1377,5 +1377,40 @@
   "nutOM": "Organska materija",
   "fertSaved": "Đubrivo je sačuvano.",
   "fertDelete": "Obriši đubrivo",
-  "fertDeleteHint": "Ranija đubrenja ostaju u dnevniku."
+  "fertDeleteHint": "Ranija đubrenja ostaju u dnevniku.",
+  "outlookTitle": "Naredni dani (procena iz prognoze)",
+  "outlookWarning": "Upozorenje iz prognoze",
+  "outlookActBy": "Uradite najkasnije: {day}",
+  "@outlookActBy": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "outlookCalm": "Prognoza ne pokazuje nove uslove za bolesti.",
+  "outlookSame": "Rizik je povišen, ali prognoza ne donosi ništa novo. Važi današnji savet.",
+  "outlookUnavailable": "Vremenska prognoza trenutno nije dostupna, pa rizik za naredne dane nije izračunat.",
+  "outlookPlace": "Iz prognoze: {disease}, {day}",
+  "@outlookPlace": {
+    "placeholders": {
+      "disease": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "outlookPlaceProtected": "Iz prognoze: {disease}, {day} (zaštita važi)",
+  "@outlookPlaceProtected": {
+    "placeholders": {
+      "disease": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  }
 }

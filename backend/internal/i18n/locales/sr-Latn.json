@@ -70,5 +70,21 @@
   "backup.failed": "Poslednja kopija baze nije uspela: {error}",
   "backup.old": "Poslednja uspešna kopija baze je stara {days} dana. Proverite da li servis backup radi.",
   "backup.drive_failed": "Kopija je sačuvana na serveru, ali slanje na Google Drive nije uspelo: {error}",
-  "backup.drive_old": "Na Google Drive ništa nije poslato već {days} dana."
+  "backup.drive_old": "Na Google Drive ništa nije poslato već {days} dana.",
+  "outlook.why.primary_310": "Prognoza: za dva dana oko {rain_mm} mm kiše uz prosečno {temp} °C, a to su uslovi za zarazu plamenjačom (pravilo 3-10).",
+  "outlook.why.oil_spots": "Ističe inkubacija plamenjače: mogu da se pojave uljane pege. Pregledajte lišće i sa naličja.",
+  "outlook.why.secondary": "Prognoza: list bi mogao da bude vlažan oko {hours} h, dovoljno za novu zarazu plamenjačom.",
+  "outlook.why.powdery_index": "Prognoza: indeks rizika od pepelnice bio bi {index} (od 100).",
+  "outlook.why.ascospore": "Prognoza: posle kiše list bi mogao da bude vlažan oko {hours} h, dovoljno za zarazu pepelnicom.",
+  "outlook.why.grey_mould": "Prognoza: vlažan period od oko {hours} h pogoduje sivoj truleži.",
+  "outlook.action.monitor.title": "Zaštita bi trebalo da izdrži, pratite prognozu",
+  "outlook.reason.protected": "Do tada bi prošlo {days} dana od prskanja i palo oko {rain_mm} mm kiše.",
+  "outlook.action.both.title": "Zaštitite unapred od plamenjače i pepelnice: bakar sa sumporom, najmanja doza sa etikete",
+  "outlook.action.downy.title": "Zaštitite unapred od plamenjače bakrom, najmanja doza sa etikete",
+  "outlook.action.downy.no_copper.title": "Bakar je potrošen: provetrite čokot i unapred koristite COS-OGA ili laminarin",
+  "outlook.action.powdery.title": "Zaštitite unapred od pepelnice sumporom",
+  "outlook.action.powdery.khco3.title": "Zaštitite unapred od pepelnice kalijum bikarbonatom",
+  "outlook.action.grey.title": "Zaštitite grozd unapred biološkim preparatom (Bacillus ili Aureobasidium) i proredite lišće oko grozda",
+  "outlook.reason.sulphur": "Sumpor deluje preventivno, pre nego što se pepelnica pojavi.",
+  "outlook.reason.grey": "Biološki preparat treba da bude na grozdu pre vlažnog perioda."
 }

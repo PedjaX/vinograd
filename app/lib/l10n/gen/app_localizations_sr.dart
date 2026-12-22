@@ -577,8 +577,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get gddSection => 'Toplotna suma';
 
   @override
-  String get gddExplain =>
-      'Zbir toplih stepeni iznad 10 °C od 1. aprila. Što je veći, loza je dalje odmakla. Kad se skupi istorija, videće se poređenje sa prošlom godinom.';
+  String get gddExplain => 'Zbir toplih stepeni iznad 10 °C od 1. aprila. Što je veći, loza je dalje odmakla. Kad se skupi istorija, videće se poređenje sa prošlom godinom.';
 
   @override
   String gddTodayAdd(String value) {
@@ -688,8 +687,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get colSun => 'Sunce';
 
   @override
-  String get hourlyLegend =>
-      'Vlaga: vlažnost vazduha u %. Rosa: tačka rose u °C. List: minuta vlažnog lista u satu. Vetar u m/s. Sunce: zračenje u W/m².';
+  String get hourlyLegend => 'Vlaga: vlažnost vazduha u %. Rosa: tačka rose u °C. List: minuta vlažnog lista u satu. Vetar u m/s. Sunce: zračenje u W/m².';
 
   @override
   String get hourlySwipe => 'Povucite tabelu levo-desno za ostale kolone.';
@@ -718,12 +716,10 @@ class AppLocalizationsSr extends AppLocalizations {
   String get phaseShoots => 'Lastari 10 cm';
 
   @override
-  String get tipShoots =>
-      'Lastari od 10 cm su osetljivi na plamenjaču: kiša od 10 mm pri 10 °C može da izazove prvu zarazu (pravilo 3-10).';
+  String get tipShoots => 'Lastari od 10 cm su osetljivi na plamenjaču: kiša od 10 mm pri 10 °C može da izazove prvu zarazu (pravilo 3-10).';
 
   @override
-  String get noPhasesYet =>
-      'Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Vinograd.';
+  String get noPhasesYet => 'Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Vinograd.';
 
   @override
   String phasesThisSeason(String year) {
@@ -731,8 +727,7 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
-  String get phasesWhy =>
-      'Novu fazu upišite u Upiši → Fenofaza. Ovde dodirnite datum da ga promenite ili obrišete. Od faza zavise procena bolesti i saveti.';
+  String get phasesWhy => 'Novu fazu upišite u Upiši → Fenofaza. Ovde dodirnite datum da ga promenite ili obrišete. Od faza zavise procena bolesti i saveti.';
 
   @override
   String get phaseNotMarked => 'nije označeno';
@@ -827,8 +822,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get coordinates => 'Koordinate sa Google mapa';
 
   @override
-  String get coordinatesHelp =>
-      'Telefon: u Google mapama dugo pritisnite sredinu parcele i kopirajte brojeve iz polja za pretragu. Računar: desni klik na parcelu, pa klik na brojeve. Zatim ih nalepite ovde.';
+  String get coordinatesHelp => 'Telefon: u Google mapama dugo pritisnite sredinu parcele i kopirajte brojeve iz polja za pretragu. Računar: desni klik na parcelu, pa klik na brojeve. Zatim ih nalepite ovde.';
 
   @override
   String get coordinatesInvalid => 'Ne prepoznajem koordinate. Primer: 45.17950, 19.93060';
@@ -837,8 +831,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get checkOnMap => 'Proveri na mapi';
 
   @override
-  String get cadastreNote =>
-      'Granice parcela iz katastra za sada ne mogu da se preuzmu same, jer RGZ nema javni servis za to. Površinu prepišite iz lista nepokretnosti, a položaj iz Google mapa.';
+  String get cadastreNote => 'Granice parcela iz katastra za sada ne mogu da se preuzmu same, jer RGZ nema javni servis za to. Površinu prepišite iz lista nepokretnosti, a položaj iz Google mapa.';
 
   @override
   String get renameHolding => 'Promeni naziv poseda';
@@ -961,8 +954,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get cadastralSection => 'Katastarske parcele';
 
   @override
-  String get noCadastral =>
-      'Upišite parcele na kojima je vinograd, sa površinom iz katastra, da bi se videlo koliko je zasađeno.';
+  String get noCadastral => 'Upišite parcele na kojima je vinograd, sa površinom iz katastra, da bi se videlo koliko je zasađeno.';
 
   @override
   String get addCadastral => 'Dodaj katastarsku parcelu';
@@ -1202,8 +1194,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get suggestedAmount => 'Količina je predlog iz spiska preparata. Proverite etiketu.';
 
   @override
-  String get noDiseaseProtection =>
-      'Ovo prskanje se ne računa kao zaštita od bolesti (nema preparata označenog za plamenjaču, pepelnicu ili sivu trulež).';
+  String get noDiseaseProtection => 'Ovo prskanje se ne računa kao zaštita od bolesti (nema preparata označenog za plamenjaču, pepelnicu ili sivu trulež).';
 
   @override
   String get catDisease => 'Zaštita od bolesti';
@@ -1224,8 +1215,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get preparationsTitle => 'Preparati';
 
   @override
-  String get preparationsIntro =>
-      'Sve što ide u prskalicu: zaštita, folijarna prihrana i domaći preparati. Alge i aminokiseline su folijarna prihrana: upisuju se u isto prskanje (npr. sa bakrom ili sumporom), a azot iz njih se računa u prihranu. Đubriva koja idu u zemlju (stajnjak, kompost, pelet) su na kraju spiska i upisuju se kao đubrenje.';
+  String get preparationsIntro => 'Sve što ide u prskalicu: zaštita, folijarna prihrana i domaći preparati. Alge i aminokiseline su folijarna prihrana: upisuju se u isto prskanje (npr. sa bakrom ili sumporom), a azot iz njih se računa u prihranu. Đubriva koja idu u zemlju (stajnjak, kompost, pelet) su na kraju spiska i upisuju se kao đubrenje.';
 
   @override
   String get newPreparation => 'Novi preparat';
@@ -1258,8 +1248,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get prepCopper => 'Bakar (Cu) u preparatu';
 
   @override
-  String get prepCopperHelp =>
-      'Metalni bakar sa etikete. Npr. 50 % za bakar-hidroksid 50 WP; za tečne 250 g/L je 25 %. Od ovoga se računa bakar po hektaru.';
+  String get prepCopperHelp => 'Metalni bakar sa etikete. Npr. 50 % za bakar-hidroksid 50 WP; za tečne 250 g/L je 25 %. Od ovoga se računa bakar po hektaru.';
 
   @override
   String get prepN => 'Azot (N) u preparatu';
@@ -1271,8 +1260,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get prepConc => 'Uobičajena koncentracija';
 
   @override
-  String get prepConcHelp =>
-      'Npr. 1 kg na 200 L vode je 0,5 %. Ako je upisana, aplikacija iz vode predloži koliko da stavite; inače iz doze po hektaru.';
+  String get prepConcHelp => 'Npr. 1 kg na 200 L vode je 0,5 %. Ako je upisana, aplikacija iz vode predloži koliko da stavite; inače iz doze po hektaru.';
 
   @override
   String get prepPhi => 'Karenca';
@@ -1284,8 +1272,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get prepTargets => 'Računa se kao zaštita od';
 
   @override
-  String get prepTargetsHelp =>
-      'Ako ništa nije označeno (prihrana, domaći preparati), prskanje ovim preparatom ne menja savet o zaštiti.';
+  String get prepTargetsHelp => 'Ako ništa nije označeno (prihrana, domaći preparati), prskanje ovim preparatom ne menja savet o zaštiti.';
 
   @override
   String get prepRecipe => 'Recept ili napomena';
@@ -1519,8 +1506,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get walkTipSecond => 'Sad idi na kraj prvog reda, do poslednjeg čokota.';
 
   @override
-  String get walkTipMore =>
-      'Idi duž krajeva redova do poslednjeg reda, pa nazad duž početaka. Dodaj tačku gde god se linija lomi.';
+  String get walkTipMore => 'Idi duž krajeva redova do poslednjeg reda, pa nazad duž početaka. Dodaj tačku gde god se linija lomi.';
 
   @override
   String pointsCount(int n) {
@@ -1569,8 +1555,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get satelliteTip => 'Dodiruj uglove zasada na satelitskom snimku, redom.';
 
   @override
-  String get manualTip =>
-      'Bez granice: upiši broj redova i dužinu prvog i poslednjeg, ostale redove aplikacija izjednači između njih. Na mapu ga možeš smestiti kasnije.';
+  String get manualTip => 'Bez granice: upiši broj redova i dužinu prvog i poslednjeg, ostale redove aplikacija izjednači između njih. Na mapu ga možeš smestiti kasnije.';
 
   @override
   String get rowCountField => 'Broj redova';
@@ -1582,8 +1567,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get lastRowLength => 'Poslednji red';
 
   @override
-  String get cadastralLater =>
-      'Katastarsku parcelu (KO, broj, površina) upisuješ posle u podešavanjima vinograda, samo radi evidencije.';
+  String get cadastralLater => 'Katastarsku parcelu (KO, broj, površina) upisuješ posle u podešavanjima vinograda, samo radi evidencije.';
 
   @override
   String get rowsStep => '2. Redovi';
@@ -1818,8 +1802,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get fertComposition => 'Sastav, % (sa deklaracije ili iz analize)';
 
   @override
-  String get fertCompositionHelp =>
-      'Na deklaraciji se fosfor i kalijum pišu kao P₂O₅ i K₂O, a kalcijum i magnezijum kao CaO i MgO. Prazno znači da nije poznato.';
+  String get fertCompositionHelp => 'Na deklaraciji se fosfor i kalijum pišu kao P₂O₅ i K₂O, a kalcijum i magnezijum kao CaO i MgO. Prazno znači da nije poznato.';
 
   @override
   String get fertUsualDose => 'Uobičajena količina po hektaru';
@@ -1853,9 +1836,41 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get fertDeleteHint => 'Ranija đubrenja ostaju u dnevniku.';
+
+  @override
+  String get outlookTitle => 'Naredni dani (procena iz prognoze)';
+
+  @override
+  String get outlookWarning => 'Upozorenje iz prognoze';
+
+  @override
+  String outlookActBy(String day) {
+    return 'Uradite najkasnije: $day';
+  }
+
+  @override
+  String get outlookCalm => 'Prognoza ne pokazuje nove uslove za bolesti.';
+
+  @override
+  String get outlookSame => 'Rizik je povišen, ali prognoza ne donosi ništa novo. Važi današnji savet.';
+
+  @override
+  String get outlookUnavailable => 'Vremenska prognoza trenutno nije dostupna, pa rizik za naredne dane nije izračunat.';
+
+  @override
+  String outlookPlace(String disease, String day) {
+    return 'Iz prognoze: $disease, $day';
+  }
+
+  @override
+  String outlookPlaceProtected(String disease, String day) {
+    return 'Iz prognoze: $disease, $day (zaštita važi)';
+  }
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).
 class AppLocalizationsSrLatn extends AppLocalizationsSr {
-  AppLocalizationsSrLatn() : super('sr_Latn');
+  AppLocalizationsSrLatn(): super('sr_Latn');
+
+
 }

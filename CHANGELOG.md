@@ -1,5 +1,17 @@
 # Promene
 
+## 1.0.5 (decembar 2026)
+
+- **Upozorenje na bolesti iz vremenske prognoze.** Na ekranu Danas, ispod današnjeg rizika, novi deo
+  „Naredni dani“ pokazuje očekivani rizik od plamenjače, pepelnice i sive truleži za danas i naredna četiri dana.
+  Kad prognoza donosi uslove za zarazu, piše koji dan, zašto, koju organsku meru preduzeti i najkasnije kada
+  (poslednji dan bez kiše pre zaraze). Ako ranije prskanje još štiti tog dana, to piše umesto nove mere.
+- Računa se posebno za svaku sortu, prema njenoj fenofazi i dnevniku. Predlog poštuje preostali bakar i
+  ne predlaže sumpor kad se očekuje više od 30 °C.
+- **Današnji rizik je ostao isti**: računa se samo iz merenja stanice, prognoza ga ne menja.
+- Vlažnost lista u prognozi je procena (kiša ili vlažnost vazduha od bar 90 %), jer je Open-Meteo ne daje po satima.
+- Nema novih zahteva ka FieldClimate-u (satni podaci dolaze u istom zahtevu ka Open-Meteo) ni migracija baze.
+
 ## 1.0.4 (decembar 2026)
 
 - **Đubrenje sa sopstvenim đubrivima.** U unosu đubrenja dugme „Novo đubrivo“ otvara unos đubriva

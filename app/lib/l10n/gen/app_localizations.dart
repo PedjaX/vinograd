@@ -3251,6 +3251,54 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Ranija đubrenja ostaju u dnevniku.'**
   String get fertDeleteHint;
+
+  /// No description provided for @outlookTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Naredni dani (procena iz prognoze)'**
+  String get outlookTitle;
+
+  /// No description provided for @outlookWarning.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upozorenje iz prognoze'**
+  String get outlookWarning;
+
+  /// No description provided for @outlookActBy.
+  ///
+  /// In sr, this message translates to:
+  /// **'Uradite najkasnije: {day}'**
+  String outlookActBy(String day);
+
+  /// No description provided for @outlookCalm.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prognoza ne pokazuje nove uslove za bolesti.'**
+  String get outlookCalm;
+
+  /// No description provided for @outlookSame.
+  ///
+  /// In sr, this message translates to:
+  /// **'Rizik je povišen, ali prognoza ne donosi ništa novo. Važi današnji savet.'**
+  String get outlookSame;
+
+  /// No description provided for @outlookUnavailable.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vremenska prognoza trenutno nije dostupna, pa rizik za naredne dane nije izračunat.'**
+  String get outlookUnavailable;
+
+  /// No description provided for @outlookPlace.
+  ///
+  /// In sr, this message translates to:
+  /// **'Iz prognoze: {disease}, {day}'**
+  String outlookPlace(String disease, String day);
+
+  /// No description provided for @outlookPlaceProtected.
+  ///
+  /// In sr, this message translates to:
+  /// **'Iz prognoze: {disease}, {day} (zaštita važi)'**
+  String outlookPlaceProtected(String disease, String day);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
@@ -3269,28 +3317,27 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
   // Lookup logic when language+script codes are specified.
   switch (locale.languageCode) {
-    case 'sr':
-      {
-        switch (locale.scriptCode) {
-          case 'Latn':
-            return AppLocalizationsSrLatn();
-        }
-        break;
-      }
+    case 'sr': {
+  switch (locale.scriptCode) {
+    case 'Latn': return AppLocalizationsSrLatn();
+   }
+  break;
+   }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en':
-      return AppLocalizationsEn();
-    case 'sr':
-      return AppLocalizationsSr();
+    case 'en': return AppLocalizationsEn();
+    case 'sr': return AppLocalizationsSr();
   }
 
-  throw FlutterError('AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.'
+  );
 }

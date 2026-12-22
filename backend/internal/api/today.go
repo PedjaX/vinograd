@@ -49,6 +49,10 @@ type TodayJSON struct {
 	// Empty when the holding has no varieties entered.
 	Places []PlaceTodayJSON `json:"places"`
 
+	// Outlook is the risk expected from the weather forecast, apart from today's
+	// risk above. Null when the forecast is not available.
+	Outlook *OutlookJSON `json:"outlook"`
+
 	// Backup is set when the nightly database backup has a problem.
 	Backup *BackupJSON `json:"backup,omitempty"`
 }
@@ -66,6 +70,32 @@ type PlaceTodayJSON struct {
 	Risks          []RiskJSON    `json:"risks"`
 	Why            []MessageJSON `json:"why"`
 	ProtectedUntil *string       `json:"protected_until"`
+	Outlook        *OutlookJSON  `json:"outlook"`
+}
+
+// OutlookJSON is the disease risk expected in the coming days (an estimate).
+type OutlookJSON struct {
+	Days    []OutlookDayJSON    `json:"days"`
+	Warning *OutlookWarningJSON `json:"warning"` // null: nothing new to prepare for
+	Note    *MessageJSON        `json:"note"`    // why there is nothing to forecast (out of season)
+}
+
+// OutlookDayJSON is one day with the expected level of each disease.
+type OutlookDayJSON struct {
+	Date  string     `json:"date"`
+	Risks []RiskJSON `json:"risks"`
+}
+
+// OutlookWarningJSON is the most urgent expected infection and what prevents it.
+type OutlookWarningJSON struct {
+	Date         string        `json:"date"`   // the conditions are expected on this day
+	ActBy        string        `json:"act_by"` // the last good day for the measure
+	Disease      string        `json:"disease"`
+	Level        string        `json:"level"`
+	ActionKind   string        `json:"action_kind"` // spray, canopy, monitor
+	ActionTitle  MessageJSON   `json:"action_title"`
+	ActionReason MessageJSON   `json:"action_reason"`
+	Why          []MessageJSON `json:"why"`
 }
 
 // place is a variety in a vineyard of the holding.
@@ -154,21 +184,22 @@ func (s *Server) buildToday(d data, lang string, f forecast.Forecast, places ...
 	fc := f.Days
 	var out TodayJSON
 	if len(places) == 0 {
-		out = s.assessToday(d, lang, d.journal)
+		out = s.assessToday(d, lang, d.journal, f.Hours)
 	} else {
 		best := -1
 		all := make([]PlaceTodayJSON, 0, len(places))
 		for _, p := range places {
-			t := s.assessToday(d, lang, journalFor(d.journal, p.Place))
+			t := s.assessToday(d, lang, journalFor(d.journal, p.Place), f.Hours)
 			all = append(all, PlaceTodayJSON{Vineyard: p.Vineyard, VineyardName: p.name, Variety: p.Variety, Phase: t.Phase,
 				ActionTitle: t.ActionTitle, ActionReason: t.ActionReason, ActionKind: t.ActionKind, ActionProduct: t.ActionProduct,
-				Risks: t.Risks, Why: t.Why, ProtectedUntil: t.ProtectedUntil})
+				Risks: t.Risks, Why: t.Why, ProtectedUntil: t.ProtectedUntil, Outlook: t.Outlook})
 			if best < 0 || urgency(t) > best {
 				best = urgency(t)
 				out = t
 			}
 		}
 		out.Places = all
+		out.Outlook = mergeOutlooks(all)
 	}
 	if out.Places == nil {
 		out.Places = []PlaceTodayJSON{}
@@ -216,8 +247,88 @@ func skyNow(now *forecast.Now, hours []models.Hour, at time.Time) (string, bool)
 	return string(sky), night
 }
 
-// assessToday runs the disease models with the journal of one place.
-func (s *Server) assessToday(d data, lang string, entries []journal.Entry) TodayJSON {
+// mergeOutlooks gives the holding's outlook: the highest level of any place for
+// each day, and the most urgent warning.
+func mergeOutlooks(places []PlaceTodayJSON) *OutlookJSON {
+	var out *OutlookJSON
+	for _, p := range places {
+		o := p.Outlook
+		if o == nil {
+			continue
+		}
+		if out == nil {
+			out = &OutlookJSON{Days: []OutlookDayJSON{}, Note: o.Note}
+		}
+		if o.Note == nil { // at least one place is in season
+			out.Note = nil
+		}
+		if len(out.Days) == 0 {
+			for _, d := range o.Days {
+				out.Days = append(out.Days, OutlookDayJSON{Date: d.Date, Risks: append([]RiskJSON(nil), d.Risks...)})
+			}
+		} else {
+			for i := range o.Days { // same forecast, same days and diseases
+				for j, r := range o.Days[i].Risks {
+					if levelRank[r.Level] > levelRank[out.Days[i].Risks[j].Level] {
+						out.Days[i].Risks[j] = r
+					}
+				}
+			}
+		}
+		if moreUrgent(o.Warning, out.Warning) {
+			out.Warning = o.Warning
+		}
+	}
+	return out
+}
+
+// moreUrgent: something to do beats watching, then the higher level, then the earlier day.
+func moreUrgent(a, b *OutlookWarningJSON) bool {
+	if a == nil || b == nil {
+		return a != nil
+	}
+	if am, bm := a.ActionKind == "monitor", b.ActionKind == "monitor"; am != bm {
+		return bm
+	}
+	if a.Level != b.Level {
+		return levelRank[a.Level] > levelRank[b.Level]
+	}
+	return a.Date < b.Date
+}
+
+func outlookJSON(o *advice.Outlook, T func(i18n.Message) MessageJSON) *OutlookJSON {
+	if o == nil {
+		return nil
+	}
+	all := func(ms []i18n.Message) []MessageJSON {
+		out := []MessageJSON{}
+		for _, m := range ms {
+			out = append(out, T(m))
+		}
+		return out
+	}
+	out := &OutlookJSON{Days: []OutlookDayJSON{}}
+	if o.Note != nil {
+		n := T(*o.Note)
+		out.Note = &n
+	}
+	for _, d := range o.Days {
+		dj := OutlookDayJSON{Date: d.Date.Format(time.DateOnly), Risks: []RiskJSON{}}
+		for _, r := range d.Risks {
+			dj.Risks = append(dj.Risks, RiskJSON{Disease: r.Disease, Level: r.Level, Why: all(r.Why)})
+		}
+		out.Days = append(out.Days, dj)
+	}
+	if w := o.Warning; w != nil {
+		out.Warning = &OutlookWarningJSON{Date: w.Date.Format(time.DateOnly), ActBy: w.ActBy.Format(time.DateOnly), Disease: w.Disease, Level: w.Level,
+			ActionKind: w.Action.Kind, ActionTitle: T(w.Action.Title), ActionReason: T(w.Action.Reason), Why: all(w.Why)}
+	}
+	return out
+}
+
+// assessToday runs the disease models with the journal of one place. Today's
+// risk uses the station's measurements only; the forecast goes to the outlook.
+func (s *Server) assessToday(d data, lang string, entries []journal.Entry, fc []models.Hour) TodayJSON {
 	T := func(m i18n.Message) MessageJSON { return MessageJSON{Key: m.Key, Text: s.Catalog.T(lang, m)} }
 	block := d.parcel.ID
 	blockID := journalBlock(block)
@@ -227,10 +338,11 @@ func (s *Server) assessToday(d data, lang string, entries []journal.Entry) Today
 			measured = append(measured, h)
 		}
 	}
-	a := advice.Assess(advice.Input{Now: d.now, Loc: s.Loc, Hours: d.hours, Journal: entries, BlockID: blockID, Copper: copperApps(entries)})
+	in := advice.Input{Now: d.now, Loc: s.Loc, Hours: d.hours, Journal: entries, BlockID: blockID, Copper: copperApps(entries)}
+	a := advice.Assess(in)
 
 	out := TodayJSON{Date: d.now, Phase: a.Phase, ActionTitle: T(a.Action.Title), ActionReason: T(a.Action.Reason),
-		LeafWetHours: a.LeafWetHours24, Why: []MessageJSON{}, Risks: []RiskJSON{}}
+		LeafWetHours: a.LeafWetHours24, Outlook: outlookJSON(advice.Forecast(in, a, fc), T), Why: []MessageJSON{}, Risks: []RiskJSON{}}
 	if n := len(measured); n > 0 {
 		out.TemperatureC = ptr(measured[n-1].TempC)
 	}

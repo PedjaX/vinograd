@@ -7,6 +7,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/outlook_card.dart';
 import '../widgets/responsive.dart';
 import '../widgets/warning_card.dart';
 import 'entry_form_screen.dart';
@@ -73,6 +74,9 @@ class TodayScreen extends StatelessWidget {
               ),
           ]),
         ),
+        const SizedBox(height: 20),
+        SectionLabel(l.outlookTitle),
+        OutlookPanel(t.outlook),
         if (t.places.length > 1) ...[
           const SizedBox(height: 20),
           SectionLabel(l.adviceByVariety),
@@ -147,6 +151,16 @@ class _PlaceCard extends StatelessWidget {
             Text(sub, style: const TextStyle(fontSize: 15, color: AppColors.muted, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             Text(a.actionTitle.display, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            if (a.outlook?.warning case final w?) ...[
+              const SizedBox(height: 4),
+              Text(
+                w.protected
+                    ? l.outlookPlaceProtected(l.disease(w.disease), l.weekday(w.date))
+                    : l.outlookPlace(l.disease(w.disease), l.weekday(w.date)),
+                style: TextStyle(
+                    fontSize: 15, fontWeight: FontWeight.w700, color: w.protected ? AppColors.muted : AppColors.mediumFg),
+              ),
+            ],
           ]),
         ),
         const SizedBox(width: 8),

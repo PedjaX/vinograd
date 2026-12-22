@@ -430,6 +430,7 @@ class SampleRepository extends VineyardRepository {
       rainMm: rain.rainMm,
       leafWetHours: 9,
       protectedUntil: null,
+      outlook: _sampleOutlook(en),
       places: [
         for (final (i, p) in _holding.places.indexed)
           PlaceAdvice(
@@ -448,8 +449,58 @@ class SampleRepository extends VineyardRepository {
               const DiseaseRisk('powdery_mildew', RiskLevel.medium),
             ],
             protectedUntil: i == 0 ? null : d.add(const Duration(days: 3)),
+            outlook: _sampleOutlook(en),
           ),
       ],
+    );
+  }
+}
+
+/// Primer prognoze rizika: kiša za tri dana, siva trulež u šarku.
+extension on SampleRepository {
+  Outlook _sampleOutlook(bool en) {
+    DateTime day(int i) => DateTime(now.year, now.month, now.day + i);
+    const low = RiskLevel.low, medium = RiskLevel.medium, high = RiskLevel.high;
+    const levels = [
+      [high, medium, low],
+      [low, medium, low],
+      [low, low, low],
+      [medium, low, high],
+      [low, low, medium],
+    ];
+    return Outlook(
+      days: [
+        for (final (i, l) in levels.indexed)
+          OutlookDay(day(i), [
+            DiseaseRisk('downy_mildew', l[0]),
+            DiseaseRisk('powdery_mildew', l[1]),
+            DiseaseRisk('grey_mould', l[2]),
+          ]),
+      ],
+      warning: OutlookWarning(
+        date: day(3),
+        actBy: day(2),
+        disease: 'grey_mould',
+        level: high,
+        actionKind: 'spray',
+        actionTitle: Message(
+            'outlook.action.grey.title',
+            en
+                ? 'Protect the bunches ahead with a biological product (Bacillus or Aureobasidium) and thin leaves around them'
+                : 'Zaštitite grozd unapred biološkim preparatom (Bacillus ili Aureobasidium) i proredite lišće oko grozda'),
+        actionReason: Message(
+            'outlook.reason.grey',
+            en
+                ? 'A biological product should be on the bunches before the wet period.'
+                : 'Biološki preparat treba da bude na grozdu pre vlažnog perioda.'),
+        why: [
+          Message(
+              'outlook.why.grey_mould',
+              en
+                  ? 'Forecast: a wet period of about 16 h favours grey mould.'
+                  : 'Prognoza: vlažan period od oko 16 h pogoduje sivoj truleži.'),
+        ],
+      ),
     );
   }
 }
