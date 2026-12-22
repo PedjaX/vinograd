@@ -74,6 +74,30 @@ class ForecastDay {
   final double windMs;
 }
 
+/// Poređenje sačuvanih prognoza sa stanicom i ispravka prognoze.
+class ForecastFit {
+  const ForecastFit({
+    required this.days,
+    required this.minDays,
+    this.temp = false,
+    this.humidity = false,
+    this.tempErr,
+    this.tempErrCorrected,
+  });
+
+  /// Upoređeni dani i koliko ih treba da bi ispravka počela.
+  final int days;
+  final int minDays;
+
+  /// Da li se ispravljaju temperatura i vlažnost.
+  final bool temp;
+  final bool humidity;
+
+  /// Prosečna greška temperature bez ispravke i sa njom (null: premalo dana).
+  final double? tempErr;
+  final double? tempErrCorrected;
+}
+
 /// Stanje stanice: napajanje i prekidi u slanju.
 class StationHealth {
   const StationHealth({
@@ -215,6 +239,7 @@ class WeatherSummary {
     required this.forecast,
     required this.station,
     required this.seasonStart,
+    this.forecastFit,
   });
 
   final DateTime now;
@@ -225,6 +250,9 @@ class WeatherSummary {
   /// Poslednja 24 sata.
   final List<HourWeather> hours;
   final List<ForecastDay> forecast;
+
+  /// null: prognoza se ne poredi (nema je, ili su primer podaci).
+  final ForecastFit? forecastFit;
   final StationHealth station;
   final DateTime seasonStart;
 

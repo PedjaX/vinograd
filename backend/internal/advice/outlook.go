@@ -35,6 +35,9 @@ type OutlookWarning struct {
 	Level   string
 	Action  Action
 	Why     []i18n.Message
+
+	Window   *SprayWindow  // the best time for the spraying, by ActBy
+	NoWindow *i18n.Message // set when the forecast has no suitable time; both nil: nothing to spray or no data
 }
 
 const (
@@ -355,14 +358,32 @@ func outlookWarning(in Input, today Assessment, hours []models.Hour, days []Outl
 			break
 		}
 	}
+	infection := days[day].Date
+	window := bestWindow(hours, in.Now, days[act].Date.AddDate(0, 0, 1), infection, act == day)
+	if window == nil && act < day {
+		// No suitable time by then; the infection day itself, before the rain, is still in time.
+		if window = bestWindow(hours, in.Now, infection.AddDate(0, 0, 1), infection, true); window != nil {
+			for act < day && !window.From.Before(days[act+1].Date) {
+				act++
+			}
+		}
+	}
+	var noWindow *i18n.Message
+	if window == nil && hasSprayData(hours) {
+		m := i18n.M("outlook.window.none", "tmin", SprayMinTempC, "tmax", SprayMaxTempC)
+		noWindow = &m
+	}
 	sprayAt := days[act].Date.Add(12 * time.Hour)
+	if window != nil {
+		sprayAt = window.From
+	}
 	if sprayAt.Before(in.Now) {
 		sprayAt = in.Now
 	}
 	hot := maxTemp(hours, sprayAt, 72*time.Hour) > SulphurMaxTempC
 	copper := parcel.CopperRemainingKgHa(in.Copper, in.Now)
 	return &OutlookWarning{Date: days[day].Date, ActBy: days[act].Date, Disease: t.disease, Level: t.level.String(),
-		Why: uniqueMessages(why), Action: preventive(t.disease, both, hot, copper)}
+		Why: uniqueMessages(why), Action: preventive(t.disease, both, hot, copper), Window: window, NoWindow: noWindow}
 }
 
 func index(disease string) int {

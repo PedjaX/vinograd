@@ -93,3 +93,29 @@ func TestJournalPlaces(t *testing.T) {
 		t.Fatalf("after delete = %+v", es)
 	}
 }
+
+// Symptoms of an observation are kept, changed and read back.
+func TestJournalSymptoms(t *testing.T) {
+	s, ctx := freshStore(t)
+	p, err := s.EnsureParcel(ctx, "ST")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := journal.Entry{Kind: journal.Observation, Start: time.Date(2026, 6, 9, 0, 0, 0, 0, time.UTC),
+		Symptoms: []journal.Symptom{{Disease: "downy_mildew", Amount: journal.AmountFew}, {Disease: "grey_mould", Amount: journal.AmountNone}}}
+	id, err := s.AddJournal(ctx, p.ID, e)
+	if err != nil {
+		t.Fatal(err)
+	}
+	es, err := s.Journal(ctx, p.ID)
+	if err != nil || len(es) != 1 || len(es[0].Symptoms) != 2 || es[0].Symptoms[0] != e.Symptoms[0] {
+		t.Fatalf("saved = %+v, %v", es, err)
+	}
+	e.Symptoms = nil
+	if err := s.UpdateJournal(ctx, p.ID, id, e); err != nil {
+		t.Fatal(err)
+	}
+	if es, _ = s.Journal(ctx, p.ID); len(es[0].Symptoms) != 0 {
+		t.Fatalf("changed = %+v", es)
+	}
+}

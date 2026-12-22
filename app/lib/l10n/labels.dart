@@ -34,6 +34,22 @@ extension Labels on AppLocalizations {
         _ => code,
       };
 
+  String amountSeen(String code) => switch (code) {
+        Amounts.none => amountNone,
+        Amounts.few => amountFew,
+        _ => amountMany,
+      };
+
+  /// Po čemu se bolest prepoznaje.
+  String diseaseSign(String code) => switch (code) {
+        Targets.downy => signDowny,
+        Targets.powdery => signPowdery,
+        _ => signGrey,
+      };
+
+  /// „Plamenjača: malo".
+  String symptom(Symptom s) => '${disease(s.disease)}: ${amountSeen(s.amount).toLowerCase()}';
+
   String risk(RiskLevel level) => switch (level) {
         RiskLevel.low => riskLow,
         RiskLevel.medium => riskMedium,

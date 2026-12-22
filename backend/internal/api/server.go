@@ -7,6 +7,7 @@
 //	PUT    /api/journal/{id}   change an entry
 //	DELETE /api/journal/{id}   remove an entry
 //	GET    /api/report/organic printable yearly report for the organic control (?year=2026&lang=sr-Latn)
+//	GET    /api/accuracy       symptoms seen against the risk computed before them
 //	GET    /api/products       preparations library (filled with defaults the first time)
 //	POST   /api/products       add a preparation (returns the library)
 //	PUT    /api/products/{id}  change a preparation (returns the library)
@@ -55,6 +56,11 @@ type Store interface {
 	DeleteProduct(ctx context.Context, vineyardID, id int64) error
 	HourlySeries(ctx context.Context, station string, from, to time.Time) ([]models.Hour, error)
 	LastMeasurement(ctx context.Context, stationID string) (time.Time, error)
+	SaveRisks(ctx context.Context, risks map[store.RiskKey]models.DayRisk) error
+	Risks(ctx context.Context, vineyardID int64, since time.Time) (map[store.RiskKey]models.DayRisk, error)
+	SaveForecast(ctx context.Context, station string, r forecast.Run) error
+	LastForecast(ctx context.Context, station string) (time.Time, error)
+	Forecasts(ctx context.Context, station, source string, since time.Time) ([]forecast.Run, error)
 }
 
 // Forecaster returns the forecast for a position.
@@ -80,6 +86,8 @@ type Server struct {
 	BackupStatus string
 	Now          func() time.Time
 	Log          *log.Logger
+
+	fit fitCache
 }
 
 // Handler returns the HTTP handler.
@@ -92,6 +100,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/journal/{id}", s.updateJournal)
 	mux.HandleFunc("DELETE /api/journal/{id}", s.deleteJournal)
 	mux.HandleFunc("GET /api/report/organic", s.organicReport)
+	mux.HandleFunc("GET /api/accuracy", s.accuracy)
 	mux.HandleFunc("GET /api/products", s.listProducts)
 	mux.HandleFunc("POST /api/products", s.saveProduct)
 	mux.HandleFunc("PUT /api/products/{id}", s.saveProduct)
@@ -196,19 +205,6 @@ func (s *Server) load(ctx context.Context, from time.Time) (data, error) {
 	return d, nil
 }
 
-func (s *Server) forecast(ctx context.Context, p store.Parcel) forecast.Forecast {
-	lat, lon := p.Position()
-	if s.Forecast == nil || lat == nil || lon == nil {
-		return forecast.Forecast{}
-	}
-	fc, err := s.Forecast.Get(ctx, *lat, *lon, s.Loc)
-	if err != nil {
-		s.logf("forecast: %v", err)
-		return forecast.Forecast{}
-	}
-	return fc
-}
-
 func (s *Server) weather(w http.ResponseWriter, r *http.Request) {
 	d, err := s.load(r.Context(), time.Time{})
 	if errors.Is(err, errNoStation) {
@@ -220,7 +216,10 @@ func (s *Server) weather(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	lat, _ := d.parcel.Position()
-	writeJSON(w, http.StatusOK, buildWeather(d.now, s.Loc, d.parcel.StationID, d.hours, d.last, lat, s.forecast(r.Context(), d.parcel).Days))
+	fc, fit := s.forecast(r.Context(), d.parcel)
+	out := buildWeather(d.now, s.Loc, d.parcel.StationID, d.hours, d.last, lat, fc.Days)
+	out.ForecastFit = fitJSON(fit)
+	writeJSON(w, http.StatusOK, out)
 }
 
 // ---------------------------------------------------------------------------
@@ -244,6 +243,8 @@ type EntryJSON struct {
 	Products []SprayJSON `json:"products,omitempty"`
 	// Places: varieties in vineyards where the work was done; empty = whole holding.
 	Places []journal.Place `json:"places"`
+	// Symptoms: diseases looked for in an observation (none, few, many).
+	Symptoms []journal.Symptom `json:"symptoms,omitempty"`
 }
 
 // SprayJSON is one preparation in a spraying. The app sends the amount put in
@@ -333,7 +334,7 @@ func (s *Server) toEntry(j EntryJSON) (journal.Entry, error) {
 			return journal.Entry{}, errors.New("journal: date must be YYYY-MM-DD")
 		}
 	}
-	e := journal.Entry{Kind: journal.Kind(j.Kind), Start: t, Note: j.Note, Phenophase: j.Phase, Places: j.Places}
+	e := journal.Entry{Kind: journal.Kind(j.Kind), Start: t, Note: j.Note, Phenophase: j.Phase, Places: j.Places, Symptoms: j.Symptoms}
 	if j.AreaHa != nil {
 		e.AreaHa = *j.AreaHa
 	}
@@ -361,7 +362,7 @@ func (s *Server) toEntry(j EntryJSON) (journal.Entry, error) {
 }
 
 func (s *Server) fromEntry(e journal.Entry) EntryJSON {
-	j := EntryJSON{ID: e.ID, Kind: string(e.Kind), Date: e.Start.In(s.Loc).Format(time.DateOnly), Note: e.Note, Phase: e.Phenophase, Places: e.Places}
+	j := EntryJSON{ID: e.ID, Kind: string(e.Kind), Date: e.Start.In(s.Loc).Format(time.DateOnly), Note: e.Note, Phase: e.Phenophase, Places: e.Places, Symptoms: e.Symptoms}
 	if j.Places == nil {
 		j.Places = []journal.Place{}
 	}

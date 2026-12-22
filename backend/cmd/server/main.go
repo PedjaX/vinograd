@@ -95,7 +95,9 @@ func main() {
 	if env("FORECAST", "on") != "off" {
 		s.Forecast = forecastClient(logger)
 		s.Elevation = &forecast.Elevation{}
+		go s.KeepForecasts(ctx)
 	}
+	go s.KeepRisks(ctx)
 	if s.WebDir != "" {
 		if _, err := os.Stat(s.WebDir); err != nil {
 			logger.Printf("web app not found in %s, serving the API only", s.WebDir)

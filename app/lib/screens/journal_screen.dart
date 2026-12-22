@@ -7,6 +7,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/journal_tools.dart';
 import '../widgets/responsive.dart';
+import 'accuracy_screen.dart';
 import 'vineyard_edit_screen.dart';
 
 /// Dnevnik radova iz svih vinograda, najnovije prvo. Uz svaki upis piše
@@ -72,6 +73,15 @@ class _JournalScreenState extends State<JournalScreen> {
           const SizedBox(height: 8),
         ],
         const SizedBox(height: 8),
+        // Tek kad ima šta da se poredi.
+        if (repo.journal().any((e) => e.symptoms.isNotEmpty)) ...[
+          OutlinedButton.icon(
+            icon: const Icon(Icons.fact_check_outlined),
+            label: Text(l.accuracyTitle),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AccuracyScreen())),
+          ),
+          const SizedBox(height: 16),
+        ],
       ],
       first: [
         if (entries.isEmpty) Text(l.journalEmpty, style: Theme.of(context).textTheme.bodyLarge),

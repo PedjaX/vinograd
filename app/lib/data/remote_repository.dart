@@ -143,6 +143,9 @@ class RemoteRepository extends VineyardRepository {
   List<JournalEntry> journal() => _journal;
 
   @override
+  Future<AccuracyReport> accuracy() async => accuracyFromJson(await _get('api/accuracy') as Map<String, dynamic>);
+
+  @override
   Future<void> add(JournalEntry e) async {
     // Odmah u listu, da korisnik vidi upis; server potvrđuje.
     _journal = [e, ..._journal]..sort((a, b) => b.date.compareTo(a.date));
@@ -359,6 +362,12 @@ Outlook? _outlook(Object? j) {
             actionTitle: _msg(w['action_title']),
             actionReason: _msg(w['action_reason']),
             why: [for (final m in w['why'] as List) _msg(m)],
+            window: switch (w['window']) {
+              final Map<String, dynamic> s => SprayWindow(
+                  DateTime.parse(s['from'] as String), DateTime.parse(s['to'] as String), _msg(s['conditions'])),
+              _ => null,
+            },
+            windowNote: w['window_note'] == null ? null : _msg(w['window_note']),
           ),
   );
 }
@@ -503,6 +512,44 @@ JournalEntry entryFromJson(Map<String, dynamic> j) => JournalEntry(
       waterL: (j['water_l'] as num?)?.toDouble(),
       items: [for (final i in (j['products'] as List?) ?? const []) sprayItemFromJson(i as Map<String, dynamic>)],
       places: _places(j['places']),
+      symptoms: [
+        for (final s in (j['symptoms'] as List?) ?? const []) Symptom(s['disease'] as String, s['amount'] as String),
+      ],
+    );
+
+List<AccuracyScore> _scores(Object? j) => [
+      for (final s in (j as List?) ?? const [])
+        AccuracyScore(s['disease'] as String,
+            hits: (s['hits'] as num).toInt(),
+            missed: (s['missed'] as num).toInt(),
+            falseAlarms: (s['false_alarms'] as num).toInt(),
+            hint: s['hint'] as String? ?? ''),
+    ];
+
+DateTime? _dateOrNull(Object? s) => s == null ? null : _date(s as String);
+
+AccuracyReport accuracyFromJson(Map<String, dynamic> j) => AccuracyReport(
+      year: (j['year'] as num).toInt(),
+      diseases: _scores(j['diseases']),
+      places: [
+        for (final p in j['places'] as List)
+          PlaceAccuracy(
+            place: Place((p['vineyard'] as num).toInt(), p['variety'] as String? ?? ''),
+            vineyardName: p['vineyard_name'] as String? ?? '',
+            diseases: _scores(p['diseases']),
+            checks: [
+              for (final c in p['checks'] as List)
+                AccuracyCheck(
+                  date: _date(c['date'] as String),
+                  symptom: Symptom(c['disease'] as String, c['amount'] as String),
+                  verdict: c['verdict'] as String,
+                  level: _level(c['level'] as String),
+                  riskFrom: _dateOrNull(c['risk_from']),
+                  recheckOn: _dateOrNull(c['recheck_on']),
+                ),
+            ],
+          ),
+      ],
     );
 
 String _ymd(DateTime d) =>
@@ -522,6 +569,10 @@ Map<String, dynamic> entryToJson(JournalEntry e) => {
       'places': [
         for (final p in e.places) {'vineyard': p.vineyardId, 'variety': p.variety},
       ],
+      if (e.symptoms.isNotEmpty)
+        'symptoms': [
+          for (final s in e.symptoms) {'disease': s.disease, 'amount': s.amount},
+        ],
     };
 
 Parcel parcelFromJson(Map<String, dynamic> j) {
@@ -671,6 +722,7 @@ WeatherSummary weatherFromJson(Map<String, dynamic> j) {
         ForecastDay(_date(f['date'] as String), _d(f['t_min']), _d(f['t_max']), _d(f['rain_mm']), _d(f['wind_ms']),
             f['sky'] as String? ?? ''),
     ],
+    forecastFit: _fit(j['forecast_fit'] as Map<String, dynamic>?),
     station: StationHealth(
       id: st['id'] as String,
       batteryV: (st['battery_v'] as num?)?.toDouble(),
@@ -681,3 +733,14 @@ WeatherSummary weatherFromJson(Map<String, dynamic> j) {
     ),
   );
 }
+
+ForecastFit? _fit(Map<String, dynamic>? j) => j == null
+    ? null
+    : ForecastFit(
+        days: (j['days'] as num).toInt(),
+        minDays: (j['min_days'] as num).toInt(),
+        temp: j['temp'] as bool,
+        humidity: j['humidity'] as bool,
+        tempErr: (j['temp_err'] as num?)?.toDouble(),
+        tempErrCorrected: (j['temp_err_corrected'] as num?)?.toDouble(),
+      );

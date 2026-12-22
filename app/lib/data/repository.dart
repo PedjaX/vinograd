@@ -39,6 +39,9 @@ abstract class VineyardRepository extends ChangeNotifier {
     return null;
   }
 
+  /// Viđeni simptomi upoređeni sa rizikom koji je aplikacija ranije računala.
+  Future<AccuracyReport> accuracy();
+
   Future<void> add(JournalEntry e);
 
   /// Sačuvaj izmenjen upis (isti broj).
@@ -169,6 +172,12 @@ class SampleRepository extends VineyardRepository {
       if (demo) ...[
         JournalEntry(kind: Kinds.observation, date: ago(56), phase: Phases.flowering, places: [pa, dp]),
         JournalEntry(kind: Kinds.observation, date: ago(41), phase: Phases.fruitSet, places: [pa, dp]),
+        JournalEntry(kind: Kinds.observation, date: ago(7), places: [
+          pa
+        ], symptoms: const [
+          Symptom(Targets.downy, Amounts.few),
+          Symptom(Targets.powdery, Amounts.none),
+        ]),
       ],
     ]);
     for (var i = 0; i < _entries.length; i++) {
@@ -302,6 +311,42 @@ class SampleRepository extends VineyardRepository {
     return List.unmodifiable(_entries);
   }
 
+  /// Primer: kao da je svaka viđena bolest bila najavljena nedelju dana ranije.
+  @override
+  Future<AccuracyReport> accuracy() async {
+    final seen = journal().where((e) => e.symptoms.isNotEmpty).toList();
+    if (seen.isEmpty) return const AccuracyReport();
+    List<AccuracyScore> scores(Iterable<AccuracyCheck> checks, String hint) => [
+          for (final d in Targets.all)
+            if (checks.any((c) => c.symptom.disease == d))
+              AccuracyScore(d,
+                  hits: checks.where((c) => c.symptom.disease == d && c.verdict == 'hit').length, hint: hint),
+        ];
+    final places = <PlaceAccuracy>[];
+    for (final p in _holding.places) {
+      final checks = [
+        for (final e in seen.where((e) => e.covers(p)))
+          for (final s in e.symptoms)
+            s.amount == Amounts.none
+                ? AccuracyCheck(date: e.date, symptom: s, verdict: 'quiet')
+                : AccuracyCheck(
+                    date: e.date,
+                    symptom: s,
+                    verdict: 'hit',
+                    level: RiskLevel.high,
+                    riskFrom: e.date.subtract(const Duration(days: 9))),
+      ];
+      if (checks.isEmpty) continue;
+      places.add(PlaceAccuracy(
+          place: p,
+          vineyardName: _holding.vineyard(p.vineyardId)?.name ?? '',
+          diseases: scores(checks, ''),
+          checks: checks));
+    }
+    return AccuracyReport(
+        year: seen.first.date.year, diseases: scores(places.expand((p) => p.checks), 'few'), places: places);
+  }
+
   int _nextEntry = 1;
 
   @override
@@ -323,6 +368,7 @@ class SampleRepository extends VineyardRepository {
         areaHa: e.areaHa,
         waterL: e.waterL,
         places: e.places,
+        symptoms: e.symptoms,
       );
 
   @override
@@ -503,6 +549,15 @@ extension on SampleRepository {
                   ? 'Forecast: a wet period of about 16 h favours grey mould.'
                   : 'Prognoza: vlažan period od oko 16 h pogoduje sivoj truleži.'),
         ],
+        window: SprayWindow(
+          day(1).add(const Duration(hours: 6)),
+          day(1).add(const Duration(hours: 9)),
+          Message(
+              'outlook.window.conditions',
+              en
+                  ? 'Wind up to 2 m/s, 16 to 20 °C, dry leaves and no rain for at least 4 h afterwards.'
+                  : 'Vetar do 2 m/s, 16 do 20 °C, suv list i bez kiše bar 4 h posle prskanja.'),
+        ),
       ),
     );
   }
