@@ -643,6 +643,13 @@ func TestTodayOutlook(t *testing.T) {
 	for ts := time.Date(2026, 6, 10, 0, 0, 0, 0, loc); ts.Before(time.Date(2026, 6, 15, 0, 0, 0, 0, loc)); ts = ts.Add(time.Hour) {
 		hr := models.NaNHour(ts.UTC())
 		hr.TempC, hr.RH, hr.RainMM, hr.LeafWetMin, hr.Forecast = 17, 60, 0, 0, true
+		hr.WindMS, hr.WindMaxMS, hr.SolarW = 5, 7, 0
+		if ts.Hour() >= 6 && ts.Hour() < 20 {
+			hr.SolarW = 200
+		}
+		if ts.Hour() < 9 {
+			hr.WindMS = 1.5
+		}
 		if ts.Day() == 13 {
 			hr.RH, hr.RainMM, hr.LeafWetMin = 97, 0.7, 60
 		}
@@ -661,6 +668,10 @@ func TestTodayOutlook(t *testing.T) {
 	}
 	if o.Warning == nil || o.Warning.ActionKind != "spray" || o.Warning.Date != "2026-06-13" || o.Warning.ActBy != "2026-06-12" {
 		t.Fatalf("warning = %+v", o.Warning)
+	}
+	// Local time of the vineyard, not UTC.
+	if sw := o.Warning.Window; sw == nil || sw.From != "2026-06-11T06:00" || sw.To != "2026-06-11T09:00" || sw.Conditions.Text == "" || o.Warning.WindowNote != nil {
+		t.Fatalf("window = %+v", o.Warning.Window)
 	}
 	kinds := map[string]string{}
 	for _, p := range td.Places {

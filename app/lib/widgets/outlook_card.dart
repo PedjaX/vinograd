@@ -23,7 +23,7 @@ class OutlookPanel extends StatelessWidget {
     if (o.note != null) return Panel(child: text(o.note!.display));
     final raised = o.days.any((d) => d.risks.any((r) => r.level != RiskLevel.low));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (o.warning != null) ...[_Warning(o.warning!), const SizedBox(height: 8)],
+      if (o.warning != null) ...[_Warning(o.warning!, today: o.days.firstOrNull?.date), const SizedBox(height: 8)],
       Panel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (o.warning == null) ...[text(raised ? l.outlookSame : l.outlookCalm), const SizedBox(height: 12)],
@@ -35,8 +35,19 @@ class OutlookPanel extends StatelessWidget {
 }
 
 class _Warning extends StatelessWidget {
-  const _Warning(this.warning);
+  const _Warning(this.warning, {this.today});
   final OutlookWarning warning;
+
+  /// Prvi dan prognoze, za „danas“ i „sutra“.
+  final DateTime? today;
+
+  String _windowDay(AppLocalizations l, DateTime d) {
+    final t = today;
+    if (t != null && DateUtils.isSameDay(d, t)) return l.sprayWindowToday;
+    if (t != null && DateUtils.isSameDay(d, DateUtils.addDaysToDate(t, 1))) return l.sprayWindowTomorrow;
+    final s = '${l.weekday(d)}, ${l.dayMonth(d)}';
+    return s[0].toUpperCase() + s.substring(1);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +76,17 @@ class _Warning extends StatelessWidget {
         Text(w.actionTitle.display, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, height: 1.25)),
         const SizedBox(height: 4),
         Text(w.actionReason.display, style: body),
+        if (w.window case final s?) ...[
+          const SizedBox(height: 12),
+          _WindowBox(
+            title: l.sprayWindowTitle,
+            time: l.sprayWindowTime(_windowDay(l, s.from), s.from.hour, s.to.hour),
+            text: s.conditions.display,
+          ),
+        ] else if (w.windowNote case final n?) ...[
+          const SizedBox(height: 12),
+          _WindowBox(title: l.sprayWindowTitle, text: n.display),
+        ],
         if (!w.protected) ...[
           const SizedBox(height: 8),
           Text(l.outlookActBy(day(w.actBy)), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: fg)),
@@ -72,6 +94,37 @@ class _Warning extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Najbolji termin za prskanje, ili zašto ga nema.
+class _WindowBox extends StatelessWidget {
+  const _WindowBox({required this.title, required this.text, this.time});
+  final String title;
+  final String text;
+  final String? time;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.schedule_rounded, size: 20, color: AppColors.muted),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(title,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.muted)),
+            ),
+          ]),
+          if (time != null) ...[
+            const SizedBox(height: 4),
+            Text(time!, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink)),
+          ],
+          const SizedBox(height: 4),
+          Text(text, style: const TextStyle(fontSize: 16, color: AppColors.ink, height: 1.3)),
+        ]),
+      );
 }
 
 /// Bolesti po redovima, dani po kolonama; oblik i boja kao kod današnjeg rizika.

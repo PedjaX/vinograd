@@ -533,5 +533,9 @@
   "outlookSame": "Risk is raised, but the forecast brings nothing new. Today’s advice applies.",
   "outlookUnavailable": "The weather forecast is not available right now, so the risk for the coming days was not calculated.",
   "outlookPlace": "Forecast: {disease}, {day}",
-  "outlookPlaceProtected": "Forecast: {disease}, {day} (protected)"
+  "outlookPlaceProtected": "Forecast: {disease}, {day} (protected)",
+  "sprayWindowTitle": "Best time to spray",
+  "sprayWindowToday": "Today",
+  "sprayWindowTomorrow": "Tomorrow",
+  "sprayWindowTime": "{day}, {from}:00 to {to}:00"
 }

@@ -1866,6 +1866,20 @@ class AppLocalizationsSr extends AppLocalizations {
   String outlookPlaceProtected(String disease, String day) {
     return 'Iz prognoze: $disease, $day (zaštita važi)';
   }
+
+  @override
+  String get sprayWindowTitle => 'Najbolji termin za prskanje';
+
+  @override
+  String get sprayWindowToday => 'Danas';
+
+  @override
+  String get sprayWindowTomorrow => 'Sutra';
+
+  @override
+  String sprayWindowTime(String day, int from, int to) {
+    return '$day od $from do $to h';
+  }
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).

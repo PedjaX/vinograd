@@ -1412,5 +1412,22 @@
         "type": "String"
       }
     }
+  },
+  "sprayWindowTitle": "Najbolji termin za prskanje",
+  "sprayWindowToday": "Danas",
+  "sprayWindowTomorrow": "Sutra",
+  "sprayWindowTime": "{day} od {from} do {to} h",
+  "@sprayWindowTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
   }
 }

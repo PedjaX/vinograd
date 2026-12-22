@@ -416,6 +416,8 @@ class OutlookWarning {
     required this.actionTitle,
     required this.actionReason,
     required this.why,
+    this.window,
+    this.windowNote,
   });
 
   /// Dan kada se očekuju uslovi za zarazu.
@@ -432,7 +434,21 @@ class OutlookWarning {
   final Message actionReason;
   final List<Message> why;
 
+  /// Najbolji termin za prskanje; null kad ga nema ili se ne zna.
+  final SprayWindow? window;
+
+  /// Zašto nema dobrog termina.
+  final Message? windowNote;
+
   bool get protected => actionKind == 'monitor';
+}
+
+/// Termin za prskanje po lokalnom vremenu vinograda.
+class SprayWindow {
+  const SprayWindow(this.from, this.to, this.conditions);
+  final DateTime from;
+  final DateTime to;
+  final Message conditions;
 }
 
 /// Upozorenje servera da rezervna kopija baze ili slanje na Google Drive nije uspelo.

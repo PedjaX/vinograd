@@ -3299,6 +3299,30 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Iz prognoze: {disease}, {day} (zaštita važi)'**
   String outlookPlaceProtected(String disease, String day);
+
+  /// No description provided for @sprayWindowTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Najbolji termin za prskanje'**
+  String get sprayWindowTitle;
+
+  /// No description provided for @sprayWindowToday.
+  ///
+  /// In sr, this message translates to:
+  /// **'Danas'**
+  String get sprayWindowToday;
+
+  /// No description provided for @sprayWindowTomorrow.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sutra'**
+  String get sprayWindowTomorrow;
+
+  /// No description provided for @sprayWindowTime.
+  ///
+  /// In sr, this message translates to:
+  /// **'{day} od {from} do {to} h'**
+  String sprayWindowTime(String day, int from, int to);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

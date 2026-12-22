@@ -164,7 +164,7 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 		q.Set("elevation", strconv.FormatFloat(*c.ElevationM, 'f', -1, 64))
 	}
 	q.Set("daily", "temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max,weather_code")
-	q.Set("hourly", "temperature_2m,relative_humidity_2m,precipitation")
+	q.Set("hourly", "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_gusts_10m,shortwave_radiation")
 	q.Set("current", "weather_code,is_day")
 	q.Set("wind_speed_unit", "ms")
 	q.Set("timezone", loc.String())
@@ -192,6 +192,9 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 			Temp []*float64 `json:"temperature_2m"`
 			RH   []*float64 `json:"relative_humidity_2m"`
 			Rain []*float64 `json:"precipitation"`
+			Wind []*float64 `json:"wind_speed_10m"`
+			Gust []*float64 `json:"wind_gusts_10m"`
+			Sun  []*float64 `json:"shortwave_radiation"`
 		} `json:"hourly"`
 		Daily struct {
 			Time []string   `json:"time"`
@@ -246,9 +249,12 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 			return Forecast{}, fmt.Errorf("forecast: hour %q: %w", ts, err)
 		}
 		// Open-Meteo's precipitation is the sum of the preceding hour, so the rain
-		// of the hour starting at t is in the next value.
-		out.Hours = append(out.Hours, hour(t.Add(-time.Duration(body.UTCOffset)*time.Second),
-			hv(body.Hourly.Temp, i), hv(body.Hourly.RH, i), hv(body.Hourly.Rain, i+1)))
+		// of the hour starting at t is in the next value. The same goes for the
+		// highest gust and the mean radiation.
+		h := hour(t.Add(-time.Duration(body.UTCOffset)*time.Second),
+			hv(body.Hourly.Temp, i), hv(body.Hourly.RH, i), hv(body.Hourly.Rain, i+1))
+		h.WindMS, h.WindMaxMS, h.SolarW = hv(body.Hourly.Wind, i), hv(body.Hourly.Gust, i+1), hv(body.Hourly.Sun, i+1)
+		out.Hours = append(out.Hours, h)
 	}
 	c.mu.Lock()
 	c.key, c.at, c.cache = key, time.Now(), out

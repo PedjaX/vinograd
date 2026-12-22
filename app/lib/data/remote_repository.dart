@@ -356,6 +356,12 @@ Outlook? _outlook(Object? j) {
             actionTitle: _msg(w['action_title']),
             actionReason: _msg(w['action_reason']),
             why: [for (final m in w['why'] as List) _msg(m)],
+            window: switch (w['window']) {
+              final Map<String, dynamic> s => SprayWindow(
+                  DateTime.parse(s['from'] as String), DateTime.parse(s['to'] as String), _msg(s['conditions'])),
+              _ => null,
+            },
+            windowNote: w['window_note'] == null ? null : _msg(w['window_note']),
           ),
   );
 }

@@ -500,6 +500,15 @@ extension on SampleRepository {
                   ? 'Forecast: a wet period of about 16 h favours grey mould.'
                   : 'Prognoza: vlažan period od oko 16 h pogoduje sivoj truleži.'),
         ],
+        window: SprayWindow(
+          day(1).add(const Duration(hours: 6)),
+          day(1).add(const Duration(hours: 9)),
+          Message(
+              'outlook.window.conditions',
+              en
+                  ? 'Wind up to 2 m/s, 16 to 20 °C, dry leaves and no rain for at least 4 h afterwards.'
+                  : 'Vetar do 2 m/s, 16 do 20 °C, suv list i bez kiše bar 4 h posle prskanja.'),
+        ),
       ),
     );
   }

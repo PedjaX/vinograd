@@ -1861,4 +1861,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String outlookPlaceProtected(String disease, String day) {
     return 'Forecast: $disease, $day (protected)';
   }
+
+  @override
+  String get sprayWindowTitle => 'Best time to spray';
+
+  @override
+  String get sprayWindowToday => 'Today';
+
+  @override
+  String get sprayWindowTomorrow => 'Tomorrow';
+
+  @override
+  String sprayWindowTime(String day, int from, int to) {
+    return '$day, $from:00 to $to:00';
+  }
 }
