@@ -713,6 +713,24 @@ class AppLocalizationsSr extends AppLocalizations {
   String get forecastMissing => 'Prognoza trenutno nije dostupna. Proverite internet vezu računara.';
 
   @override
+  String forecastLearning(int days, int need) {
+    return 'Prognoza se poredi sa stanicom. Upoređeno $days od potrebnih $need dana, zatim počinje ispravka temperature i vlažnosti.';
+  }
+
+  @override
+  String forecastCorrected(String err, String raw) {
+    return 'Temperatura je ispravljena prema stanici. Prosečna greška $err°, bez ispravke $raw°.';
+  }
+
+  @override
+  String get forecastCorrectedHumidity => 'Vlažnost vazduha u prognozi je ispravljena prema stanici.';
+
+  @override
+  String forecastNoCorrection(String raw) {
+    return 'Prognoza je upoređena sa stanicom i ispravka sada nije potrebna. Prosečna greška temperature $raw°.';
+  }
+
+  @override
   String get phaseShoots => 'Lastari 10 cm';
 
   @override

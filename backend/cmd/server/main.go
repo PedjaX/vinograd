@@ -95,6 +95,7 @@ func main() {
 	if env("FORECAST", "on") != "off" {
 		s.Forecast = forecastClient(logger)
 		s.Elevation = &forecast.Elevation{}
+		go s.KeepForecasts(ctx)
 	}
 	if s.WebDir != "" {
 		if _, err := os.Stat(s.WebDir); err != nil {

@@ -1,5 +1,18 @@
 # Promene
 
+## 1.0.7 (decembar 2026)
+
+- **Prognoza se čuva i ispravlja prema stanici.** Server svaka tri sata sam sačuva prognozu i poredi je sa
+  merenjima stanice, i kad niko ne otvara aplikaciju. Kad se skupi 14 uporedivih dana, temperatura i vlažnost
+  u prognozi ispravljaju se za uobičajenu razliku, posebno za svaki deo dana. Uči se iz poslednjih 30 dana.
+- Ispravka se uključuje samo ako bi na već sačuvanim danima smanjila grešku; inače prognoza ostaje kakva jeste.
+  Na ekranu Vreme, ispod prognoze, piše dokle se stiglo i kolika je prosečna greška.
+- Kiša se čuva, ali se ne ispravlja: kišnih dana je premalo za pouzdano poređenje, a pogrešno umanjena kiša
+  mogla bi da sakrije uslove za zarazu.
+- Upozorenje na bolesti za naredne dane koristi ispravljenu prognozu. **Današnji rizik je ostao isti**, samo iz
+  merenja stanice.
+- Nema novih zahteva ka FieldClimate-u. Migracija baze 0010 dodaje tabelu za sačuvane prognoze.
+
 ## 1.0.6 (decembar 2026)
 
 - **Prognoza sa severne strane brda.** Prognoza se više ne uzima sa tačke na vrhu brda (45.157566, 20.206726),

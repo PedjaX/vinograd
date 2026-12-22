@@ -27,6 +27,7 @@ type fakeStore struct {
 	vineyard store.Vineyard
 	nextID   int
 	products []journal.LibraryProduct
+	runs     []forecast.Run
 }
 
 func (f *fakeStore) Products(context.Context, int64) ([]journal.LibraryProduct, error) {
@@ -143,6 +144,26 @@ func (f *fakeStore) LastMeasurement(context.Context, string) (time.Time, error) 
 		}
 	}
 	return time.Time{}, nil
+}
+
+func (f *fakeStore) SaveForecast(_ context.Context, _ string, r forecast.Run) error {
+	f.runs = append(f.runs, r)
+	return nil
+}
+func (f *fakeStore) LastForecast(context.Context, string) (time.Time, error) {
+	if len(f.runs) == 0 {
+		return time.Time{}, nil
+	}
+	return f.runs[len(f.runs)-1].IssuedAt, nil
+}
+func (f *fakeStore) Forecasts(_ context.Context, _, source string, since time.Time) ([]forecast.Run, error) {
+	var out []forecast.Run
+	for _, r := range f.runs {
+		if r.Source == source && !r.IssuedAt.Before(since) {
+			out = append(out, r)
+		}
+	}
+	return out, nil
 }
 
 type fakeForecast []forecast.Day

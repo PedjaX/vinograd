@@ -421,6 +421,7 @@ class _ForecastCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final fit = w.forecastFit;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionLabel(l.forecastSection),
       if (w.forecast.isEmpty)
@@ -457,8 +458,20 @@ class _ForecastCard extends StatelessWidget {
               ),
           ]),
         ),
+      if (w.forecast.isNotEmpty && fit != null) ...[
+        const SizedBox(height: 8),
+        Text(_fitText(l, fit), style: const TextStyle(fontSize: 15, color: AppColors.muted, height: 1.35)),
+      ],
     ]);
   }
+}
+
+String _fitText(AppLocalizations l, ForecastFit f) {
+  final raw = f.tempErr;
+  if (raw == null) return l.forecastLearning(f.days, f.minDays);
+  if (f.temp) return l.forecastCorrected(l.num1(f.tempErrCorrected ?? raw), l.num1(raw));
+  if (f.humidity) return l.forecastCorrectedHumidity;
+  return l.forecastNoCorrection(l.num1(raw));
 }
 
 class _SeasonCard extends StatelessWidget {

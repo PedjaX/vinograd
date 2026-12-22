@@ -39,6 +39,9 @@ type Forecast struct {
 	Days  []Day
 	Hours []models.Hour // hourly values for the disease models, from local midnight today
 	Now   *Now          // nil when Open-Meteo did not send it
+
+	At     time.Time // when it was fetched
+	Source string    // position and height it was asked for: "45.1738,20.2166,140"
 }
 
 // Leaf wetness is not in the forecast, so it is estimated: an hour is wet when
@@ -52,13 +55,19 @@ const (
 func hour(ts time.Time, temp, rh, rain float64) models.Hour {
 	h := models.NaNHour(ts)
 	h.TempC, h.RH, h.RainMM, h.Forecast = temp, rh, rain, true
+	h.LeafWetMin = leafWet(rh, rain)
+	return h
+}
+
+// leafWet estimates the wet minutes of an hour; NaN when the humidity is unknown.
+func leafWet(rh, rain float64) float64 {
 	switch {
 	case rain >= WetRainMM || rh >= WetRH: // false for NaN
-		h.LeafWetMin = 60
+		return 60
 	case !math.IsNaN(rh):
-		h.LeafWetMin = 0
+		return 0
 	}
-	return h
+	return math.NaN()
 }
 
 // Sky is what the app draws as the weather icon.
@@ -164,7 +173,7 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 		q.Set("elevation", strconv.FormatFloat(*c.ElevationM, 'f', -1, 64))
 	}
 	q.Set("daily", "temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max,weather_code")
-	q.Set("hourly", "temperature_2m,relative_humidity_2m,precipitation")
+	q.Set("hourly", "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m")
 	q.Set("current", "weather_code,is_day")
 	q.Set("wind_speed_unit", "ms")
 	q.Set("timezone", loc.String())
@@ -192,6 +201,7 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 			Temp []*float64 `json:"temperature_2m"`
 			RH   []*float64 `json:"relative_humidity_2m"`
 			Rain []*float64 `json:"precipitation"`
+			Wind []*float64 `json:"wind_speed_10m"`
 		} `json:"hourly"`
 		Daily struct {
 			Time []string   `json:"time"`
@@ -216,7 +226,7 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 		}
 		return 0
 	}
-	var out Forecast
+	out := Forecast{At: time.Now(), Source: q.Get("latitude") + "," + q.Get("longitude") + "," + q.Get("elevation")}
 	if cur := body.Current; cur != nil && cur.Code != nil {
 		out.Now = &Now{Sky: SkyOf(cur.Code), Night: cur.IsDay != nil && *cur.IsDay == 0}
 	}
@@ -247,11 +257,13 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 		}
 		// Open-Meteo's precipitation is the sum of the preceding hour, so the rain
 		// of the hour starting at t is in the next value.
-		out.Hours = append(out.Hours, hour(t.Add(-time.Duration(body.UTCOffset)*time.Second),
-			hv(body.Hourly.Temp, i), hv(body.Hourly.RH, i), hv(body.Hourly.Rain, i+1)))
+		h := hour(t.Add(-time.Duration(body.UTCOffset)*time.Second),
+			hv(body.Hourly.Temp, i), hv(body.Hourly.RH, i), hv(body.Hourly.Rain, i+1))
+		h.WindMS = hv(body.Hourly.Wind, i)
+		out.Hours = append(out.Hours, h)
 	}
 	c.mu.Lock()
-	c.key, c.at, c.cache = key, time.Now(), out
+	c.key, c.at, c.cache = key, out.At, out
 	c.mu.Unlock()
 	return out, nil
 }

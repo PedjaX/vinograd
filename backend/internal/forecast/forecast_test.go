@@ -22,7 +22,7 @@ func TestGet(t *testing.T) {
 			"precipitation_sum":[0.4,null],"wind_speed_10m_max":[3.1,2],"weather_code":[61,3]},
 			"utc_offset_seconds":3600,
 			"hourly":{"time":["2026-12-02T00:00","2026-12-02T01:00","2026-12-02T02:00"],
-			"temperature_2m":[1,2,null],"relative_humidity_2m":[80,95,70],"precipitation":[9,0.5,0]},
+			"temperature_2m":[1,2,null],"relative_humidity_2m":[80,95,70],"precipitation":[9,0.5,0],"wind_speed_10m":[2.5,3,null]},
 			"current":{"weather_code":2,"is_day":0}}`))
 	}))
 	defer srv.Close()
@@ -38,11 +38,14 @@ func TestGet(t *testing.T) {
 	if d.Now == nil || d.Now.Sky != Partly || !d.Now.Night {
 		t.Fatalf("now = %+v", d.Now)
 	}
+	if d.Source != "45.1000,19.8000," || time.Since(d.At) > time.Minute {
+		t.Fatalf("source %q at %v", d.Source, d.At)
+	}
 	if len(d.Hours) != 3 {
 		t.Fatalf("hours = %+v", d.Hours)
 	}
 	// Local midnight is 23:00 UTC; the 0.5 mm sent for 01:00 fell from 00:00 to 01:00.
-	if h := d.Hours[0]; !h.TS.Equal(time.Date(2026, 12, 1, 23, 0, 0, 0, time.UTC)) || h.TempC != 1 || h.RainMM != 0.5 || !h.Wet() || !h.Forecast {
+	if h := d.Hours[0]; !h.TS.Equal(time.Date(2026, 12, 1, 23, 0, 0, 0, time.UTC)) || h.TempC != 1 || h.RainMM != 0.5 || h.WindMS != 2.5 || !h.Wet() || !h.Forecast {
 		t.Fatalf("first hour = %+v", h)
 	}
 	if h := d.Hours[1]; h.RainMM != 0 || !h.Wet() {

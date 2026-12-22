@@ -563,6 +563,37 @@
   },
   "noForecast": "Prognoza",
   "forecastMissing": "Prognoza trenutno nije dostupna. Proverite internet vezu računara.",
+  "forecastLearning": "Prognoza se poredi sa stanicom. Upoređeno {days} od potrebnih {need} dana, zatim počinje ispravka temperature i vlažnosti.",
+  "@forecastLearning": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "forecastCorrected": "Temperatura je ispravljena prema stanici. Prosečna greška {err}°, bez ispravke {raw}°.",
+  "@forecastCorrected": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      },
+      "raw": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastCorrectedHumidity": "Vlažnost vazduha u prognozi je ispravljena prema stanici.",
+  "forecastNoCorrection": "Prognoza je upoređena sa stanicom i ispravka sada nije potrebna. Prosečna greška temperature {raw}°.",
+  "@forecastNoCorrection": {
+    "placeholders": {
+      "raw": {
+        "type": "String"
+      }
+    }
+  },
   "phaseShoots": "Lastari 10 cm",
   "tipShoots": "Lastari od 10 cm su osetljivi na plamenjaču: kiša od 10 mm pri 10 °C može da izazove prvu zarazu (pravilo 3-10).",
   "noPhasesYet": "Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Vinograd.",
