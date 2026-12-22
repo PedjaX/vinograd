@@ -1,11 +1,14 @@
 package api
 
 import (
+	"context"
+	"errors"
 	"net/http"
 	"time"
 
 	"vinograd/backend/internal/advice"
 	"vinograd/backend/internal/journal"
+	"vinograd/backend/internal/models"
 	"vinograd/backend/internal/store"
 )
 
@@ -75,8 +78,52 @@ func (s *Server) accuracy(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err)
 		return
 	}
+	shown, err := s.DB.Risks(ctx, p.VineyardID, first.Add(-advice.AccuracyLookback).In(s.Loc))
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
 	in := advice.Input{Loc: s.Loc, Hours: hours, Journal: entries, BlockID: journalBlock(p.ID)}
-	writeJSON(w, http.StatusOK, buildAccuracy(in, first.In(s.Loc).Year(), accuracyPlaces(v)))
+	writeJSON(w, http.StatusOK, buildAccuracy(in, first.In(s.Loc).Year(), accuracyPlaces(v), shown))
+}
+
+// riskEvery is how often today's risk is recorded: the station's data arrive about every 45 min.
+const riskEvery = 30 * time.Minute
+
+// KeepRisks records today's risk of every variety until ctx ends, whether or
+// not anybody opens the app, so that it can later be compared with what was seen.
+func (s *Server) KeepRisks(ctx context.Context) {
+	t := time.NewTicker(riskEvery)
+	defer t.Stop()
+	for {
+		if err := s.keepRisks(ctx); err != nil && ctx.Err() == nil && !errors.Is(err, errNoStation) {
+			s.logf("risk: not recorded: %v", err)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+	}
+}
+
+func (s *Server) keepRisks(ctx context.Context) error {
+	d, err := s.load(ctx, s.now().Add(-advice.Lookback))
+	if err != nil {
+		return err
+	}
+	v, err := s.DB.Vineyard(ctx, d.parcel.VineyardID)
+	if err != nil {
+		return err
+	}
+	risks := map[store.RiskKey]models.DayRisk{}
+	for _, p := range accuracyPlaces(v) {
+		a := advice.Assess(s.todayInput(d, journalFor(d.journal, p.Place)))
+		for disease, r := range advice.DayRisks(a) {
+			risks[store.NewRiskKey(p.Place, disease, d.now.In(s.Loc))] = r
+		}
+	}
+	return s.DB.SaveRisks(ctx, risks)
 }
 
 // lastSymptomSeason drops the symptoms of all but the latest year that has any
@@ -120,7 +167,7 @@ func accuracyPlaces(v store.Vineyard) []place {
 	return out
 }
 
-func buildAccuracy(in advice.Input, year int, places []place) AccuracyJSON {
+func buildAccuracy(in advice.Input, year int, places []place, shown map[store.RiskKey]models.DayRisk) AccuracyJSON {
 	out := AccuracyJSON{Year: year, Diseases: []ScoreJSON{}, Places: []PlaceAccuracyJSON{}}
 	all := map[string]*advice.Score{}
 	single := map[string]*advice.Score{} // each observation counted once
@@ -128,7 +175,10 @@ func buildAccuracy(in advice.Input, year int, places []place) AccuracyJSON {
 	for _, p := range places {
 		at := in
 		at.Journal = journalFor(in.Journal, p.Place)
-		checks := advice.CompareSymptoms(at)
+		checks := advice.CompareSymptoms(at, func(day time.Time, disease string) (models.DayRisk, bool) {
+			r, ok := shown[store.NewRiskKey(p.Place, disease, day)]
+			return r, ok
+		})
 		if len(checks) == 0 {
 			continue
 		}

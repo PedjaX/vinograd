@@ -359,6 +359,12 @@ Outlook? _outlook(Object? j) {
             actionTitle: _msg(w['action_title']),
             actionReason: _msg(w['action_reason']),
             why: [for (final m in w['why'] as List) _msg(m)],
+            window: switch (w['window']) {
+              final Map<String, dynamic> s => SprayWindow(
+                  DateTime.parse(s['from'] as String), DateTime.parse(s['to'] as String), _msg(s['conditions'])),
+              _ => null,
+            },
+            windowNote: w['window_note'] == null ? null : _msg(w['window_note']),
           ),
   );
 }
@@ -713,6 +719,7 @@ WeatherSummary weatherFromJson(Map<String, dynamic> j) {
         ForecastDay(_date(f['date'] as String), _d(f['t_min']), _d(f['t_max']), _d(f['rain_mm']), _d(f['wind_ms']),
             f['sky'] as String? ?? ''),
     ],
+    forecastFit: _fit(j['forecast_fit'] as Map<String, dynamic>?),
     station: StationHealth(
       id: st['id'] as String,
       batteryV: (st['battery_v'] as num?)?.toDouble(),
@@ -723,3 +730,14 @@ WeatherSummary weatherFromJson(Map<String, dynamic> j) {
     ),
   );
 }
+
+ForecastFit? _fit(Map<String, dynamic>? j) => j == null
+    ? null
+    : ForecastFit(
+        days: (j['days'] as num).toInt(),
+        minDays: (j['min_days'] as num).toInt(),
+        temp: j['temp'] as bool,
+        humidity: j['humidity'] as bool,
+        tempErr: (j['temp_err'] as num?)?.toDouble(),
+        tempErrCorrected: (j['temp_err_corrected'] as num?)?.toDouble(),
+      );

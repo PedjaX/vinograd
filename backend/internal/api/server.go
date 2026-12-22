@@ -55,6 +55,11 @@ type Store interface {
 	DeleteProduct(ctx context.Context, vineyardID, id int64) error
 	HourlySeries(ctx context.Context, station string, from, to time.Time) ([]models.Hour, error)
 	LastMeasurement(ctx context.Context, stationID string) (time.Time, error)
+	SaveRisks(ctx context.Context, risks map[store.RiskKey]models.DayRisk) error
+	Risks(ctx context.Context, vineyardID int64, since time.Time) (map[store.RiskKey]models.DayRisk, error)
+	SaveForecast(ctx context.Context, station string, r forecast.Run) error
+	LastForecast(ctx context.Context, station string) (time.Time, error)
+	Forecasts(ctx context.Context, station, source string, since time.Time) ([]forecast.Run, error)
 }
 
 // Forecaster returns the forecast for a position.
@@ -80,6 +85,8 @@ type Server struct {
 	BackupStatus string
 	Now          func() time.Time
 	Log          *log.Logger
+
+	fit fitCache
 }
 
 // Handler returns the HTTP handler.
@@ -196,19 +203,6 @@ func (s *Server) load(ctx context.Context, from time.Time) (data, error) {
 	return d, nil
 }
 
-func (s *Server) forecast(ctx context.Context, p store.Parcel) forecast.Forecast {
-	lat, lon := p.Position()
-	if s.Forecast == nil || lat == nil || lon == nil {
-		return forecast.Forecast{}
-	}
-	fc, err := s.Forecast.Get(ctx, *lat, *lon, s.Loc)
-	if err != nil {
-		s.logf("forecast: %v", err)
-		return forecast.Forecast{}
-	}
-	return fc
-}
-
 func (s *Server) weather(w http.ResponseWriter, r *http.Request) {
 	d, err := s.load(r.Context(), time.Time{})
 	if errors.Is(err, errNoStation) {
@@ -220,7 +214,10 @@ func (s *Server) weather(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	lat, _ := d.parcel.Position()
-	writeJSON(w, http.StatusOK, buildWeather(d.now, s.Loc, d.parcel.StationID, d.hours, d.last, lat, s.forecast(r.Context(), d.parcel).Days))
+	fc, fit := s.forecast(r.Context(), d.parcel)
+	out := buildWeather(d.now, s.Loc, d.parcel.StationID, d.hours, d.last, lat, fc.Days)
+	out.ForecastFit = fitJSON(fit)
+	writeJSON(w, http.StatusOK, out)
 }
 
 // ---------------------------------------------------------------------------

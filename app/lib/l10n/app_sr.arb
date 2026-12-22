@@ -563,6 +563,37 @@
   },
   "noForecast": "Prognoza",
   "forecastMissing": "Prognoza trenutno nije dostupna. Proverite internet vezu računara.",
+  "forecastLearning": "Prognoza se poredi sa stanicom. Upoređeno {days} od potrebnih {need} dana, zatim počinje ispravka temperature i vlažnosti.",
+  "@forecastLearning": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "forecastCorrected": "Temperatura je ispravljena prema stanici. Prosečna greška {err}°, bez ispravke {raw}°.",
+  "@forecastCorrected": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      },
+      "raw": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastCorrectedHumidity": "Vlažnost vazduha u prognozi je ispravljena prema stanici.",
+  "forecastNoCorrection": "Prognoza je upoređena sa stanicom i ispravka sada nije potrebna. Prosečna greška temperature {raw}°.",
+  "@forecastNoCorrection": {
+    "placeholders": {
+      "raw": {
+        "type": "String"
+      }
+    }
+  },
   "phaseShoots": "Lastari 10 cm",
   "tipShoots": "Lastari od 10 cm su osetljivi na plamenjaču: kiša od 10 mm pri 10 °C može da izazove prvu zarazu (pravilo 3-10).",
   "noPhasesYet": "Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Vinograd.",
@@ -1413,6 +1444,23 @@
       }
     }
   },
+  "sprayWindowTitle": "Najbolji termin za prskanje",
+  "sprayWindowToday": "Danas",
+  "sprayWindowTomorrow": "Sutra",
+  "sprayWindowTime": "{day} od {from} do {to} h",
+  "@sprayWindowTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
   "symptomsTitle": "Ima li bolesti?",
   "symptomsHint": "Označite samo ono što ste gledali. I „Nema“ je važno: po tome se vidi da li je upozorenje bilo potrebno.",
   "signDowny": "žute uljane pege na listu, bela prevlaka na naličju",
@@ -1421,9 +1469,9 @@
   "amountNone": "Nema",
   "amountFew": "Malo",
   "amountMany": "Mnogo",
-  "whereSeen": "Gde ste to videli? Ostavite samo te sorte.",
+  "whereSeen": "Gde ste gledali? Ostavite samo te sorte.",
   "accuracyTitle": "Tačnost predviđanja",
-  "accuracyIntro": "Ono što ste videli u vinogradu poredi se sa rizikom koji je aplikacija računala 3 do 21 dan ranije, jer se bolest vidi tek posle inkubacije.",
+  "accuracyIntro": "Ono što ste videli u vinogradu poredi se sa rizikom koji je aplikacija pokazala 3 do 21 dan ranije, jer se bolest vidi tek posle inkubacije.",
   "accuracyEmpty": "Još nema upisanih pregleda. U „Upiši“ izaberite „Zapažanje“ i označite šta ste videli.",
   "accuracyManual": "Pragovi se ne menjaju sami. Ovo služi da se posle dovoljno pregleda zajedno odluči o izmeni.",
   "accuracySeason": "Sezona {year}.",
@@ -1434,7 +1482,7 @@
       }
     }
   },
-  "accuracyScore": "Pogođeno {hits} · Propušteno {missed} · Lažna uzbuna {alarms}",
+  "accuracyScore": "Pogođeno {hits} · Propušteno {missed} · Lažna uzbuna {alarms}",
   "@accuracyScore": {
     "placeholders": {
       "hits": {

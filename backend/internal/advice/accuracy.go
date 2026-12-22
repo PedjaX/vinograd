@@ -63,8 +63,9 @@ type Check struct {
 
 // CompareSymptoms checks every symptom in the journal of one place. in.Hours
 // must reach AccuracyLookback before the first observation; in.Now is ignored.
-// The risk is computed with the same models and measurements as Today's screen.
-func CompareSymptoms(in Input) []Check {
+// shown gives the risk the app showed on a day (false: not recorded, then it is
+// computed with the same models and measurements as Today's screen).
+func CompareSymptoms(in Input, shown func(day time.Time, disease string) (models.DayRisk, bool)) []Check {
 	if in.Loc == nil {
 		in.Loc = time.UTC
 	}
@@ -76,8 +77,13 @@ func CompareSymptoms(in Input) []Check {
 	}
 	sort.SliceStable(obs, func(i, j int) bool { return obs[i].Start.Before(obs[j].Start) })
 
-	risk := map[time.Time]map[string]dayRisk{}
-	riskAt := func(day time.Time, disease string) dayRisk {
+	risk := map[time.Time]map[string]models.DayRisk{}
+	riskAt := func(day time.Time, disease string) models.DayRisk {
+		if shown != nil {
+			if r, ok := shown(day, disease); ok {
+				return r
+			}
+		}
 		if risk[day] == nil {
 			risk[day] = riskOn(in, day)
 		}
@@ -112,11 +118,11 @@ func CompareSymptoms(in Input) []Check {
 			var raised []time.Time
 			for d := from; !d.After(to); d = d.AddDate(0, 0, 1) {
 				r := riskAt(d, x.Disease)
-				if r.level == models.Low || !x.Seen() && !r.fresh {
+				if r.Level == models.Low || !x.Seen() && !r.Fresh {
 					continue
 				}
 				raised = append(raised, d)
-				c.Level = maxLevel(c.Level, r.level)
+				c.Level = maxLevel(c.Level, r.Level)
 			}
 			if len(raised) > 0 {
 				c.RiskFrom, c.RiskTo = raised[0], raised[len(raised)-1]
@@ -151,7 +157,7 @@ func CompareSymptoms(in Input) []Check {
 			}
 			if c.Verdict == VerdictFalseAlarm {
 				// One warning lasts for days: count it once, to its last day.
-				for d := upTo.AddDate(0, 0, 1); d.Before(day) && riskAt(upTo, x.Disease).level > models.Low && riskAt(d, x.Disease).level > models.Low; d = d.AddDate(0, 0, 1) {
+				for d := upTo.AddDate(0, 0, 1); d.Before(day) && riskAt(upTo, x.Disease).Level > models.Low && riskAt(d, x.Disease).Level > models.Low; d = d.AddDate(0, 0, 1) {
 					upTo = d
 				}
 			}
@@ -164,23 +170,21 @@ func CompareSymptoms(in Input) []Check {
 	return out
 }
 
-// dayRisk is a disease's level at the end of a day. Fresh is false when the
-// level only reminds of an older infection that is still incubating.
-type dayRisk struct {
-	level models.Level
-	fresh bool
-}
-
 // riskOn is the risk the app computes at the end of a day.
-func riskOn(in Input, day time.Time) map[string]dayRisk {
+func riskOn(in Input, day time.Time) map[string]models.DayRisk {
 	at := in
 	at.Now = day.AddDate(0, 0, 1).Add(-time.Minute)
 	at.Hours = hoursBetween(in.Hours, at.Now.Add(-Lookback), at.Now)
-	out := map[string]dayRisk{}
-	for _, r := range Assess(at).Risks {
-		d := dayRisk{level: levelOf(r.Level), fresh: r.Disease != models.DiseaseDowny}
+	return DayRisks(Assess(at))
+}
+
+// DayRisks is an assessment's level for each disease, for the record.
+func DayRisks(a Assessment) map[string]models.DayRisk {
+	out := map[string]models.DayRisk{}
+	for _, r := range a.Risks {
+		d := models.DayRisk{Level: levelOf(r.Level), Fresh: r.Disease != models.DiseaseDowny}
 		for _, m := range r.Why {
-			d.fresh = d.fresh || m.Key == "risk.downy_mildew.primary_310" || m.Key == "risk.downy_mildew.secondary"
+			d.Fresh = d.Fresh || m.Key == "risk.downy_mildew.primary_310" || m.Key == "risk.downy_mildew.secondary"
 		}
 		out[r.Disease] = d
 	}

@@ -713,6 +713,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forecastMissing => 'The forecast is not available right now. Check the computer\'s internet connection.';
 
   @override
+  String forecastLearning(int days, int need) {
+    return 'The forecast is being compared with the station. $days of the $need days needed are compared; then the correction of temperature and humidity starts.';
+  }
+
+  @override
+  String forecastCorrected(String err, String raw) {
+    return 'Temperature is corrected by the station. Mean error $err°, without the correction $raw°.';
+  }
+
+  @override
+  String get forecastCorrectedHumidity => 'Humidity in the forecast is corrected by the station.';
+
+  @override
+  String forecastNoCorrection(String raw) {
+    return 'The forecast was compared with the station and needs no correction now. Mean temperature error $raw°.';
+  }
+
+  @override
   String get phaseShoots => 'Shoots 10 cm';
 
   @override
@@ -1863,6 +1881,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get sprayWindowTitle => 'Best time to spray';
+
+  @override
+  String get sprayWindowToday => 'Today';
+
+  @override
+  String get sprayWindowTomorrow => 'Tomorrow';
+
+  @override
+  String sprayWindowTime(String day, int from, int to) {
+    return '$day, $from:00 to $to:00';
+  }
+
+  @override
   String get symptomsTitle => 'Any disease?';
 
   @override
@@ -1887,13 +1919,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amountMany => 'A lot';
 
   @override
-  String get whereSeen => 'Where did you see it? Keep only those varieties.';
+  String get whereSeen => 'Where did you look? Keep only those varieties.';
 
   @override
   String get accuracyTitle => 'Prediction accuracy';
 
   @override
-  String get accuracyIntro => 'What you saw in the vineyard is compared with the risk the app calculated 3 to 21 days earlier, because disease shows only after incubation.';
+  String get accuracyIntro => 'What you saw in the vineyard is compared with the risk the app showed 3 to 21 days earlier, because disease shows only after incubation.';
 
   @override
   String get accuracyEmpty => 'No checks logged yet. In “Log” choose “Observation” and mark what you saw.';
@@ -1908,7 +1940,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String accuracyScore(String hits, String missed, String alarms) {
-    return 'Right $hits · Missed $missed · False alarm $alarms';
+    return 'Right $hits · Missed $missed · False alarm $alarms';
   }
 
   @override

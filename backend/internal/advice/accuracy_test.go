@@ -36,7 +36,7 @@ func verdicts(t *testing.T, hours []models.Hour, es ...journal.Entry) []Check {
 	t.Helper()
 	j := append([]journal.Entry{{BlockID: "b", Kind: journal.Observation, Start: daysAgo(65), Phenophase: PhaseBudbreak},
 		{BlockID: "b", Kind: journal.Observation, Start: daysAgo(55), Phenophase: PhaseShoots}}, es...)
-	return CompareSymptoms(Input{Loc: time.UTC, Hours: hours, Journal: j, BlockID: "b"})
+	return CompareSymptoms(Input{Loc: time.UTC, Hours: hours, Journal: j, BlockID: "b"}, nil)
 }
 
 func want(t *testing.T, cs []Check, vs ...string) {
@@ -62,6 +62,19 @@ func TestSymptomsSeen(t *testing.T) {
 	want(t, verdicts(t, rainyDays(4), saw("1", 2, journal.AmountMany)), VerdictMissed)
 	// The next walk still finds the same outbreak: it is not a second miss.
 	want(t, verdicts(t, rainyDays(), saw("2", 2, journal.AmountMany), saw("1", 9, journal.AmountFew)), VerdictMissed, VerdictOngoing)
+}
+
+// What the app showed that day beats what the measurements give now.
+func TestShownRiskWins(t *testing.T) {
+	in := Input{Loc: time.UTC, Hours: rainyDays(12), Journal: []journal.Entry{saw("1", 2, journal.AmountFew)}, BlockID: "b"}
+	low := func(time.Time, string) (models.DayRisk, bool) { return models.DayRisk{}, true }
+	want(t, CompareSymptoms(in, low), VerdictMissed)
+	high := func(d time.Time, _ string) (models.DayRisk, bool) {
+		return models.DayRisk{Level: models.High, Fresh: true}, d.Equal(daysAgo(10))
+	}
+	if cs := CompareSymptoms(in, high); cs[0].Verdict != VerdictHit || cs[0].Level != models.High {
+		t.Fatalf("shown = %+v", cs)
+	}
 }
 
 func TestNothingSeen(t *testing.T) {

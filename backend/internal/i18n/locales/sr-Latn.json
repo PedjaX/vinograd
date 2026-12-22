@@ -86,5 +86,7 @@
   "outlook.action.powdery.khco3.title": "Zaštitite unapred od pepelnice kalijum bikarbonatom",
   "outlook.action.grey.title": "Zaštitite grozd unapred biološkim preparatom (Bacillus ili Aureobasidium) i proredite lišće oko grozda",
   "outlook.reason.sulphur": "Sumpor deluje preventivno, pre nego što se pepelnica pojavi.",
-  "outlook.reason.grey": "Biološki preparat treba da bude na grozdu pre vlažnog perioda."
+  "outlook.reason.grey": "Biološki preparat treba da bude na grozdu pre vlažnog perioda.",
+  "outlook.window.conditions": "Vetar do {wind} m/s, {tmin} do {tmax} °C, suv list i bez kiše bar {dry} h posle prskanja.",
+  "outlook.window.none": "Prognoza do zaraze nema dobar termin za prskanje: bar dva sata po danu sa suvim listom, slabim vetrom i {tmin} do {tmax} °C, bez kiše posle toga. Proverite ponovo kad se prognoza promeni."
 }

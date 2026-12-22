@@ -1,11 +1,14 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"testing"
 	"time"
 
+	"vinograd/backend/internal/journal"
 	"vinograd/backend/internal/models"
+	"vinograd/backend/internal/store"
 )
 
 func TestAccuracyByVariety(t *testing.T) {
@@ -63,6 +66,21 @@ func TestAccuracyByVariety(t *testing.T) {
 	}
 	if d := a.Diseases[0]; d.Disease != "downy_mildew" || d.Hits != 1 || d.Hint != "few" {
 		t.Fatalf("scores = %+v", a.Diseases)
+	}
+
+	// Today's risk is recorded for each variety, and a recorded day is what counts.
+	if err := s.keepRisks(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	pa := journal.Place{Vineyard: 1, Variety: "Panonija"}
+	if _, ok := fs.risks[store.NewRiskKey(pa, "downy_mildew", s.now())]; !ok || len(fs.risks) != 6 {
+		t.Fatalf("recorded = %+v", fs.risks)
+	}
+	fs.risks[store.NewRiskKey(pa, "grey_mould", time.Date(2026, 5, 24, 0, 0, 0, 0, loc))] = models.DayRisk{Level: models.High, Fresh: true}
+	for _, c := range get().Places[0].Checks {
+		if c.Disease == "grey_mould" && c.Verdict != "false_alarm" {
+			t.Fatalf("recorded risk ignored: %+v", c)
+		}
 	}
 
 	for _, bad := range []string{

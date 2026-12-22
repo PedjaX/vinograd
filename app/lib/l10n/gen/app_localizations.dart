@@ -1308,6 +1308,30 @@ abstract class AppLocalizations {
   /// **'Prognoza trenutno nije dostupna. Proverite internet vezu računara.'**
   String get forecastMissing;
 
+  /// No description provided for @forecastLearning.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prognoza se poredi sa stanicom. Upoređeno {days} od potrebnih {need} dana, zatim počinje ispravka temperature i vlažnosti.'**
+  String forecastLearning(int days, int need);
+
+  /// No description provided for @forecastCorrected.
+  ///
+  /// In sr, this message translates to:
+  /// **'Temperatura je ispravljena prema stanici. Prosečna greška {err}°, bez ispravke {raw}°.'**
+  String forecastCorrected(String err, String raw);
+
+  /// No description provided for @forecastCorrectedHumidity.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vlažnost vazduha u prognozi je ispravljena prema stanici.'**
+  String get forecastCorrectedHumidity;
+
+  /// No description provided for @forecastNoCorrection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prognoza je upoređena sa stanicom i ispravka sada nije potrebna. Prosečna greška temperature {raw}°.'**
+  String forecastNoCorrection(String raw);
+
   /// No description provided for @phaseShoots.
   ///
   /// In sr, this message translates to:
@@ -3300,6 +3324,30 @@ abstract class AppLocalizations {
   /// **'Iz prognoze: {disease}, {day} (zaštita važi)'**
   String outlookPlaceProtected(String disease, String day);
 
+  /// No description provided for @sprayWindowTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Najbolji termin za prskanje'**
+  String get sprayWindowTitle;
+
+  /// No description provided for @sprayWindowToday.
+  ///
+  /// In sr, this message translates to:
+  /// **'Danas'**
+  String get sprayWindowToday;
+
+  /// No description provided for @sprayWindowTomorrow.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sutra'**
+  String get sprayWindowTomorrow;
+
+  /// No description provided for @sprayWindowTime.
+  ///
+  /// In sr, this message translates to:
+  /// **'{day} od {from} do {to} h'**
+  String sprayWindowTime(String day, int from, int to);
+
   /// No description provided for @symptomsTitle.
   ///
   /// In sr, this message translates to:
@@ -3351,7 +3399,7 @@ abstract class AppLocalizations {
   /// No description provided for @whereSeen.
   ///
   /// In sr, this message translates to:
-  /// **'Gde ste to videli? Ostavite samo te sorte.'**
+  /// **'Gde ste gledali? Ostavite samo te sorte.'**
   String get whereSeen;
 
   /// No description provided for @accuracyTitle.
@@ -3363,7 +3411,7 @@ abstract class AppLocalizations {
   /// No description provided for @accuracyIntro.
   ///
   /// In sr, this message translates to:
-  /// **'Ono što ste videli u vinogradu poredi se sa rizikom koji je aplikacija računala 3 do 21 dan ranije, jer se bolest vidi tek posle inkubacije.'**
+  /// **'Ono što ste videli u vinogradu poredi se sa rizikom koji je aplikacija pokazala 3 do 21 dan ranije, jer se bolest vidi tek posle inkubacije.'**
   String get accuracyIntro;
 
   /// No description provided for @accuracyEmpty.
@@ -3387,7 +3435,7 @@ abstract class AppLocalizations {
   /// No description provided for @accuracyScore.
   ///
   /// In sr, this message translates to:
-  /// **'Pogođeno {hits} · Propušteno {missed} · Lažna uzbuna {alarms}'**
+  /// **'Pogođeno {hits} · Propušteno {missed} · Lažna uzbuna {alarms}'**
   String accuracyScore(String hits, String missed, String alarms);
 
   /// No description provided for @hintFew.

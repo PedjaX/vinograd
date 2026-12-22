@@ -409,7 +409,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           children: [
             if (_isFertilizing) ..._fertilizerChoice(l),
-            if (_asksSymptoms) ..._symptomChoice(l),
             Wrap(spacing: 8, runSpacing: 8, children: [
               InfoChip(
                 icon: Icons.calendar_today_rounded,
@@ -422,7 +421,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
             if (pick) ...[
               const SizedBox(height: 16),
               PlacePicker(
-                  title: _symptoms.isEmpty ? l.whereDone : l.whereSeen,
+                  title: _asksSymptoms ? l.whereSeen : l.whereDone,
                   selected: _places,
                   onChanged: (p) => setState(() {
                         _places = p;
@@ -431,6 +430,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
             ],
             const SizedBox(height: 16),
             if (_isFertilizing) ..._fertilizerAmount(l),
+            if (_asksSymptoms) ..._symptomChoice(l),
             TextField(
               controller: _note,
               minLines: 1,

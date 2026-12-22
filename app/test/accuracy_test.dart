@@ -30,7 +30,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('grey_mould-few')));
     await tester.pumpAndSettle();
-    expect(find.text('Gde ste to videli? Ostavite samo te sorte.'), findsOneWidget);
+    expect(find.text('Gde ste gledali? Ostavite samo te sorte.'), findsOneWidget);
     await tester.tap(find.text('Sačuvaj'));
     await tester.pumpAndSettle();
     final e = state.repository.journal().first;
@@ -54,7 +54,7 @@ void main() {
     expect(find.text('Plamenjača: malo · Pepelnica: nema'), findsOneWidget);
     await tester.tap(find.text('Tačnost predviđanja'));
     await tester.pumpAndSettle();
-    expect(find.text('Pogođeno 1 · Propušteno 0 · Lažna uzbuna 0'), findsOneWidget);
+    expect(find.text('Pogođeno\u00A01 · Propušteno\u00A00 · Lažna\u00A0uzbuna\u00A00'), findsOneWidget);
     expect(find.text('Gornji vinograd: Panonija'), findsOneWidget);
     expect(find.textContaining('Pogođeno: najviši rizik je bio visok'), findsOneWidget);
   });
