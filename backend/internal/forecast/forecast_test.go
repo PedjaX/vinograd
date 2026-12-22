@@ -5,6 +5,7 @@ import (
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 	"time"
 )
@@ -63,5 +64,36 @@ func TestSkyOf(t *testing.T) {
 	}
 	if SkyOf(nil) != Unknown {
 		t.Error("nil code must be unknown")
+	}
+}
+
+func TestPointAndElevation(t *testing.T) {
+	var got url.Values
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.URL.Query()
+		w.Write([]byte(`{}`))
+	}))
+	defer srv.Close()
+	if _, err := (&Client{BaseURL: srv.URL}).Get(context.Background(), 45.16467, 20.20703, time.UTC); err != nil {
+		t.Fatal(err)
+	}
+	if got.Get("latitude") != "45.1647" || got.Has("elevation") {
+		t.Fatalf("default query = %v", got)
+	}
+	p, err := ParsePoint("45.173836, 20.216644")
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := 140.0
+	if _, err := (&Client{BaseURL: srv.URL, Point: &p, ElevationM: &h}).Get(context.Background(), 45.16467, 20.20703, time.UTC); err != nil {
+		t.Fatal(err)
+	}
+	if got.Get("latitude") != "45.1738" || got.Get("longitude") != "20.2166" || got.Get("elevation") != "140" {
+		t.Fatalf("query = %v", got)
+	}
+	for _, bad := range []string{"", "45.17", "95,20", "a,b", "NaN,20"} {
+		if _, err := ParsePoint(bad); err == nil {
+			t.Errorf("ParsePoint(%q) must fail", bad)
+		}
 	}
 }
