@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vinograd/data/models.dart';
 import 'package:vinograd/data/remote_repository.dart';
 import 'package:vinograd/l10n/gen/app_localizations.dart';
+import 'package:vinograd/screens/weather_screen.dart';
 import 'package:vinograd/widgets/outlook_card.dart';
 
 import 'remote_repository_test.dart' show todayJson;
@@ -107,5 +108,25 @@ void main() {
     await show(tester, parse({'days': <Object>[], 'warning': null, 'note': _msg('Loza miruje')}));
     expect(find.text('Loza miruje'), findsOneWidget);
     expect(find.byType(Table), findsNothing);
+  });
+
+  test('termin iz današnjeg saveta se čita odvojeno od upozorenja', () {
+    final t = todayFromJson({
+      ...todayJson('sr-Latn'),
+      'window': {'from': '2027-05-12T17:00', 'to': '2027-05-12T19:00', 'conditions': _msg('Vetar do 2 m/s')},
+    });
+    expect(t.window!.from, DateTime(2027, 5, 12, 17));
+    expect(t.windowNote, isNull);
+    expect(todayFromJson({...todayJson('sr-Latn'), 'window_note': _msg('Nema')}).windowNote!.display, 'Nema');
+    expect(todayFromJson(todayJson('sr-Latn')).window, isNull);
+  });
+
+  test('slaba kiša nije crtica', () {
+    final l = lookupAppLocalizations(const Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'));
+    expect(rainText(l, 0), '–');
+    expect(rainText(l, 0.1), '< 1 mm');
+    expect(rainText(l, 0.96), '< 1 mm');
+    expect(rainText(l, 1), '1 mm');
+    expect(rainText(l, 12.4), '12 mm');
   });
 }

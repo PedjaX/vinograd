@@ -28,6 +28,8 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: () {
+      // Dozvola je možda promenjena u podešavanjima telefona.
+      AppScope.of(context).push.load(Localizations.localeOf(context).toLanguageTag());
       final now = DateTime.now();
       if (now.difference(_shown) < const Duration(minutes: 1)) return;
       _shown = now;

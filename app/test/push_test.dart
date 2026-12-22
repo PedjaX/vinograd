@@ -32,7 +32,7 @@ class _Fake implements PushPlatform {
 
 void main() {
   Future<void> open(WidgetTester tester, PushPlatform? push) async {
-    tester.view.physicalSize = const Size(400, 4000);
+    tester.view.physicalSize = const Size(400, 4600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -59,6 +59,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Uključi obaveštenja'), findsNothing);
     expect(find.text('Obaveštenja na ovom uređaju su isključena'), findsOneWidget);
+  });
+
+  testWidgets('dozvola poništena u podešavanjima: posle povratka opet nudi uključivanje', (tester) async {
+    final p = _Fake(PushState.on);
+    await open(tester, p);
+    expect(find.text('Uključi obaveštenja'), findsNothing);
+    p.now = PushState.off;
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Uključi obaveštenja'), findsOneWidget);
   });
 
   testWidgets('greška pri probnom obaveštenju se vidi', (tester) async {

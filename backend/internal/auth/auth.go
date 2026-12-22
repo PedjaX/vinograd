@@ -160,7 +160,7 @@ func public(r *http.Request) bool {
 		return false
 	}
 	switch r.URL.Path {
-	case "/manifest.json", "/favicon.png", "/icons/Icon-192.png", "/icons/Icon-512.png", "/icons/Icon-maskable-192.png", "/icons/Icon-maskable-512.png":
+	case "/manifest.json", "/favicon.png", "/icons/Icon-192.png", "/icons/Icon-512.png", "/icons/Icon-maskable-192.png", "/icons/Icon-maskable-512.png", "/icons/badge-96.png":
 		return true
 	}
 	return false

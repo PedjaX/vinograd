@@ -1,5 +1,26 @@
 # Promene
 
+## 1.0.14 (decembar 2026)
+
+- **Nova ikona aplikacije** (grozd na zelenoj podlozi) na početnom ekranu telefona, u obaveštenjima i na kartici
+  pregledača. Mala ikona u vrhu ekrana kad stigne obaveštenje je beli obris grozda. Aplikaciju instaliranu sa starom ikonom najsigurnije je ukloniti i ponovo instalirati iz Chrome-a.
+- Aplikacija se zove **Vinograd** na svakom jeziku telefona.
+- Bez migracija baze.
+
+## 1.0.13 (decembar 2026)
+
+- **Najbolji termin za prskanje i na kartici „Danas uradi“**, kad ona predlaže prskanje: prvi dan sa dobrim
+  terminom, danas ili u naredna dva dana. Ako ga nema, to piše. Današnji rizik i izbor mere su ostali isti.
+- Kad i današnji savet i upozorenje iz prognoze traže isti preparat, pišu isti termin, jer je to jedno prskanje.
+- U prognozi na ekranu Vreme kod slabe kiše piše „< 1 mm“ umesto crtice. Crtica znači da kiše nema.
+- Bez migracija baze.
+
+## 1.0.12 (decembar 2026)
+
+- Kad se dozvola za obaveštenja promeni u podešavanjima telefona, aplikacija to vidi čim se vratite u nju i po potrebi
+  ponovo nudi uključivanje.
+- U podešavanju obaveštenja piše šta uraditi ako probno ne stigne. Bez migracija baze.
+
 ## 1.0.11 (decembar 2026)
 
 - **Upozorenja na telefon.** Kad se očekuje mraz ili zaraza (plamenjača, pepelnica, siva trulež), na uređaj stiže

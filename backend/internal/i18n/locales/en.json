@@ -149,6 +149,7 @@
   "outlook.action.grey.title": "Protect the bunches ahead with a biological product (Bacillus or Aureobasidium) and thin leaves around them",
   "outlook.reason.sulphur": "Sulphur works preventively, before powdery mildew appears.",
   "outlook.reason.grey": "A biological product should be on the bunches before the wet period.",
+  "advice.window.none": "In the next {days} days the forecast has no good time for spraying: two hours in a row of daylight with dry leaves, light wind and {tmin} to {tmax} °C, and no rain afterwards. Check again when the forecast changes.",
   "outlook.window.conditions": "Wind up to {wind} m/s, {tmin} to {tmax} °C, dry leaves and no rain for at least {dry} h afterwards.",
   "outlook.window.none": "The forecast has no good time for spraying before the infection: two hours in a row of daylight with dry leaves, light wind and {tmin} to {tmax} °C, and no rain afterwards. Check again when the forecast changes.",
   "number.decimal": ".",

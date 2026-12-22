@@ -18,6 +18,11 @@ type Outlook struct {
 	Days    []OutlookDay
 	Warning *OutlookWarning // nil: nothing new to prepare for
 	Note    *i18n.Message   // set when the vine is out of season (no risk to forecast)
+
+	// Today is the time for the spraying that today's assessment proposes;
+	// TodayNone says there is none. The assessment itself does not change.
+	Today     *SprayWindow
+	TodayNone *i18n.Message
 }
 
 // OutlookDay is one day's expected level per disease (low, medium, high).
@@ -232,7 +237,8 @@ func Forecast(in Input, today Assessment, fc []models.Hour) *Outlook {
 		}
 		out.Days = append(out.Days, od)
 	}
-	out.Warning = outlookWarning(in, today, hours, out.Days, grid, first, rainOn)
+	out.Today, out.TodayNone = todayWindow(in, today, hours)
+	out.Warning = outlookWarning(in, today, out.Today, hours, out.Days, grid, first, rainOn)
 	return out
 }
 
@@ -259,7 +265,7 @@ type threat struct {
 	state   journal.ProtectionState
 }
 
-func outlookWarning(in Input, today Assessment, hours []models.Hour, days []OutlookDay, grid map[string][]cell, first int, rainOn []float64) *OutlookWarning {
+func outlookWarning(in Input, today Assessment, todaySpray *SprayWindow, hours []models.Hour, days []OutlookDay, grid map[string][]cell, first int, rainOn []float64) *OutlookWarning {
 	rain := func(from, to time.Time) float64 {
 		s := 0.0
 		for _, h := range hours {
@@ -380,10 +386,19 @@ func outlookWarning(in Input, today Assessment, hours []models.Hour, days []Outl
 	if sprayAt.Before(in.Now) {
 		sprayAt = in.Now
 	}
-	hot := maxTemp(hours, sprayAt, 72*time.Hour) > SulphurMaxTempC
 	copper := parcel.CopperRemainingKgHa(in.Copper, in.Now)
+	actionAt := func(ts time.Time) Action {
+		return preventive(t.disease, both, maxTemp(hours, ts, 72*time.Hour) > SulphurMaxTempC, copper)
+	}
+	action := actionAt(sprayAt)
+	// The spraying due today, with the same preparation, also covers this: one time for both.
+	if todaySpray != nil && !todaySpray.To.After(days[act].Date.AddDate(0, 0, 1)) {
+		if a := actionAt(todaySpray.From); a.Product == today.Action.Product {
+			action, window, noWindow = a, todaySpray, nil
+		}
+	}
 	return &OutlookWarning{Date: days[day].Date, ActBy: days[act].Date, Disease: t.disease, Level: t.level.String(),
-		Why: uniqueMessages(why), Action: preventive(t.disease, both, hot, copper), Window: window, NoWindow: noWindow}
+		Why: uniqueMessages(why), Action: action, Window: window, NoWindow: noWindow}
 }
 
 func index(disease string) int {

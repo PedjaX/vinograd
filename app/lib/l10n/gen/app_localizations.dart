@@ -3576,6 +3576,12 @@ abstract class AppLocalizations {
   /// **'Stižu kad se očekuje mraz ili zaraza, od 6 do 22 h. Isto upozorenje se ne ponavlja; novo stiže samo ako se rizik poveća, rok skrati ili opasnost sasvim približi.'**
   String get pushOnBody;
 
+  /// No description provided for @pushHelp.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ako probno ne stigne: u podešavanjima telefona uključite obaveštenja za ceo pregledač (npr. Chrome). Ako ni to ne pomogne, u meniju pregledača izaberite „Dodaj na početni ekran“, otvorite Vinograd sa nove ikonice i uključite ih tamo.'**
+  String get pushHelp;
+
   /// No description provided for @pushTest.
   ///
   /// In sr, this message translates to:

@@ -345,6 +345,10 @@ List<DiseaseRisk> _risks(Object? j) => [
       for (final r in j as List) DiseaseRisk(r['disease'] as String, _level(r['level'] as String)),
     ];
 
+SprayWindow? _window(Object? j) => j is Map<String, dynamic>
+    ? SprayWindow(DateTime.parse(j['from'] as String), DateTime.parse(j['to'] as String), _msg(j['conditions']))
+    : null;
+
 Outlook? _outlook(Object? j) {
   if (j is! Map<String, dynamic>) return null;
   final w = j['warning'] as Map<String, dynamic>?;
@@ -362,11 +366,7 @@ Outlook? _outlook(Object? j) {
             actionTitle: _msg(w['action_title']),
             actionReason: _msg(w['action_reason']),
             why: [for (final m in w['why'] as List) _msg(m)],
-            window: switch (w['window']) {
-              final Map<String, dynamic> s => SprayWindow(
-                  DateTime.parse(s['from'] as String), DateTime.parse(s['to'] as String), _msg(s['conditions'])),
-              _ => null,
-            },
+            window: _window(w['window']),
             windowNote: w['window_note'] == null ? null : _msg(w['window_note']),
           ),
   );
@@ -389,6 +389,8 @@ TodayStatus todayFromJson(Map<String, dynamic> j) => TodayStatus(
       protectedUntil: j['protected_until'] == null ? null : _date(j['protected_until'] as String),
       places: [for (final p in (j['places'] as List?) ?? const []) _placeAdvice(p as Map<String, dynamic>)],
       outlook: _outlook(j['outlook']),
+      window: _window(j['window']),
+      windowNote: j['window_note'] == null ? null : _msg(j['window_note']),
       backup: j['backup'] == null
           ? null
           : BackupProblem(_msg((j['backup'] as Map)['title']), _msg((j['backup'] as Map)['text'])),

@@ -148,6 +148,8 @@ class _Settings extends StatelessWidget {
       Text(l.pushTitle, style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 8),
       Text(l.pushOnBody, style: Theme.of(context).textTheme.bodyMedium),
+      const SizedBox(height: 12),
+      Text(l.pushHelp, style: Theme.of(context).textTheme.bodyMedium),
       const SizedBox(height: 16),
       OutlinedButton(onPressed: push.busy ? null : () => _run(context, push.test), child: Text(l.pushTest)),
       const SizedBox(height: 10),
