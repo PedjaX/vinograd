@@ -9,7 +9,7 @@ import 'remote_repository_test.dart' show todayJson;
 
 Map<String, dynamic> _msg(String s) => {'key': 'k', 'text': s};
 
-Map<String, dynamic> outlookJson({String level = 'medium', bool warning = true, String kind = 'spray'}) => {
+Map<String, dynamic> outlookJson({String level = 'medium', bool warning = true, String kind = 'spray', Object? window, Object? windowNote}) => {
       'note': null,
       'days': [
         for (final d in ['2027-05-12', '2027-05-13'])
@@ -30,6 +30,8 @@ Map<String, dynamic> outlookJson({String level = 'medium', bool warning = true, 
               'action_title': _msg('Zaštitite bakrom'),
               'action_reason': _msg('Preostalo je 20 kg bakra'),
               'why': [_msg('Prognoza: kiša')],
+              'window': window,
+              'window_note': windowNote,
             }
           : null,
     };
@@ -53,6 +55,35 @@ void main() {
     expect(find.text('Plamenjača: četvrtak, 13. maj'), findsOneWidget);
     expect(find.text('Zaštitite bakrom'), findsOneWidget);
     expect(find.text('Uradite najkasnije: sreda, 12. maj'), findsOneWidget);
+  });
+
+  testWidgets('najbolji termin: danas, sutra ili datum', (tester) async {
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final (date, text) in [
+      ('2027-05-12', 'Danas od 6 do 9 h'),
+      ('2027-05-13', 'Sutra od 6 do 9 h'),
+      ('2027-05-14', 'Petak, 14. maj od 6 do 9 h'),
+    ]) {
+      await show(
+          tester,
+          parse(outlookJson(window: {
+            'from': '${date}T06:00',
+            'to': '${date}T09:00',
+            'conditions': _msg('Vetar do 2 m/s'),
+          })));
+      expect(find.text('Najbolji termin za prskanje'), findsOneWidget);
+      expect(find.text(text), findsOneWidget);
+      expect(find.text('Vetar do 2 m/s'), findsOneWidget);
+    }
+  });
+
+  testWidgets('bez dobrog termina piše razlog, a bez podataka ništa', (tester) async {
+    await show(tester, parse(outlookJson(windowNote: _msg('Nema dobrog termina'))));
+    expect(find.text('Nema dobrog termina'), findsOneWidget);
+    await show(tester, parse(outlookJson()));
+    expect(find.text('Najbolji termin za prskanje'), findsNothing);
   });
 
   testWidgets('kad zaštita važi nema roka', (tester) async {

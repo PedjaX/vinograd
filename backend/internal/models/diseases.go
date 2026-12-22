@@ -28,6 +28,13 @@ const (
 
 func (l Level) String() string { return [...]string{"low", "medium", "high"}[l] }
 
+// DayRisk is a disease's level on one day. Fresh is false when the level only
+// reminds of an older infection that is still incubating.
+type DayRisk struct {
+	Level Level
+	Fresh bool
+}
+
 const (
 	DiseaseDowny     = "downy_mildew"
 	DiseasePowdery   = "powdery_mildew"

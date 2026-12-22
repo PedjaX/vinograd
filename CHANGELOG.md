@@ -7,10 +7,53 @@
   na svakom uređaju, i odmah stiže probno. Ne treba dodatna aplikacija ni nalog.
 - **Isto upozorenje se ne ponavlja.** Novo stiže samo ako se rizik poveća, rok za meru skrati, opasnost sasvim
   približi (mraz: dan ranije) ili je reč o novom događaju. Noću, od 22 do 6 h, ne stiže ništa.
-- Kad je već prskano i zaštita bi trebalo da izdrži, obaveštenje se ne šalje.
+- Uz meru i krajnji rok piše i najbolji termin za prskanje, ako ga ima. Kad ranije prskanje još štiti, ništa se ne šalje.
 - Na iPhone-u obaveštenja rade samo iz aplikacije dodate na početni ekran; aplikacija pokazuje kako se to radi.
 - Kad se aplikacija ponovo otvori, podaci se odmah osveže.
 - Migracija baze 0012. Nema novih zahteva ka FieldClimate-u ni izmena u `.env`.
+
+## 1.0.10 (decembar 2026)
+
+- **Izveštaj za organsku kontrolu.** Dugme u Dnevniku otvara godišnji pregled za štampu ili PDF: vinogradi sa
+  katastarskim parcelama, sva prskanja (datum, gde, preparat, aktivna materija, protiv čega, količina, karenca),
+  sva đubrenja i utrošen bakar po vinogradu i sorti, za godinu i za sedam godina. Godina se bira na vrhu.
+- Iznad izveštaja piše šta nedostaje u dnevniku (npr. broj katastarske parcele ili udeo bakra); to se ne štampa.
+- Podaci o proizvođaču i kontrolnom telu upisuju se rukom na odštampanom listu. Nema migracija baze.
+
+## 1.0.9 (decembar 2026)
+
+- **Upis viđenih bolesti.** Zapažanje u „Upiši“ za plamenjaču, pepelnicu i sivu trulež nudi Nema, Malo ili Mnogo,
+  za izabrane vinograde i sorte. Nije obavezno; samo napomena može i dalje.
+- **Tačnost predviđanja.** U Dnevniku, čim postoji bar jedan takav pregled, dugme otvara poređenje viđenog sa rizikom
+  koji je aplikacija pokazala 3 do 21 dan ranije (trajanje inkubacije): pogođeno, propušteno ili lažna uzbuna,
+  po bolesti i po sorti u vinogradu.
+- Ne računa se kao greška kad je prskanje tada štitilo, kad je rano da se bolest vidi ili kad stanica nije merila.
+- **Pragovi se ne menjaju sami.** Aplikacija samo napiše da li neku bolest propušta ili prečesto najavljuje.
+- Server od sada svakih pola sata beleži današnji rizik za svaku sortu, onako kako ga ekran Danas prikazuje.
+  Za dane bez beleške rizik se računa iz merenja stanice.
+- Migracija baze 0011 dodaje polje i tabelu za zabeležen rizik; raniji upisi ostaju isti. Nema novih zahteva ka FieldClimate-u.
+
+## 1.0.8 (decembar 2026)
+
+- **Najbolji termin za prskanje.** Uz upozorenje na bolest iz prognoze sada piše i kada prskati, npr.
+  „Sutra od 6 do 9 h“, sa očekivanim vetrom i temperaturom. Bira se dva do tri sata po danu, pre zaraze, kad je:
+  vetar do 4 m/s (udari do 8 m/s), od 8 do 25 °C, list suv (bez rose i kiše) i bez kiše bar 4 sata posle prskanja.
+  Prednost ima mirnije vreme i termin posle kog kiša neće sprati preparat pre zaraze.
+- Ako takvog termina nema, aplikacija to kaže. Granice su početne; uputstvo sa etikete preparata uvek ima prednost.
+- Satni vetar i svetlost dolaze u istom zahtevu ka Open-Meteo. Nema novih zahteva ka FieldClimate-u ni migracije baze.
+
+## 1.0.7 (decembar 2026)
+
+- **Prognoza se čuva i ispravlja prema stanici.** Server svaka tri sata sam sačuva prognozu i poredi je sa
+  merenjima stanice, i kad niko ne otvara aplikaciju. Kad se skupi 14 uporedivih dana, temperatura i vlažnost
+  u prognozi ispravljaju se za uobičajenu razliku, posebno za svaki deo dana. Uči se iz poslednjih 30 dana.
+- Ispravka se uključuje samo ako bi na već sačuvanim danima smanjila grešku; inače prognoza ostaje kakva jeste.
+  Na ekranu Vreme, ispod prognoze, piše dokle se stiglo i kolika je prosečna greška.
+- Kiša se čuva, ali se ne ispravlja: kišnih dana je premalo za pouzdano poređenje, a pogrešno umanjena kiša
+  mogla bi da sakrije uslove za zarazu.
+- Upozorenje na bolesti za naredne dane koristi ispravljenu prognozu. **Današnji rizik je ostao isti**, samo iz
+  merenja stanice.
+- Nema novih zahteva ka FieldClimate-u. Migracija baze 0010 dodaje tabelu za sačuvane prognoze.
 
 ## 1.0.6 (decembar 2026)
 

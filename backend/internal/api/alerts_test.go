@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -36,6 +37,8 @@ type alertRig struct {
 	fs *fakeStore
 	p  *fakePush
 	at time.Time
+	// calm: the forecast has light wind, so there is a time for spraying.
+	calm bool
 }
 
 func newRig(t *testing.T, at time.Time) *alertRig {
@@ -186,6 +189,9 @@ func (r *alertRig) rainOn(days ...int) {
 		for h := range 24 {
 			hr := models.NaNHour(day.Add(time.Duration(h) * time.Hour).UTC())
 			hr.TempC, hr.RH, hr.RainMM, hr.LeafWetMin, hr.Forecast = 17, 60, 0, 0, true
+			if r.calm && h >= 6 && h < 20 {
+				hr.WindMS, hr.WindMaxMS, hr.SolarW = 1.5, 3, 300
+			}
 			for _, x := range days {
 				if day.Day() == x {
 					hr.RH, hr.RainMM, hr.LeafWetMin = 97, 0.7, 60
@@ -219,6 +225,18 @@ func TestDiseaseAlerts(t *testing.T) {
 		t.Fatalf("earlier deadline: %+v", m)
 	}
 	r.silent("said once")
+}
+
+func TestAlertSprayWindow(t *testing.T) {
+	r := newRig(t, time.Date(2026, 6, 10, 9, 0, 0, 0, loc))
+	r.fs.entries = []journal.Entry{{BlockID: store.ParcelBlockID(1), Kind: journal.Observation, Start: r.at.AddDate(0, 0, -9), Phenophase: "lastari"}}
+	r.calm = true
+	r.rainOn(13)
+	if m := r.check(); len(m) != 1 || !regexp.MustCompile(`\nNajbolji termin: (danas|sutra|petak 12\.6\.) od \d+ do \d+ h$`).MatchString(m[0].Body) {
+		t.Fatalf("%+v", m)
+	} else {
+		t.Log(m[0].Body)
+	}
 }
 
 func TestAlertNamesVarieties(t *testing.T) {

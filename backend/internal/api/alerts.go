@@ -104,7 +104,8 @@ func (s *Server) checkAlerts(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	f, places := s.forecast(ctx, d.parcel), holdingPlaces(v)
+	f, _ := s.forecast(ctx, d.parcel)
+	places := holdingPlaces(v)
 	spray := s.lastSpray(d)
 	current := s.alerts(d, f, places, i18n.Default)
 
@@ -305,9 +306,17 @@ func (s *Server) diseaseAlerts(t TodayJSON, lang string) []alert {
 		if err1 != nil || err2 != nil {
 			continue
 		}
+		body := w.ActionTitle.Text + ".\n" + T("push.act_by", "day", s.dayName(actBy, today, lang))
+		if w.Window != nil {
+			from, err1 := time.Parse(windowLayout, w.Window.From)
+			to, err2 := time.Parse(windowLayout, w.Window.To)
+			if err1 == nil && err2 == nil {
+				body += "\n" + T("push.window", "day", s.dayName(from.Truncate(24*time.Hour), today, lang), "from", from.Hour(), "to", to.Hour())
+			}
+		}
 		add(alert{key: w.Disease, level: levelRank[w.Level], stage: stageForecast, date: date, actBy: actBy,
 			title: T("push.disease.title", "disease", T("disease."+w.Disease), "level", T("level."+w.Level), "day", s.dayName(date, today, lang)),
-			body:  w.ActionTitle.Text + ".\n" + T("push.act_by", "day", s.dayName(actBy, today, lang))}, p.Variety)
+			body:  body}, p.Variety)
 	}
 	var out []alert
 	for _, k := range order {
