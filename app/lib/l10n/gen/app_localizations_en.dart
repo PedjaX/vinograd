@@ -1861,4 +1861,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String outlookPlaceProtected(String disease, String day) {
     return 'Forecast: $disease, $day (protected)';
   }
+
+  @override
+  String get pushTitle => 'Warnings on your phone';
+
+  @override
+  String get pushOfferBody => 'When frost or an infection is expected, this device gets a notification, even while the app is closed.';
+
+  @override
+  String get pushEnable => 'Turn on notifications';
+
+  @override
+  String get pushHide => 'Not on this device';
+
+  @override
+  String get pushInstall => 'On an iPhone notifications work only from the app on the Home Screen. In Safari tap Share, then “Add to Home Screen”, and open Vineyard from the new icon.';
+
+  @override
+  String get pushDenied => 'Notifications are blocked for this app. Allow them in the settings of the phone or browser, then open the app again.';
+
+  @override
+  String get pushOn => 'Notifications are on for this device';
+
+  @override
+  String get pushOff => 'Notifications are off for this device';
+
+  @override
+  String get pushOnBody => 'They arrive when frost or an infection is expected, from 6 to 22 h. The same warning is not repeated; a new one comes only if the risk grows, the deadline moves up or the danger is very close.';
+
+  @override
+  String get pushTest => 'Send a trial notification';
+
+  @override
+  String get pushDisable => 'Turn off on this device';
+
+  @override
+  String get pushFailed => 'It did not work';
+
+  @override
+  String get pushOk => 'OK';
 }

@@ -1412,5 +1412,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pushTitle": "Upozorenja na telefon",
+  "pushOfferBody": "Kad se očekuje mraz ili zaraza, na ovaj uređaj stiže obaveštenje, i kad je aplikacija zatvorena.",
+  "pushEnable": "Uključi obaveštenja",
+  "pushHide": "Ne na ovom uređaju",
+  "pushInstall": "Na iPhone-u obaveštenja rade samo iz aplikacije na početnom ekranu. U Safari-ju dodirnite Share (kvadrat sa strelicom), pa „Add to Home Screen“, i otvorite Vinograd sa nove ikonice.",
+  "pushDenied": "Obaveštenja su zabranjena za ovu aplikaciju. Dozvolite ih u podešavanjima telefona ili pregledača, pa ponovo otvorite aplikaciju.",
+  "pushOn": "Obaveštenja na ovom uređaju su uključena",
+  "pushOff": "Obaveštenja na ovom uređaju su isključena",
+  "pushOnBody": "Stižu kad se očekuje mraz ili zaraza, od 6 do 22 h. Isto upozorenje se ne ponavlja; novo stiže samo ako se rizik poveća, rok skrati ili opasnost sasvim približi.",
+  "pushTest": "Pošalji probno obaveštenje",
+  "pushDisable": "Isključi na ovom uređaju",
+  "pushFailed": "Nije uspelo",
+  "pushOk": "U redu"
 }

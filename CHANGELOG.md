@@ -1,5 +1,17 @@
 # Promene
 
+## 1.0.11 (decembar 2026)
+
+- **Upozorenja na telefon.** Kad se očekuje mraz ili zaraza (plamenjača, pepelnica, siva trulež), na uređaj stiže
+  obaveštenje i kad je aplikacija zatvorena. Uključuje se dugmetom „Uključi obaveštenja“ na ekranu Danas, posebno
+  na svakom uređaju, i odmah stiže probno. Ne treba dodatna aplikacija ni nalog.
+- **Isto upozorenje se ne ponavlja.** Novo stiže samo ako se rizik poveća, rok za meru skrati, opasnost sasvim
+  približi (mraz: dan ranije) ili je reč o novom događaju. Noću, od 22 do 6 h, ne stiže ništa.
+- Kad je već prskano i zaštita bi trebalo da izdrži, obaveštenje se ne šalje.
+- Na iPhone-u obaveštenja rade samo iz aplikacije dodate na početni ekran; aplikacija pokazuje kako se to radi.
+- Kad se aplikacija ponovo otvori, podaci se odmah osveže.
+- Migracija baze 0012. Nema novih zahteva ka FieldClimate-u ni izmena u `.env`.
+
 ## 1.0.6 (decembar 2026)
 
 - **Prognoza sa severne strane brda.** Prognoza se više ne uzima sa tačke na vrhu brda (45.157566, 20.206726),

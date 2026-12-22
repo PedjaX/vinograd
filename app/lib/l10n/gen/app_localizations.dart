@@ -3299,6 +3299,84 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Iz prognoze: {disease}, {day} (zaštita važi)'**
   String outlookPlaceProtected(String disease, String day);
+
+  /// No description provided for @pushTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upozorenja na telefon'**
+  String get pushTitle;
+
+  /// No description provided for @pushOfferBody.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kad se očekuje mraz ili zaraza, na ovaj uređaj stiže obaveštenje, i kad je aplikacija zatvorena.'**
+  String get pushOfferBody;
+
+  /// No description provided for @pushEnable.
+  ///
+  /// In sr, this message translates to:
+  /// **'Uključi obaveštenja'**
+  String get pushEnable;
+
+  /// No description provided for @pushHide.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ne na ovom uređaju'**
+  String get pushHide;
+
+  /// No description provided for @pushInstall.
+  ///
+  /// In sr, this message translates to:
+  /// **'Na iPhone-u obaveštenja rade samo iz aplikacije na početnom ekranu. U Safari-ju dodirnite Share (kvadrat sa strelicom), pa „Add to Home Screen“, i otvorite Vinograd sa nove ikonice.'**
+  String get pushInstall;
+
+  /// No description provided for @pushDenied.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obaveštenja su zabranjena za ovu aplikaciju. Dozvolite ih u podešavanjima telefona ili pregledača, pa ponovo otvorite aplikaciju.'**
+  String get pushDenied;
+
+  /// No description provided for @pushOn.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obaveštenja na ovom uređaju su uključena'**
+  String get pushOn;
+
+  /// No description provided for @pushOff.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obaveštenja na ovom uređaju su isključena'**
+  String get pushOff;
+
+  /// No description provided for @pushOnBody.
+  ///
+  /// In sr, this message translates to:
+  /// **'Stižu kad se očekuje mraz ili zaraza, od 6 do 22 h. Isto upozorenje se ne ponavlja; novo stiže samo ako se rizik poveća, rok skrati ili opasnost sasvim približi.'**
+  String get pushOnBody;
+
+  /// No description provided for @pushTest.
+  ///
+  /// In sr, this message translates to:
+  /// **'Pošalji probno obaveštenje'**
+  String get pushTest;
+
+  /// No description provided for @pushDisable.
+  ///
+  /// In sr, this message translates to:
+  /// **'Isključi na ovom uređaju'**
+  String get pushDisable;
+
+  /// No description provided for @pushFailed.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nije uspelo'**
+  String get pushFailed;
+
+  /// No description provided for @pushOk.
+  ///
+  /// In sr, this message translates to:
+  /// **'U redu'**
+  String get pushOk;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

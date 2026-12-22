@@ -533,5 +533,18 @@
   "outlookSame": "Risk is raised, but the forecast brings nothing new. Today’s advice applies.",
   "outlookUnavailable": "The weather forecast is not available right now, so the risk for the coming days was not calculated.",
   "outlookPlace": "Forecast: {disease}, {day}",
-  "outlookPlaceProtected": "Forecast: {disease}, {day} (protected)"
+  "outlookPlaceProtected": "Forecast: {disease}, {day} (protected)",
+  "pushTitle": "Warnings on your phone",
+  "pushOfferBody": "When frost or an infection is expected, this device gets a notification, even while the app is closed.",
+  "pushEnable": "Turn on notifications",
+  "pushHide": "Not on this device",
+  "pushInstall": "On an iPhone notifications work only from the app on the Home Screen. In Safari tap Share, then “Add to Home Screen”, and open Vineyard from the new icon.",
+  "pushDenied": "Notifications are blocked for this app. Allow them in the settings of the phone or browser, then open the app again.",
+  "pushOn": "Notifications are on for this device",
+  "pushOff": "Notifications are off for this device",
+  "pushOnBody": "They arrive when frost or an infection is expected, from 6 to 22 h. The same warning is not repeated; a new one comes only if the risk grows, the deadline moves up or the danger is very close.",
+  "pushTest": "Send a trial notification",
+  "pushDisable": "Turn off on this device",
+  "pushFailed": "It did not work",
+  "pushOk": "OK"
 }

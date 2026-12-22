@@ -20,6 +20,26 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
+  // Povratak u aplikaciju (npr. dodirom na obaveštenje): odmah prikaži sveže podatke.
+  late final AppLifecycleListener _lifecycle;
+  DateTime _shown = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () {
+      final now = DateTime.now();
+      if (now.difference(_shown) < const Duration(minutes: 1)) return;
+      _shown = now;
+      AppScope.of(context).repository.reload(quiet: true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

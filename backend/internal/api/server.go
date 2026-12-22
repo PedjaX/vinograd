@@ -16,6 +16,10 @@
 //	POST   /api/parcels        add a parcel (returns the vineyard)
 //	PUT    /api/parcels/{id}   change a parcel and its rows (returns the vineyard)
 //	DELETE /api/parcels/{id}   remove a parcel (not the station's)
+//	GET    /api/push/key       public key for subscribing to notifications
+//	POST   /api/push           turn notifications on for a device
+//	DELETE /api/push           turn them off ({"endpoint": ...})
+//	POST   /api/push/test      send a trial notification to a device
 package api
 
 import (
@@ -54,6 +58,11 @@ type Store interface {
 	DeleteProduct(ctx context.Context, vineyardID, id int64) error
 	HourlySeries(ctx context.Context, station string, from, to time.Time) ([]models.Hour, error)
 	LastMeasurement(ctx context.Context, stationID string) (time.Time, error)
+	PushSubscriptions(ctx context.Context, vineyardID int64) ([]store.PushSubscription, error)
+	SavePushSubscription(ctx context.Context, vineyardID int64, p store.PushSubscription) error
+	DeletePushSubscription(ctx context.Context, endpoint string) error
+	PushAlerts(ctx context.Context, vineyardID int64) (map[string]store.PushAlert, error)
+	SavePushAlert(ctx context.Context, vineyardID int64, a store.PushAlert) error
 }
 
 // Forecaster returns the forecast for a position.
@@ -77,6 +86,7 @@ type Server struct {
 	WebDir    string // built Flutter web app; "" = API only
 	// BackupStatus is the state file of the backup service; "" = no backup check.
 	BackupStatus string
+	Push         Pusher // nil = no notifications
 	Now          func() time.Time
 	Log          *log.Logger
 }
@@ -100,6 +110,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/parcels", s.saveParcel)
 	mux.HandleFunc("PUT /api/parcels/{id}", s.saveParcel)
 	mux.HandleFunc("DELETE /api/parcels/{id}", s.deleteParcel)
+	mux.HandleFunc("GET /api/push/key", s.pushKey)
+	mux.HandleFunc("POST /api/push", s.savePush)
+	mux.HandleFunc("DELETE /api/push", s.deletePush)
+	mux.HandleFunc("POST /api/push/test", s.testPush)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	if s.WebDir != "" {
 		mux.Handle("/", spa(s.WebDir))

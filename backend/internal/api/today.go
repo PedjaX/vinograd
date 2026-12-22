@@ -55,6 +55,8 @@ type TodayJSON struct {
 
 	// Backup is set when the nightly database backup has a problem.
 	Backup *BackupJSON `json:"backup,omitempty"`
+
+	actionDisease string // the disease the action is against, for notifications
 }
 
 // PlaceTodayJSON is the advice for one variety in one vineyard.
@@ -71,6 +73,8 @@ type PlaceTodayJSON struct {
 	Why            []MessageJSON `json:"why"`
 	ProtectedUntil *string       `json:"protected_until"`
 	Outlook        *OutlookJSON  `json:"outlook"`
+
+	actionDisease string
 }
 
 // OutlookJSON is the disease risk expected in the coming days (an estimate).
@@ -192,7 +196,7 @@ func (s *Server) buildToday(d data, lang string, f forecast.Forecast, places ...
 			t := s.assessToday(d, lang, journalFor(d.journal, p.Place), f.Hours)
 			all = append(all, PlaceTodayJSON{Vineyard: p.Vineyard, VineyardName: p.name, Variety: p.Variety, Phase: t.Phase,
 				ActionTitle: t.ActionTitle, ActionReason: t.ActionReason, ActionKind: t.ActionKind, ActionProduct: t.ActionProduct,
-				Risks: t.Risks, Why: t.Why, ProtectedUntil: t.ProtectedUntil, Outlook: t.Outlook})
+				Risks: t.Risks, Why: t.Why, ProtectedUntil: t.ProtectedUntil, Outlook: t.Outlook, actionDisease: t.actionDisease})
 			if best < 0 || urgency(t) > best {
 				best = urgency(t)
 				out = t
@@ -342,7 +346,8 @@ func (s *Server) assessToday(d data, lang string, entries []journal.Entry, fc []
 	a := advice.Assess(in)
 
 	out := TodayJSON{Date: d.now, Phase: a.Phase, ActionTitle: T(a.Action.Title), ActionReason: T(a.Action.Reason),
-		LeafWetHours: a.LeafWetHours24, Outlook: outlookJSON(advice.Forecast(in, a, fc), T), Why: []MessageJSON{}, Risks: []RiskJSON{}}
+		LeafWetHours: a.LeafWetHours24, Outlook: outlookJSON(advice.Forecast(in, a, fc), T), Why: []MessageJSON{}, Risks: []RiskJSON{},
+		actionDisease: a.Action.Disease}
 	if n := len(measured); n > 0 {
 		out.TemperatureC = ptr(measured[n-1].TempC)
 	}

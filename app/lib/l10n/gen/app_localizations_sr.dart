@@ -1866,6 +1866,45 @@ class AppLocalizationsSr extends AppLocalizations {
   String outlookPlaceProtected(String disease, String day) {
     return 'Iz prognoze: $disease, $day (zaštita važi)';
   }
+
+  @override
+  String get pushTitle => 'Upozorenja na telefon';
+
+  @override
+  String get pushOfferBody => 'Kad se očekuje mraz ili zaraza, na ovaj uređaj stiže obaveštenje, i kad je aplikacija zatvorena.';
+
+  @override
+  String get pushEnable => 'Uključi obaveštenja';
+
+  @override
+  String get pushHide => 'Ne na ovom uređaju';
+
+  @override
+  String get pushInstall => 'Na iPhone-u obaveštenja rade samo iz aplikacije na početnom ekranu. U Safari-ju dodirnite Share (kvadrat sa strelicom), pa „Add to Home Screen“, i otvorite Vinograd sa nove ikonice.';
+
+  @override
+  String get pushDenied => 'Obaveštenja su zabranjena za ovu aplikaciju. Dozvolite ih u podešavanjima telefona ili pregledača, pa ponovo otvorite aplikaciju.';
+
+  @override
+  String get pushOn => 'Obaveštenja na ovom uređaju su uključena';
+
+  @override
+  String get pushOff => 'Obaveštenja na ovom uređaju su isključena';
+
+  @override
+  String get pushOnBody => 'Stižu kad se očekuje mraz ili zaraza, od 6 do 22 h. Isto upozorenje se ne ponavlja; novo stiže samo ako se rizik poveća, rok skrati ili opasnost sasvim približi.';
+
+  @override
+  String get pushTest => 'Pošalji probno obaveštenje';
+
+  @override
+  String get pushDisable => 'Isključi na ovom uređaju';
+
+  @override
+  String get pushFailed => 'Nije uspelo';
+
+  @override
+  String get pushOk => 'U redu';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).

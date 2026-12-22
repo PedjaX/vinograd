@@ -152,6 +152,20 @@ func (g *Guard) check(user, pass string) bool {
 	return u&p == 1
 }
 
+// public: the app's name and icons. Browsers fetch them without the cookie when
+// the app is added to the home screen; behind the login the phone would install
+// a plain bookmark, which cannot receive notifications on an iPhone.
+func public(r *http.Request) bool {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		return false
+	}
+	switch r.URL.Path {
+	case "/manifest.json", "/favicon.png", "/icons/Icon-192.png", "/icons/Icon-512.png", "/icons/Icon-maskable-192.png", "/icons/Icon-maskable-512.png":
+		return true
+	}
+	return false
+}
+
 // Wrap protects h. /login and /logout are handled here; everything else needs
 // the cookie. API calls without it get 401, pages are sent to /login.
 func (g *Guard) Wrap(h http.Handler) http.Handler {
@@ -166,6 +180,10 @@ func (g *Guard) Wrap(h http.Handler) http.Handler {
 		case "/logout":
 			http.SetCookie(w, &http.Cookie{Name: cookieName, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, Secure: secure(r), SameSite: http.SameSiteLaxMode})
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
+		if public(r) {
+			h.ServeHTTP(w, r)
 			return
 		}
 		if c, err := r.Cookie(cookieName); err == nil && g.valid(c.Value) {

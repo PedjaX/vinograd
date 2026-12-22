@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'data/push.dart';
 import 'data/repository.dart';
 
 /// Podrazumevani jezik: srpski, latinica.
@@ -8,11 +9,17 @@ const Locale kDefaultLocale = Locale.fromSubtags(languageCode: 'sr', scriptCode:
 const List<Locale> kAppLocales = [kDefaultLocale, Locale('en')];
 
 class AppState extends ChangeNotifier {
-  AppState({required this.repository, Locale? locale}) : _locale = locale ?? kDefaultLocale {
+  AppState({required this.repository, Locale? locale, PushPlatform? push})
+      : _locale = locale ?? kDefaultLocale,
+        push = PushController(push) {
     repository.addListener(notifyListeners);
+    this.push.load(_locale.toLanguageTag());
   }
 
   final VineyardRepository repository;
+
+  /// Obaveštenja na ovom uređaju.
+  final PushController push;
   Locale _locale;
 
   Locale get locale => _locale;

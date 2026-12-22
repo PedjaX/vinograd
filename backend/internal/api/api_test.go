@@ -27,6 +27,40 @@ type fakeStore struct {
 	vineyard store.Vineyard
 	nextID   int
 	products []journal.LibraryProduct
+	subs     []store.PushSubscription
+	sent     map[string]store.PushAlert
+}
+
+func (f *fakeStore) PushSubscriptions(context.Context, int64) ([]store.PushSubscription, error) {
+	return append([]store.PushSubscription(nil), f.subs...), nil
+}
+func (f *fakeStore) SavePushSubscription(_ context.Context, _ int64, p store.PushSubscription) error {
+	f.DeletePushSubscription(context.Background(), p.Endpoint)
+	f.subs = append(f.subs, p)
+	return nil
+}
+func (f *fakeStore) DeletePushSubscription(_ context.Context, endpoint string) error {
+	for i, p := range f.subs {
+		if p.Endpoint == endpoint {
+			f.subs = append(f.subs[:i:i], f.subs[i+1:]...)
+			return nil
+		}
+	}
+	return nil
+}
+func (f *fakeStore) PushAlerts(context.Context, int64) (map[string]store.PushAlert, error) {
+	out := map[string]store.PushAlert{}
+	for k, v := range f.sent {
+		out[k] = v
+	}
+	return out, nil
+}
+func (f *fakeStore) SavePushAlert(_ context.Context, _ int64, a store.PushAlert) error {
+	if f.sent == nil {
+		f.sent = map[string]store.PushAlert{}
+	}
+	f.sent[a.Key] = a
+	return nil
 }
 
 func (f *fakeStore) Products(context.Context, int64) ([]journal.LibraryProduct, error) {
