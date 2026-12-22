@@ -3,4 +3,4 @@
 package version
 
 // Version of the server, the collector and the app.
-const Version = "1.0.5"
+const Version = "1.0.6"

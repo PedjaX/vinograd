@@ -70,7 +70,7 @@ Posle toga ide brzo. Aplikacija radi samo na ovom računaru; telefon dolazi kasn
 Šta se vidi:
 - **Danas**: rizik od plamenjače, pepelnice i sive truleži i šta uraditi, iz podataka vaše stanice; ispod je
   procena rizika za naredne dane iz vremenske prognoze, sa upozorenjem i organskom merom.
-- **Vreme**: kiša, kiša od prskanja, toplotna suma, fenofaze, prognoza (Open-Meteo, po koordinatama stanice) i stanje stanice.
+- **Vreme**: kiša, kiša od prskanja, toplotna suma, fenofaze, prognoza (Open-Meteo, za tačku i visinu iz `FORECAST_POINT` i `FORECAST_ELEVATION`) i stanje stanice.
 - **Upiši** i **Dnevnik**: radovi se čuvaju u bazi na ovom računaru, zajedno sa merenjima.
 - **Parcela**: sorte i potrošnja bakra. Dimenzije parcele se za sada ne mogu menjati iz aplikacije.
 

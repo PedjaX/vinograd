@@ -45,6 +45,10 @@ services:
     environment:
       DATABASE_URL: postgres://vinograd:${DB_PASSWORD}@db:5432/vinograd?sslmode=disable
       VINEYARD_TZ: ${VINEYARD_TZ:-Europe/Belgrade}
+      # Tačka prognoze (Open-Meteo) severno od brda, na strani vinograda, i visina stanice u metrima.
+      # Menja se u .env; položaj stanice na mapi ne zavisi od ovoga.
+      FORECAST_POINT: ${FORECAST_POINT:-45.173836,20.216644}
+      FORECAST_ELEVATION: ${FORECAST_ELEVATION:-140}
       APP_USER: ${APP_USER:-vinograd}
       APP_PASSWORD: ${APP_PASSWORD:-}
       # Stanje rezervne kopije (servis backup): upozorenje na ekranu Danas ako ne uspe.

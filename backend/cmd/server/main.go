@@ -8,6 +8,8 @@
 //	VINEYARD_TZ    time zone of the vineyard (default Europe/Belgrade)
 //	STATION        station id (default: the first station in the database)
 //	FORECAST       "off" disables the Open-Meteo forecast
+//	FORECAST_POINT      "latitude,longitude" to ask the forecast for (default: the station's position)
+//	FORECAST_ELEVATION  height of the station in metres (default: Open-Meteo's terrain model)
 //	APP_USER       login name (default "vinograd")
 //	APP_PASSWORD   login password; empty = no login (only for use on one computer)
 package main
@@ -19,6 +21,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 
@@ -35,6 +38,27 @@ func env(k, def string) string {
 		return v
 	}
 	return def
+}
+
+// forecastClient reads FORECAST_POINT and FORECAST_ELEVATION. A mistake in them
+// is logged and ignored, so that the app still starts.
+func forecastClient(logger *log.Logger) *forecast.Client {
+	c := &forecast.Client{}
+	if v := os.Getenv("FORECAST_POINT"); v != "" {
+		if p, err := forecast.ParsePoint(v); err != nil {
+			logger.Printf("FORECAST_POINT ignored: %v", err)
+		} else {
+			c.Point = &p
+		}
+	}
+	if v := os.Getenv("FORECAST_ELEVATION"); v != "" {
+		if m, err := strconv.ParseFloat(v, 64); err != nil || !(m >= -500 && m <= 9000) {
+			logger.Printf("FORECAST_ELEVATION ignored: %q is not a height in metres", v)
+		} else {
+			c.ElevationM = &m
+		}
+	}
+	return c
 }
 
 func main() {
@@ -69,7 +93,7 @@ func main() {
 	s := &api.Server{DB: db, Loc: loc, Station: os.Getenv("STATION"), Catalog: i18n.MustLoad(), WebDir: env("WEB_DIR", "/app/web"), Log: logger,
 		BackupStatus: os.Getenv("BACKUP_STATUS")}
 	if env("FORECAST", "on") != "off" {
-		s.Forecast = &forecast.Client{}
+		s.Forecast = forecastClient(logger)
 		s.Elevation = &forecast.Elevation{}
 	}
 	if s.WebDir != "" {

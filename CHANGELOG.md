@@ -1,5 +1,11 @@
 # Promene
 
+## 1.0.6 (decembar 2026)
+
+- **Prognoza sa severne strane brda.** Prognoza se više ne uzima sa tačke na vrhu brda (45.157566, 20.206726),
+  nego sa tačke na strani vinograda prema Dunavu (45.173836, 20.216644), a temperatura se računa za visinu
+  stanice od 140 m. Menja se u `.env`: `FORECAST_POINT` i `FORECAST_ELEVATION`. Stanica na mapi ostaje gde jeste.
+
 ## 1.0.5 (decembar 2026)
 
 - **Upozorenje na bolesti iz vremenske prognoze.** Na ekranu Danas, ispod današnjeg rizika, novi deo

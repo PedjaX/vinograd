@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -104,6 +105,13 @@ type Client struct {
 	HTTP    *http.Client
 	TTL     time.Duration // how long a fetched forecast is reused (default 1 h)
 
+	// Point is used instead of the position given to Get: the nearest grid point
+	// of the weather model can lie on the wrong side of a hill. nil = as given.
+	Point *Point
+	// ElevationM is the real height of the station, to which the temperature is
+	// adjusted; nil = Open-Meteo's terrain height at the requested position.
+	ElevationM *float64
+
 	mu    sync.Mutex
 	key   string
 	at    time.Time
@@ -112,8 +120,26 @@ type Client struct {
 
 const Days = 5
 
+// Point is a position in degrees.
+type Point struct{ Lat, Lon float64 }
+
+// ParsePoint reads "45.173836,20.216644".
+func ParsePoint(s string) (Point, error) {
+	a, b, ok := strings.Cut(s, ",")
+	lat, err1 := strconv.ParseFloat(strings.TrimSpace(a), 64)
+	lon, err2 := strconv.ParseFloat(strings.TrimSpace(b), 64)
+	// Written as "not inside" so that NaN is refused too.
+	if !ok || err1 != nil || err2 != nil || !(math.Abs(lat) <= 90) || !(math.Abs(lon) <= 180) {
+		return Point{}, fmt.Errorf("forecast: %q is not a position (latitude,longitude)", s)
+	}
+	return Point{lat, lon}, nil
+}
+
 // Get returns the forecast from today on, in loc, and the weather now.
 func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) (Forecast, error) {
+	if c.Point != nil {
+		lat, lon = c.Point.Lat, c.Point.Lon
+	}
 	key := fmt.Sprintf("%.3f,%.3f,%s", lat, lon, loc)
 	ttl := c.TTL
 	if ttl == 0 {
@@ -134,6 +160,9 @@ func (c *Client) Get(ctx context.Context, lat, lon float64, loc *time.Location) 
 	q := url.Values{}
 	q.Set("latitude", strconv.FormatFloat(lat, 'f', 4, 64))
 	q.Set("longitude", strconv.FormatFloat(lon, 'f', 4, 64))
+	if c.ElevationM != nil {
+		q.Set("elevation", strconv.FormatFloat(*c.ElevationM, 'f', -1, 64))
+	}
 	q.Set("daily", "temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max,weather_code")
 	q.Set("hourly", "temperature_2m,relative_humidity_2m,precipitation")
 	q.Set("current", "weather_code,is_day")
