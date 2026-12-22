@@ -335,6 +335,31 @@ Message _msg(Object? j) {
 
 RiskLevel _level(String s) => switch (s) { 'high' => RiskLevel.high, 'medium' => RiskLevel.medium, _ => RiskLevel.low };
 
+List<DiseaseRisk> _risks(Object? j) => [
+      for (final r in j as List) DiseaseRisk(r['disease'] as String, _level(r['level'] as String)),
+    ];
+
+Outlook? _outlook(Object? j) {
+  if (j is! Map<String, dynamic>) return null;
+  final w = j['warning'] as Map<String, dynamic>?;
+  return Outlook(
+    days: [for (final d in j['days'] as List) OutlookDay(_date(d['date'] as String), _risks(d['risks']))],
+    note: j['note'] == null ? null : _msg(j['note']),
+    warning: w == null
+        ? null
+        : OutlookWarning(
+            date: _date(w['date'] as String),
+            actBy: _date(w['act_by'] as String),
+            disease: w['disease'] as String,
+            level: _level(w['level'] as String),
+            actionKind: w['action_kind'] as String,
+            actionTitle: _msg(w['action_title']),
+            actionReason: _msg(w['action_reason']),
+            why: [for (final m in w['why'] as List) _msg(m)],
+          ),
+  );
+}
+
 TodayStatus todayFromJson(Map<String, dynamic> j) => TodayStatus(
       date: DateTime.parse(j['date'] as String).toLocal(),
       temperatureC: (j['temperature_c'] as num?)?.toDouble(),
@@ -345,14 +370,13 @@ TodayStatus todayFromJson(Map<String, dynamic> j) => TodayStatus(
       why: [for (final m in j['why'] as List) _msg(m)],
       actionKind: j['action_kind'] as String,
       actionProduct: (j['action_product'] as String?)?.isEmpty ?? true ? null : j['action_product'] as String,
-      risks: [
-        for (final r in j['risks'] as List) DiseaseRisk(r['disease'] as String, _level(r['level'] as String)),
-      ],
+      risks: _risks(j['risks']),
       rainDate: j['rain_date'] == null ? null : _date(j['rain_date'] as String),
       rainMm: _d(j['rain_mm']),
       leafWetHours: (j['leaf_wet_hours'] as num).toInt(),
       protectedUntil: j['protected_until'] == null ? null : _date(j['protected_until'] as String),
       places: [for (final p in (j['places'] as List?) ?? const []) _placeAdvice(p as Map<String, dynamic>)],
+      outlook: _outlook(j['outlook']),
       backup: j['backup'] == null
           ? null
           : BackupProblem(_msg((j['backup'] as Map)['title']), _msg((j['backup'] as Map)['text'])),
@@ -366,10 +390,9 @@ PlaceAdvice _placeAdvice(Map<String, dynamic> j) => PlaceAdvice(
       actionReason: _msg(j['action_reason']),
       actionKind: j['action_kind'] as String,
       actionProduct: (j['action_product'] as String?)?.isEmpty ?? true ? null : j['action_product'] as String,
-      risks: [
-        for (final r in j['risks'] as List) DiseaseRisk(r['disease'] as String, _level(r['level'] as String)),
-      ],
+      risks: _risks(j['risks']),
       protectedUntil: j['protected_until'] == null ? null : _date(j['protected_until'] as String),
+      outlook: _outlook(j['outlook']),
     );
 
 List<Place> _places(Object? j) => [

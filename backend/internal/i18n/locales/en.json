@@ -70,5 +70,21 @@
   "backup.failed": "The last database backup failed: {error}",
   "backup.old": "The last successful database backup is {days} days old. Check that the backup service is running.",
   "backup.drive_failed": "The backup was saved on the server, but uploading to Google Drive failed: {error}",
-  "backup.drive_old": "Nothing has been uploaded to Google Drive for {days} days."
+  "backup.drive_old": "Nothing has been uploaded to Google Drive for {days} days.",
+  "outlook.why.primary_310": "Forecast: about {rain_mm} mm of rain in two days at a mean of {temp} °C, which meets the conditions for downy mildew infection (3-10 rule).",
+  "outlook.why.oil_spots": "Downy mildew incubation is ending: oil spots may appear. Check the leaves, undersides too.",
+  "outlook.why.secondary": "Forecast: leaves could stay wet for about {hours} h, enough for a new downy mildew infection.",
+  "outlook.why.powdery_index": "Forecast: the powdery mildew risk index would be {index} (out of 100).",
+  "outlook.why.ascospore": "Forecast: after rain, leaves could stay wet for about {hours} h, enough for powdery mildew infection.",
+  "outlook.why.grey_mould": "Forecast: a wet period of about {hours} h favours grey mould.",
+  "outlook.action.monitor.title": "Protection should hold, keep an eye on the forecast",
+  "outlook.reason.protected": "By then it would be {days} days since spraying, with about {rain_mm} mm of rain.",
+  "outlook.action.both.title": "Protect ahead against downy and powdery mildew: copper with sulphur, lowest label dose",
+  "outlook.action.downy.title": "Protect ahead against downy mildew with copper, lowest label dose",
+  "outlook.action.downy.no_copper.title": "Copper is used up: open the canopy and use COS-OGA or laminarin ahead of time",
+  "outlook.action.powdery.title": "Protect ahead against powdery mildew with sulphur",
+  "outlook.action.powdery.khco3.title": "Protect ahead against powdery mildew with potassium bicarbonate",
+  "outlook.action.grey.title": "Protect the bunches ahead with a biological product (Bacillus or Aureobasidium) and thin leaves around them",
+  "outlook.reason.sulphur": "Sulphur works preventively, before powdery mildew appears.",
+  "outlook.reason.grey": "A biological product should be on the bunches before the wet period."
 }

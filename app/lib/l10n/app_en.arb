@@ -525,5 +525,13 @@
   "nutOM": "Organic matter",
   "fertSaved": "Fertilizer saved.",
   "fertDelete": "Delete fertilizer",
-  "fertDeleteHint": "Earlier fertilizing entries stay in the log."
+  "fertDeleteHint": "Earlier fertilizing entries stay in the log.",
+  "outlookTitle": "Coming days (estimate from the forecast)",
+  "outlookWarning": "Forecast warning",
+  "outlookActBy": "Do this no later than: {day}",
+  "outlookCalm": "The forecast shows no new conditions for disease.",
+  "outlookSame": "Risk is raised, but the forecast brings nothing new. Today’s advice applies.",
+  "outlookUnavailable": "The weather forecast is not available right now, so the risk for the coming days was not calculated.",
+  "outlookPlace": "Forecast: {disease}, {day}",
+  "outlookPlaceProtected": "Forecast: {disease}, {day} (protected)"
 }

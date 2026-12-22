@@ -33,6 +33,13 @@ class SectionLabel extends StatelessWidget {
       );
 }
 
+/// Oblik, pozadina i boja za nivo rizika.
+(IconData, Color, Color) riskLook(RiskLevel level) => switch (level) {
+      RiskLevel.high => (Icons.warning_rounded, AppColors.highBg, AppColors.highFg),
+      RiskLevel.medium => (Icons.square_rounded, AppColors.mediumBg, AppColors.mediumFg),
+      RiskLevel.low => (Icons.circle, AppColors.lowBg, AppColors.lowFg),
+    };
+
 /// Oznaka rizika: boja, oblik i reč, da se razlikuje i bez boja.
 class RiskBadge extends StatelessWidget {
   const RiskBadge(this.level, {super.key});
@@ -41,16 +48,7 @@ class RiskBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final (bg, fg) = switch (level) {
-      RiskLevel.high => (AppColors.highBg, AppColors.highFg),
-      RiskLevel.medium => (AppColors.mediumBg, AppColors.mediumFg),
-      RiskLevel.low => (AppColors.lowBg, AppColors.lowFg),
-    };
-    final shape = switch (level) {
-      RiskLevel.high => Icons.warning_rounded,
-      RiskLevel.medium => Icons.square_rounded,
-      RiskLevel.low => Icons.circle,
-    };
+    final (shape, bg, fg) = riskLook(level);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),

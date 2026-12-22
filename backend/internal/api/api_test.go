@@ -611,3 +611,62 @@ func TestSkyNow(t *testing.T) {
 		t.Fatalf("old rain: %q", sky)
 	}
 }
+
+type hourlyForecast struct{ forecast.Forecast }
+
+func (f hourlyForecast) Get(context.Context, float64, float64, *time.Location) (forecast.Forecast, error) {
+	return f.Forecast, nil
+}
+
+// The outlook is per variety and never changes today's risk.
+func TestTodayOutlook(t *testing.T) {
+	s, fs := setup(t)
+	fs.vineyard.Parcels[0].Varieties = []string{"Panonija", "Sremska zelenika"}
+	h := s.Handler()
+	do(t, h, "POST", "/api/journal", `{"kind":"zapazanje","date":"2026-06-01","phase":"lastari"}`)
+	if rec := do(t, h, "POST", "/api/journal", `{"kind":"zastita","area_ha":1,"date":"2026-06-10","products":[{"name":"Bakar","category":"bolesti","targets":["downy_mildew"],"unit":"kg","amount":1,"dose_ha":1,"copper_pct":50},{"name":"Sumpor","category":"bolesti","targets":["powdery_mildew"],"unit":"kg","amount":1,"dose_ha":3}],"places":[{"vineyard":1,"variety":"Panonija"}]}`); rec.Code != 201 {
+		t.Fatalf("spraying: %d %s", rec.Code, rec.Body)
+	}
+	get := func() (td TodayJSON) {
+		t.Helper()
+		rec := do(t, h, "GET", "/api/today", "")
+		if err := json.Unmarshal(rec.Body.Bytes(), &td); err != nil || rec.Code != 200 {
+			t.Fatalf("%d %v %s", rec.Code, err, rec.Body)
+		}
+		return td
+	}
+	calm := get()
+	if calm.Outlook != nil {
+		t.Fatalf("no hourly forecast: outlook must be null, got %+v", calm.Outlook)
+	}
+	var f forecast.Forecast
+	for ts := time.Date(2026, 6, 10, 0, 0, 0, 0, loc); ts.Before(time.Date(2026, 6, 15, 0, 0, 0, 0, loc)); ts = ts.Add(time.Hour) {
+		hr := models.NaNHour(ts.UTC())
+		hr.TempC, hr.RH, hr.RainMM, hr.LeafWetMin, hr.Forecast = 17, 60, 0, 0, true
+		if ts.Day() == 13 {
+			hr.RH, hr.RainMM, hr.LeafWetMin = 97, 0.7, 60
+		}
+		f.Hours = append(f.Hours, hr)
+	}
+	s.Forecast = hourlyForecast{f}
+	td := get()
+	a, _ := json.Marshal([]any{calm.Risks, calm.ActionTitle, calm.Why, calm.ProtectedUntil})
+	b, _ := json.Marshal([]any{td.Risks, td.ActionTitle, td.Why, td.ProtectedUntil})
+	if string(a) != string(b) {
+		t.Fatalf("the forecast changed today's risk:\n%s\n%s", a, b)
+	}
+	o := td.Outlook
+	if o == nil || len(o.Days) != 5 || o.Days[3].Date != "2026-06-13" || o.Days[3].Risks[0].Level != "medium" {
+		t.Fatalf("outlook = %+v", o)
+	}
+	if o.Warning == nil || o.Warning.ActionKind != "spray" || o.Warning.Date != "2026-06-13" || o.Warning.ActBy != "2026-06-12" {
+		t.Fatalf("warning = %+v", o.Warning)
+	}
+	kinds := map[string]string{}
+	for _, p := range td.Places {
+		kinds[p.Variety] = p.Outlook.Warning.ActionKind
+	}
+	if kinds["Panonija"] != "monitor" || kinds["Sremska zelenika"] != "spray" {
+		t.Fatalf("sprayed variety only watches: %v", kinds)
+	}
+}

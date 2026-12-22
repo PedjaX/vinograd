@@ -164,7 +164,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
-    expect(find.text('Plamenjača'), findsOneWidget);
+    expect(find.text('Plamenjača'), findsNWidgets(2)); // danas i naredni dani
   });
 
   testWidgets('ekran Vreme: kiša po periodima, od prskanja i fenofaze', (tester) async {

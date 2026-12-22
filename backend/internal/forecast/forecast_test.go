@@ -2,6 +2,7 @@ package forecast
 
 import (
 	"context"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -18,6 +19,9 @@ func TestGet(t *testing.T) {
 		w.Write([]byte(`{"daily":{"time":["2026-12-02","2026-12-03"],
 			"temperature_2m_min":[-1.5,null],"temperature_2m_max":[4.2,6],
 			"precipitation_sum":[0.4,null],"wind_speed_10m_max":[3.1,2],"weather_code":[61,3]},
+			"utc_offset_seconds":3600,
+			"hourly":{"time":["2026-12-02T00:00","2026-12-02T01:00","2026-12-02T02:00"],
+			"temperature_2m":[1,2,null],"relative_humidity_2m":[80,95,70],"precipitation":[9,0.5,0]},
 			"current":{"weather_code":2,"is_day":0}}`))
 	}))
 	defer srv.Close()
@@ -32,6 +36,19 @@ func TestGet(t *testing.T) {
 	}
 	if d.Now == nil || d.Now.Sky != Partly || !d.Now.Night {
 		t.Fatalf("now = %+v", d.Now)
+	}
+	if len(d.Hours) != 3 {
+		t.Fatalf("hours = %+v", d.Hours)
+	}
+	// Local midnight is 23:00 UTC; the 0.5 mm sent for 01:00 fell from 00:00 to 01:00.
+	if h := d.Hours[0]; !h.TS.Equal(time.Date(2026, 12, 1, 23, 0, 0, 0, time.UTC)) || h.TempC != 1 || h.RainMM != 0.5 || !h.Wet() || !h.Forecast {
+		t.Fatalf("first hour = %+v", h)
+	}
+	if h := d.Hours[1]; h.RainMM != 0 || !h.Wet() {
+		t.Fatalf("humid hour = %+v", h)
+	}
+	if h := d.Hours[2]; !math.IsNaN(h.TempC) || !math.IsNaN(h.RainMM) || h.Wet() {
+		t.Fatalf("missing values must stay missing: %+v", h)
 	}
 	if _, err := c.Get(context.Background(), 45.1, 19.8, loc); err != nil || calls != 1 {
 		t.Fatalf("second call must use the cache (calls %d, %v)", calls, err)

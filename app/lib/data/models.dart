@@ -345,6 +345,7 @@ class TodayStatus {
     required this.leafWetHours,
     this.protectedUntil,
     this.places = const [],
+    this.outlook,
     this.backup,
     this.sky = '',
     this.night = false,
@@ -378,8 +379,60 @@ class TodayStatus {
   /// Savet za svaku sortu u svakom vinogradu (prazno: sorte nisu upisane).
   final List<PlaceAdvice> places;
 
+  /// Rizik za naredne dane iz vremenske prognoze, odvojen od današnjeg
+  /// (null: prognoza nije dostupna).
+  final Outlook? outlook;
+
   /// Problem sa noćnom rezervnom kopijom baze (null: sve je u redu).
   final BackupProblem? backup;
+}
+
+/// Rizik od bolesti za naredne dane, procenjen iz vremenske prognoze.
+class Outlook {
+  const Outlook({required this.days, this.warning, this.note});
+  final List<OutlookDay> days;
+
+  /// null: ne očekuje se ništa novo za šta se treba pripremiti.
+  final OutlookWarning? warning;
+
+  /// Zašto nema prognoze rizika (loza miruje).
+  final Message? note;
+}
+
+class OutlookDay {
+  const OutlookDay(this.date, this.risks);
+  final DateTime date;
+  final List<DiseaseRisk> risks;
+}
+
+/// Najhitnija očekivana zaraza i organska mera koja je sprečava.
+class OutlookWarning {
+  const OutlookWarning({
+    required this.date,
+    required this.actBy,
+    required this.disease,
+    required this.level,
+    required this.actionKind,
+    required this.actionTitle,
+    required this.actionReason,
+    required this.why,
+  });
+
+  /// Dan kada se očekuju uslovi za zarazu.
+  final DateTime date;
+
+  /// Poslednji dobar dan za meru.
+  final DateTime actBy;
+  final String disease;
+  final RiskLevel level;
+
+  /// spray, canopy ili monitor (zaštita još važi).
+  final String actionKind;
+  final Message actionTitle;
+  final Message actionReason;
+  final List<Message> why;
+
+  bool get protected => actionKind == 'monitor';
 }
 
 /// Upozorenje servera da rezervna kopija baze ili slanje na Google Drive nije uspelo.
@@ -401,6 +454,7 @@ class PlaceAdvice {
     this.actionProduct,
     required this.risks,
     this.protectedUntil,
+    this.outlook,
   });
 
   final Place place;
@@ -412,6 +466,7 @@ class PlaceAdvice {
   final String? actionProduct;
   final List<DiseaseRisk> risks;
   final DateTime? protectedUntil;
+  final Outlook? outlook;
 }
 
 /// Jedna sorta u jednom vinogradu: gde je rad urađen.

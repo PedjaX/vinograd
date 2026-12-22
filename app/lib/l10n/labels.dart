@@ -157,6 +157,9 @@ extension Labels on AppLocalizations {
 
   String weekday(DateTime d) => DateFormat('EEEE', localeName).format(d);
 
+  /// Dan u nedelji, skraćeno (čet).
+  String weekdayShort(DateTime d) => DateFormat('E', localeName).format(d).replaceAll('.', '');
+
   String fullDate(DateTime d) {
     final s = DateFormat(_en ? 'EEEE, MMMM d' : 'EEEE, d. MMMM', localeName).format(d);
     return s[0].toUpperCase() + s.substring(1);
