@@ -1308,6 +1308,30 @@ abstract class AppLocalizations {
   /// **'Prognoza trenutno nije dostupna. Proverite internet vezu računara.'**
   String get forecastMissing;
 
+  /// No description provided for @forecastLearning.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prognoza se poredi sa stanicom. Upoređeno {days} od potrebnih {need} dana, zatim počinje ispravka temperature i vlažnosti.'**
+  String forecastLearning(int days, int need);
+
+  /// No description provided for @forecastCorrected.
+  ///
+  /// In sr, this message translates to:
+  /// **'Temperatura je ispravljena prema stanici. Prosečna greška {err}°, bez ispravke {raw}°.'**
+  String forecastCorrected(String err, String raw);
+
+  /// No description provided for @forecastCorrectedHumidity.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vlažnost vazduha u prognozi je ispravljena prema stanici.'**
+  String get forecastCorrectedHumidity;
+
+  /// No description provided for @forecastNoCorrection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prognoza je upoređena sa stanicom i ispravka sada nije potrebna. Prosečna greška temperature {raw}°.'**
+  String forecastNoCorrection(String raw);
+
   /// No description provided for @phaseShoots.
   ///
   /// In sr, this message translates to:

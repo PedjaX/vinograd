@@ -185,7 +185,8 @@ func (s *Server) today(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err)
 		return
 	}
-	out := s.buildToday(d, lang, s.forecast(r.Context(), d.parcel), holdingPlaces(v)...)
+	fc, _ := s.forecast(r.Context(), d.parcel)
+	out := s.buildToday(d, lang, fc, holdingPlaces(v)...)
 	out.Backup = s.backupProblem(lang)
 	writeJSON(w, http.StatusOK, out)
 }

@@ -713,6 +713,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forecastMissing => 'The forecast is not available right now. Check the computer\'s internet connection.';
 
   @override
+  String forecastLearning(int days, int need) {
+    return 'The forecast is being compared with the station. $days of the $need days needed are compared; then the correction of temperature and humidity starts.';
+  }
+
+  @override
+  String forecastCorrected(String err, String raw) {
+    return 'Temperature is corrected by the station. Mean error $err°, without the correction $raw°.';
+  }
+
+  @override
+  String get forecastCorrectedHumidity => 'Humidity in the forecast is corrected by the station.';
+
+  @override
+  String forecastNoCorrection(String raw) {
+    return 'The forecast was compared with the station and needs no correction now. Mean temperature error $raw°.';
+  }
+
+  @override
   String get phaseShoots => 'Shoots 10 cm';
 
   @override
