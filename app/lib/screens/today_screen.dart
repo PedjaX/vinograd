@@ -294,6 +294,10 @@ class _ActionCard extends StatelessWidget {
               style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w800, height: 1.15)),
           const SizedBox(height: 10),
           Text(status.actionReason.display, style: const TextStyle(fontSize: 17, height: 1.35)),
+          if (status.window != null || status.windowNote != null) ...[
+            const SizedBox(height: 14),
+            SprayWindowBox(window: status.window, note: status.windowNote, today: status.date),
+          ],
           const SizedBox(height: 16),
           Row(children: [
             Expanded(

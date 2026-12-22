@@ -1,5 +1,13 @@
 # Promene
 
+## 1.0.13 (decembar 2026)
+
+- **Najbolji termin za prskanje i na kartici „Danas uradi“**, kad ona predlaže prskanje: prvi dan sa dobrim
+  terminom, danas ili u naredna dva dana. Ako ga nema, to piše. Današnji rizik i izbor mere su ostali isti.
+- Kad i današnji savet i upozorenje iz prognoze traže isti preparat, pišu isti termin, jer je to jedno prskanje.
+- U prognozi na ekranu Vreme kod slabe kiše piše „< 1 mm“ umesto crtice. Crtica znači da kiše nema.
+- Bez migracija baze.
+
 ## 1.0.12 (decembar 2026)
 
 - Kad se dozvola za obaveštenja promeni u podešavanjima telefona, aplikacija to vidi čim se vratite u nju i po potrebi

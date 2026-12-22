@@ -134,3 +134,24 @@ func sprayConditions(hs []models.Hour) i18n.Message {
 	}
 	return i18n.M("outlook.window.conditions", "wind", math.Ceil(wind), "tmin", math.Round(lo), "tmax", math.Round(hi), "dry", SprayDryHours)
 }
+
+// SprayTodayDays: for today's advice the window is sought today and on the next days.
+const SprayTodayDays = 3
+
+// todayWindow finds when to do the spraying that today's advice proposes. The
+// risk is already here, so the first day with a suitable time wins, not the best
+// day. Both results are nil when nothing is to be sprayed or there is no data.
+func todayWindow(in Input, today Assessment, hours []models.Hour) (*SprayWindow, *i18n.Message) {
+	if today.Action.Product == "" || !hasSprayData(hours) {
+		return nil, nil
+	}
+	n := in.Now.In(in.Loc)
+	for i := 1; i <= SprayTodayDays; i++ {
+		until := time.Date(n.Year(), n.Month(), n.Day()+i, 0, 0, 0, 0, in.Loc)
+		if w := bestWindow(hours, in.Now, until, in.Now, false); w != nil {
+			return w, nil
+		}
+	}
+	m := i18n.M("advice.window.none", "days", SprayTodayDays, "tmin", SprayMinTempC, "tmax", SprayMaxTempC)
+	return nil, &m
+}

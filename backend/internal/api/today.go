@@ -53,6 +53,11 @@ type TodayJSON struct {
 	// risk above. Null when the forecast is not available.
 	Outlook *OutlookJSON `json:"outlook"`
 
+	// Window is the best time for the spraying in ActionTitle; WindowNote says why
+	// there is none. Both are null when there is nothing to spray or no forecast.
+	Window     *SprayWindowJSON `json:"window"`
+	WindowNote *MessageJSON     `json:"window_note"`
+
 	// Backup is set when the nightly database backup has a problem.
 	Backup *BackupJSON `json:"backup,omitempty"`
 
@@ -316,6 +321,17 @@ func moreUrgent(a, b *OutlookWarningJSON) bool {
 	return a.Date < b.Date
 }
 
+func windowJSON(w *advice.SprayWindow, none *i18n.Message, loc *time.Location, T func(i18n.Message) MessageJSON) (*SprayWindowJSON, *MessageJSON) {
+	if w != nil {
+		return &SprayWindowJSON{From: w.From.In(loc).Format(windowLayout), To: w.To.In(loc).Format(windowLayout), Conditions: T(w.Conditions)}, nil
+	}
+	if none != nil {
+		n := T(*none)
+		return nil, &n
+	}
+	return nil, nil
+}
+
 func outlookJSON(o *advice.Outlook, loc *time.Location, T func(i18n.Message) MessageJSON) *OutlookJSON {
 	if o == nil {
 		return nil
@@ -342,13 +358,7 @@ func outlookJSON(o *advice.Outlook, loc *time.Location, T func(i18n.Message) Mes
 	if w := o.Warning; w != nil {
 		out.Warning = &OutlookWarningJSON{Date: w.Date.Format(time.DateOnly), ActBy: w.ActBy.Format(time.DateOnly), Disease: w.Disease, Level: w.Level,
 			ActionKind: w.Action.Kind, ActionTitle: T(w.Action.Title), ActionReason: T(w.Action.Reason), Why: all(w.Why)}
-		if sw := w.Window; sw != nil {
-			out.Warning.Window = &SprayWindowJSON{From: sw.From.In(loc).Format(windowLayout), To: sw.To.In(loc).Format(windowLayout), Conditions: T(sw.Conditions)}
-		}
-		if w.NoWindow != nil {
-			n := T(*w.NoWindow)
-			out.Warning.WindowNote = &n
-		}
+		out.Warning.Window, out.Warning.WindowNote = windowJSON(w.Window, w.NoWindow, loc, T)
 	}
 	return out
 }
@@ -373,9 +383,13 @@ func (s *Server) assessToday(d data, lang string, entries []journal.Entry, fc []
 	in := s.todayInput(d, entries)
 	a := advice.Assess(in)
 
+	ahead := advice.Forecast(in, a, fc)
 	out := TodayJSON{Date: d.now, Phase: a.Phase, ActionTitle: T(a.Action.Title), ActionReason: T(a.Action.Reason),
-		LeafWetHours: a.LeafWetHours24, Outlook: outlookJSON(advice.Forecast(in, a, fc), s.Loc, T), Why: []MessageJSON{}, Risks: []RiskJSON{},
+		LeafWetHours: a.LeafWetHours24, Outlook: outlookJSON(ahead, s.Loc, T), Why: []MessageJSON{}, Risks: []RiskJSON{},
 		actionDisease: a.Action.Disease}
+	if ahead != nil {
+		out.Window, out.WindowNote = windowJSON(ahead.Today, ahead.TodayNone, s.Loc, T)
+	}
 	if n := len(measured); n > 0 {
 		out.TemperatureC = ptr(measured[n-1].TempC)
 	}

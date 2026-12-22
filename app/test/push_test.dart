@@ -32,7 +32,7 @@ class _Fake implements PushPlatform {
 
 void main() {
   Future<void> open(WidgetTester tester, PushPlatform? push) async {
-    tester.view.physicalSize = const Size(400, 4000);
+    tester.view.physicalSize = const Size(400, 4600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(

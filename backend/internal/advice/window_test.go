@@ -144,3 +144,70 @@ func TestWindowUnknownWithoutWind(t *testing.T) {
 		t.Fatalf("nothing can be said without wind: %+v", w)
 	}
 }
+
+func TestTodayWindow(t *testing.T) {
+	in := input()
+	in.Hours = series(30*24, wetSpell) // infection two days ago: today's advice is to spray
+	a := Assess(in)
+	if a.Action.Product != ProductCopperSulphur {
+		t.Fatalf("action = %+v", a.Action)
+	}
+	// Today is already windy: tomorrow morning, although the 12th is calmer.
+	o := outlook(t, in, ahead(func(ts time.Time) models.Hour {
+		h := sprayable(dry(0, ts), ts)
+		if ts.Day() == 12 {
+			h.WindMS = 0.5
+		}
+		return h
+	}))
+	if w := o.Today; w == nil || !w.From.Equal(at(11, 6)) || !w.To.Equal(at(11, 9)) || o.TodayNone != nil {
+		t.Fatalf("today's window = %+v", w)
+	}
+	// Windy all the time: say so.
+	o = outlook(t, in, ahead(func(ts time.Time) models.Hour {
+		h := sprayable(dry(0, ts), ts)
+		h.WindMS = 6
+		return h
+	}))
+	if o.Today != nil || o.TodayNone == nil {
+		t.Fatalf("no window expected: %+v", o.Today)
+	}
+	for _, lang := range []string{"sr-Latn", "en"} {
+		if s := i18n.MustLoad().T(lang, *o.TodayNone); s == o.TodayNone.Key {
+			t.Errorf("%s: not translated", lang)
+		}
+	}
+	// Nothing known without wind; nothing to say when nothing is to be sprayed.
+	if o = outlook(t, in, ahead(dryAhead2)); o.Today != nil || o.TodayNone != nil {
+		t.Fatalf("no wind data: %+v", o)
+	}
+	if o = outlook(t, input(), ahead(func(ts time.Time) models.Hour { return sprayable(dry(0, ts), ts) })); o.Today != nil || o.TodayNone != nil {
+		t.Fatalf("no spraying today: %+v", o)
+	}
+}
+
+func dryAhead2(ts time.Time) models.Hour {
+	h := dry(0, ts)
+	h.WindMS, h.WindMaxMS, h.SolarW = math.NaN(), math.NaN(), math.NaN()
+	return h
+}
+
+// The same preparation is due today and before the coming rain: one spraying, one time.
+func TestOneTimeForTheSameSpraying(t *testing.T) {
+	in := input()
+	in.Hours = series(30*24, wetSpell)
+	o := outlook(t, in, ahead(func(ts time.Time) models.Hour {
+		h := sprayable(rainOn13(ts), ts)
+		if ts.Day() == 12 { // a better morning
+			h.WindMS = h.WindMS / 4
+		}
+		return h
+	}))
+	w := o.Warning
+	if w == nil || w.Action.Product != Assess(in).Action.Product || o.Today == nil || w.Window == nil {
+		t.Fatalf("outlook = %+v, warning = %+v", o, w)
+	}
+	if !w.Window.From.Equal(o.Today.From) || !o.Today.From.Equal(at(11, 6)) {
+		t.Fatalf("two times for one spraying: %s and %s", o.Today.From, w.Window.From)
+	}
+}

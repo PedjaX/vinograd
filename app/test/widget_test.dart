@@ -8,6 +8,9 @@ void main() {
   AppState newState() => AppState(repository: VineyardRepository(now: DateTime(2026, 6, 11, 8)));
 
   testWidgets('početni ekran je na srpskom (latinica)', (tester) async {
+    tester.view.physicalSize = const Size(500, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(VineyardApp(state: newState()));
     await tester.pumpAndSettle();
     expect(find.text('DANAS URADI'), findsOneWidget);
@@ -17,12 +20,24 @@ void main() {
   });
 
   testWidgets('promena jezika na engleski', (tester) async {
+    tester.view.physicalSize = const Size(500, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final state = newState();
     await tester.pumpWidget(VineyardApp(state: state));
     state.locale = const Locale('en');
     await tester.pumpAndSettle();
     expect(find.text('DO TODAY'), findsOneWidget);
     expect(find.text('Downy mildew'), findsOneWidget);
+  });
+
+  testWidgets('termin za prskanje: na kartici „Danas uradi“ i u upozorenju iz prognoze', (tester) async {
+    tester.view.physicalSize = const Size(400, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(VineyardApp(state: newState()));
+    await tester.pumpAndSettle();
+    expect(find.text('Sutra od 6 do 9 h'), findsNWidgets(2));
   });
 
   testWidgets('prskanje: voda, više preparata, doza i bakar po hektaru', (tester) async {

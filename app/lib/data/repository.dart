@@ -480,6 +480,7 @@ class SampleRepository extends VineyardRepository {
       leafWetHours: 9,
       protectedUntil: null,
       outlook: _sampleOutlook(en),
+      window: _sampleWindow(en),
       places: [
         for (final (i, p) in _holding.places.indexed)
           PlaceAdvice(
@@ -507,6 +508,16 @@ class SampleRepository extends VineyardRepository {
 
 /// Primer prognoze rizika: kiša za tri dana, siva trulež u šarku.
 extension on SampleRepository {
+  SprayWindow _sampleWindow(bool en) => SprayWindow(
+        DateTime(now.year, now.month, now.day + 1, 6),
+        DateTime(now.year, now.month, now.day + 1, 9),
+        Message(
+            'outlook.window.conditions',
+            en
+                ? 'Wind up to 2 m/s, 16 to 20 °C, dry leaves and no rain for at least 4 h afterwards.'
+                : 'Vetar do 2 m/s, 16 do 20 °C, suv list i bez kiše bar 4 h posle prskanja.'),
+      );
+
   Outlook _sampleOutlook(bool en) {
     DateTime day(int i) => DateTime(now.year, now.month, now.day + i);
     const low = RiskLevel.low, medium = RiskLevel.medium, high = RiskLevel.high;
@@ -549,15 +560,7 @@ extension on SampleRepository {
                   ? 'Forecast: a wet period of about 16 h favours grey mould.'
                   : 'Prognoza: vlažan period od oko 16 h pogoduje sivoj truleži.'),
         ],
-        window: SprayWindow(
-          day(1).add(const Duration(hours: 6)),
-          day(1).add(const Duration(hours: 9)),
-          Message(
-              'outlook.window.conditions',
-              en
-                  ? 'Wind up to 2 m/s, 16 to 20 °C, dry leaves and no rain for at least 4 h afterwards.'
-                  : 'Vetar do 2 m/s, 16 do 20 °C, suv list i bez kiše bar 4 h posle prskanja.'),
-        ),
+        window: _sampleWindow(en),
       ),
     );
   }

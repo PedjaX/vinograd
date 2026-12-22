@@ -346,6 +346,8 @@ class TodayStatus {
     this.protectedUntil,
     this.places = const [],
     this.outlook,
+    this.window,
+    this.windowNote,
     this.backup,
     this.sky = '',
     this.night = false,
@@ -382,6 +384,13 @@ class TodayStatus {
   /// Rizik za naredne dane iz vremenske prognoze, odvojen od današnjeg
   /// (null: prognoza nije dostupna).
   final Outlook? outlook;
+
+  /// Najbolji termin za prskanje iz današnjeg saveta; null kad nema šta da se
+  /// prska, kad termina nema ili se ne zna.
+  final SprayWindow? window;
+
+  /// Zašto nema dobrog termina.
+  final Message? windowNote;
 
   /// Problem sa noćnom rezervnom kopijom baze (null: sve je u redu).
   final BackupProblem? backup;

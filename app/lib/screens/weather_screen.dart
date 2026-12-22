@@ -452,8 +452,14 @@ class _ForecastCard extends StatelessWidget {
                           color: f.tMax > kHeatC ? AppColors.highFg : AppColors.ink)),
                   Text(l.degrees(l.num0(f.tMin)), style: _small),
                   const SizedBox(height: 4),
-                  Text(f.rainMm >= 1 ? l.millimeters(l.num0(f.rainMm)) : '–',
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF2F6FA8))),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(rainText(l, f.rainMm),
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF2F6FA8))),
+                    ),
+                  ),
                 ]),
               ),
           ]),
@@ -465,6 +471,13 @@ class _ForecastCard extends StatelessWidget {
     ]);
   }
 }
+
+/// Kiša u prognozi: slaba kiša (ispod 1 mm) se ne prikazuje kao da je nema.
+String rainText(AppLocalizations l, double mm) => mm >= 1
+    ? l.millimeters(l.num0(mm))
+    : mm > 0
+        ? l.millimeters('< 1')
+        : '–';
 
 String _fitText(AppLocalizations l, ForecastFit f) {
   final raw = f.tempErr;
