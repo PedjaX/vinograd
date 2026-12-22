@@ -46,6 +46,9 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   /// Korisnik je sam upisao količinu: ne menjati je pri promeni mesta.
   bool _amountTyped = false;
 
+  /// Zapažanje: bolest → koliko je viđeno (Amounts). Bolest koje nema ovde nije gledana.
+  final Map<String, String> _symptoms = {};
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -58,6 +61,9 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     if (e != null) {
       _date = e.date;
       _note.text = e.note ?? '';
+      for (final s in e.symptoms) {
+        _symptoms[s.disease] = s.amount;
+      }
       if (e.places.isNotEmpty) _places = {...e.places.where(all.contains)};
     }
     if (_isFertilizing) _initFertilizer(e);
@@ -173,6 +179,9 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     return h.places.isEmpty ? repo.parcel().areaHa : h.areaOf(_places);
   }
 
+  /// Oznaka fenofaze je isto zapažanje, ali bez pitanja o bolestima.
+  bool get _asksSymptoms => widget.kind == Kinds.observation && widget.entry?.phase == null;
+
   bool get _isFertilizing => widget.kind == Kinds.fertilizing;
 
   DateTime get _today {
@@ -228,11 +237,41 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       note: note.isEmpty ? null : note,
       phase: old?.phase,
       places: orderedPlaces(repo.holding(), _places),
+      symptoms: [
+        for (final d in Targets.all)
+          if (_symptoms[d] != null) Symptom(d, _symptoms[d]!),
+      ],
     );
     old == null ? repo.add(e) : repo.update(e);
     final l = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.saved)));
     Navigator.of(context).pop();
+  }
+
+  /// Zapažanje: za svaku bolest nema, malo ili mnogo. Ponovni dodir poništava izbor.
+  List<Widget> _symptomChoice(AppLocalizations l) {
+    const muted = TextStyle(fontSize: 15, color: AppColors.muted, fontWeight: FontWeight.w600);
+    return [
+      SectionLabel(l.symptomsTitle),
+      Text(l.symptomsHint, style: muted),
+      const SizedBox(height: 12),
+      for (final d in Targets.all) ...[
+        Text(l.disease(d), style: Theme.of(context).textTheme.titleMedium),
+        Text(l.diseaseSign(d), style: muted),
+        const SizedBox(height: 6),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final a in Amounts.all)
+            ChoiceChip(
+              key: ValueKey('$d-$a'),
+              label: Text(l.amountSeen(a), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              selected: _symptoms[d] == a,
+              showCheckmark: false,
+              onSelected: (on) => setState(() => on ? _symptoms[d] = a : _symptoms.remove(d)),
+            ),
+        ]),
+        const SizedBox(height: 14),
+      ],
+    ];
   }
 
   /// Đubrenje, prvi deo: koje đubrivo (iz spiska, novo ili izmena sastava).
@@ -370,6 +409,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           children: [
             if (_isFertilizing) ..._fertilizerChoice(l),
+            if (_asksSymptoms) ..._symptomChoice(l),
             Wrap(spacing: 8, runSpacing: 8, children: [
               InfoChip(
                 icon: Icons.calendar_today_rounded,
@@ -382,7 +422,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
             if (pick) ...[
               const SizedBox(height: 16),
               PlacePicker(
-                  title: l.whereDone,
+                  title: _symptoms.isEmpty ? l.whereDone : l.whereSeen,
                   selected: _places,
                   onChanged: (p) => setState(() {
                         _places = p;

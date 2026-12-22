@@ -1866,6 +1866,97 @@ class AppLocalizationsSr extends AppLocalizations {
   String outlookPlaceProtected(String disease, String day) {
     return 'Iz prognoze: $disease, $day (zaštita važi)';
   }
+
+  @override
+  String get symptomsTitle => 'Ima li bolesti?';
+
+  @override
+  String get symptomsHint => 'Označite samo ono što ste gledali. I „Nema“ je važno: po tome se vidi da li je upozorenje bilo potrebno.';
+
+  @override
+  String get signDowny => 'žute uljane pege na listu, bela prevlaka na naličju';
+
+  @override
+  String get signPowdery => 'siva pepeljasta prevlaka na listu ili bobicama';
+
+  @override
+  String get signGrey => 'trule bobice sa sivom plesni';
+
+  @override
+  String get amountNone => 'Nema';
+
+  @override
+  String get amountFew => 'Malo';
+
+  @override
+  String get amountMany => 'Mnogo';
+
+  @override
+  String get whereSeen => 'Gde ste to videli? Ostavite samo te sorte.';
+
+  @override
+  String get accuracyTitle => 'Tačnost predviđanja';
+
+  @override
+  String get accuracyIntro => 'Ono što ste videli u vinogradu poredi se sa rizikom koji je aplikacija računala 3 do 21 dan ranije, jer se bolest vidi tek posle inkubacije.';
+
+  @override
+  String get accuracyEmpty => 'Još nema upisanih pregleda. U „Upiši“ izaberite „Zapažanje“ i označite šta ste videli.';
+
+  @override
+  String get accuracyManual => 'Pragovi se ne menjaju sami. Ovo služi da se posle dovoljno pregleda zajedno odluči o izmeni.';
+
+  @override
+  String accuracySeason(String year) {
+    return 'Sezona $year.';
+  }
+
+  @override
+  String accuracyScore(String hits, String missed, String alarms) {
+    return 'Pogođeno $hits · Propušteno $missed · Lažna uzbuna $alarms';
+  }
+
+  @override
+  String get hintFew => 'Premalo pregleda za zaključak.';
+
+  @override
+  String get hintOk => 'Predviđanje se dobro slaže sa viđenim.';
+
+  @override
+  String get hintStrict => 'Aplikacija propušta ovu bolest. Vredi razmotriti niži prag.';
+
+  @override
+  String get hintLoose => 'Aplikacija upozorava češće nego što treba. Vredi razmotriti viši prag.';
+
+  @override
+  String verdictHit(String level, String date) {
+    return 'Pogođeno: najviši rizik je bio $level, od $date.';
+  }
+
+  @override
+  String get verdictMissed => 'Propušteno: pre toga je rizik bio nizak.';
+
+  @override
+  String verdictFalseAlarm(String level, String date) {
+    return 'Lažna uzbuna: najviši rizik je bio $level, od $date, a bolesti nema.';
+  }
+
+  @override
+  String get verdictQuiet => 'Tačno: rizik je bio nizak i bolesti nema.';
+
+  @override
+  String get verdictProtected => 'Ne računa se: rizika je bilo, ali je prskanje tada štitilo.';
+
+  @override
+  String verdictTooEarly(String date) {
+    return 'Rano je za ocenu: pogledajte ponovo od $date.';
+  }
+
+  @override
+  String get verdictOngoing => 'Ne računa se: ista pojava kao pri prošlom pregledu.';
+
+  @override
+  String get verdictNoData => 'Nema ocene: stanica tada nije imala dovoljno merenja.';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).

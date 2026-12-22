@@ -6,6 +6,7 @@
 //	POST   /api/journal        add an entry
 //	PUT    /api/journal/{id}   change an entry
 //	DELETE /api/journal/{id}   remove an entry
+//	GET    /api/accuracy       symptoms seen against the risk computed before them
 //	GET    /api/products       preparations library (filled with defaults the first time)
 //	POST   /api/products       add a preparation (returns the library)
 //	PUT    /api/products/{id}  change a preparation (returns the library)
@@ -90,6 +91,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/journal", s.addJournal)
 	mux.HandleFunc("PUT /api/journal/{id}", s.updateJournal)
 	mux.HandleFunc("DELETE /api/journal/{id}", s.deleteJournal)
+	mux.HandleFunc("GET /api/accuracy", s.accuracy)
 	mux.HandleFunc("GET /api/products", s.listProducts)
 	mux.HandleFunc("POST /api/products", s.saveProduct)
 	mux.HandleFunc("PUT /api/products/{id}", s.saveProduct)
@@ -242,6 +244,8 @@ type EntryJSON struct {
 	Products []SprayJSON `json:"products,omitempty"`
 	// Places: varieties in vineyards where the work was done; empty = whole holding.
 	Places []journal.Place `json:"places"`
+	// Symptoms: diseases looked for in an observation (none, few, many).
+	Symptoms []journal.Symptom `json:"symptoms,omitempty"`
 }
 
 // SprayJSON is one preparation in a spraying. The app sends the amount put in
@@ -331,7 +335,7 @@ func (s *Server) toEntry(j EntryJSON) (journal.Entry, error) {
 			return journal.Entry{}, errors.New("journal: date must be YYYY-MM-DD")
 		}
 	}
-	e := journal.Entry{Kind: journal.Kind(j.Kind), Start: t, Note: j.Note, Phenophase: j.Phase, Places: j.Places}
+	e := journal.Entry{Kind: journal.Kind(j.Kind), Start: t, Note: j.Note, Phenophase: j.Phase, Places: j.Places, Symptoms: j.Symptoms}
 	if j.AreaHa != nil {
 		e.AreaHa = *j.AreaHa
 	}
@@ -359,7 +363,7 @@ func (s *Server) toEntry(j EntryJSON) (journal.Entry, error) {
 }
 
 func (s *Server) fromEntry(e journal.Entry) EntryJSON {
-	j := EntryJSON{ID: e.ID, Kind: string(e.Kind), Date: e.Start.In(s.Loc).Format(time.DateOnly), Note: e.Note, Phase: e.Phenophase, Places: e.Places}
+	j := EntryJSON{ID: e.ID, Kind: string(e.Kind), Date: e.Start.In(s.Loc).Format(time.DateOnly), Note: e.Note, Phase: e.Phenophase, Places: e.Places, Symptoms: e.Symptoms}
 	if j.Places == nil {
 		j.Places = []journal.Place{}
 	}

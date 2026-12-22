@@ -110,7 +110,7 @@ func ParcelBlockID(parcelID int64) string { return "parcel:" + strconv.FormatInt
 // Journal returns all entries of a parcel, newest first.
 func (s *Store) Journal(ctx context.Context, parcelID int64) ([]journal.Entry, error) {
 	rows, err := s.DB.Query(ctx, `
-SELECT id, kind, start_at, end_at, area_ha, water_l, target, phenophase, note, products, places
+SELECT id, kind, start_at, end_at, area_ha, water_l, target, phenophase, note, products, places, symptoms
 FROM journal_entries WHERE parcel_id = $1 ORDER BY start_at DESC, id DESC`, parcelID)
 	if err != nil {
 		return nil, err
@@ -122,9 +122,9 @@ FROM journal_entries WHERE parcel_id = $1 ORDER BY start_at DESC, id DESC`, parc
 		var kind string
 		var end *time.Time
 		var area, water *float64
-		var products, places []byte
+		var products, places, symptoms []byte
 		e := journal.Entry{BlockID: ParcelBlockID(parcelID)}
-		if err := rows.Scan(&id, &kind, &e.Start, &end, &area, &water, &e.Target, &e.Phenophase, &e.Note, &products, &places); err != nil {
+		if err := rows.Scan(&id, &kind, &e.Start, &end, &area, &water, &e.Target, &e.Phenophase, &e.Note, &products, &places, &symptoms); err != nil {
 			return nil, err
 		}
 		e.ID = strconv.FormatInt(id, 10)
@@ -144,13 +144,16 @@ FROM journal_entries WHERE parcel_id = $1 ORDER BY start_at DESC, id DESC`, parc
 		if err := json.Unmarshal(places, &e.Places); err != nil {
 			return nil, err
 		}
+		if err := json.Unmarshal(symptoms, &e.Symptoms); err != nil {
+			return nil, err
+		}
 		out = append(out, e)
 	}
 	return out, rows.Err()
 }
 
 // journalArgs turns an entry into column values.
-func journalArgs(e journal.Entry) (products, places []byte, end *time.Time, area, water *float64, err error) {
+func journalArgs(e journal.Entry) (products, places, symptoms []byte, end *time.Time, area, water *float64, err error) {
 	if products, err = json.Marshal(e.Products); err != nil {
 		return
 	}
@@ -161,6 +164,12 @@ func journalArgs(e journal.Entry) (products, places []byte, end *time.Time, area
 		e.Places = []journal.Place{}
 	}
 	if places, err = json.Marshal(e.Places); err != nil {
+		return
+	}
+	if e.Symptoms == nil {
+		e.Symptoms = []journal.Symptom{}
+	}
+	if symptoms, err = json.Marshal(e.Symptoms); err != nil {
 		return
 	}
 	if !e.End.IsZero() {
@@ -273,7 +282,7 @@ func (s *Store) AddJournal(ctx context.Context, parcelID int64, e journal.Entry)
 	if err := e.Validate(); err != nil {
 		return "", err
 	}
-	products, places, end, area, water, err := journalArgs(e)
+	products, places, symptoms, end, area, water, err := journalArgs(e)
 	if err != nil {
 		return "", err
 	}
@@ -287,9 +296,9 @@ func (s *Store) AddJournal(ctx context.Context, parcelID int64, e journal.Entry)
 			return err
 		}
 		return tx.QueryRow(ctx, `
-INSERT INTO journal_entries (parcel_id, kind, start_at, end_at, area_ha, water_l, target, phenophase, note, products, places)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
-			parcelID, string(e.Kind), e.Start, end, area, water, e.Target, e.Phenophase, e.Note, products, places).Scan(&id)
+INSERT INTO journal_entries (parcel_id, kind, start_at, end_at, area_ha, water_l, target, phenophase, note, products, places, symptoms)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
+			parcelID, string(e.Kind), e.Start, end, area, water, e.Target, e.Phenophase, e.Note, products, places, symptoms).Scan(&id)
 	})
 	if err != nil {
 		return "", err
@@ -309,7 +318,7 @@ func (s *Store) UpdateJournal(ctx context.Context, parcelID int64, id string, e 
 	if err := e.Validate(); err != nil {
 		return err
 	}
-	products, places, end, area, water, err := journalArgs(e)
+	products, places, symptoms, end, area, water, err := journalArgs(e)
 	if err != nil {
 		return err
 	}
@@ -323,9 +332,9 @@ func (s *Store) UpdateJournal(ctx context.Context, parcelID int64, id string, e 
 		}
 		tag, err := tx.Exec(ctx, `
 UPDATE journal_entries SET kind = $3, start_at = $4, end_at = $5, area_ha = $6, water_l = $7, target = $8,
-  phenophase = $9, note = $10, products = $11, places = $12
+  phenophase = $9, note = $10, products = $11, places = $12, symptoms = $13
 WHERE parcel_id = $1 AND id = $2`,
-			parcelID, n, string(e.Kind), e.Start, end, area, water, e.Target, e.Phenophase, e.Note, products, places)
+			parcelID, n, string(e.Kind), e.Start, end, area, water, e.Target, e.Phenophase, e.Note, products, places, symptoms)
 		if err != nil {
 			return err
 		}

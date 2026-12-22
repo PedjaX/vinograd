@@ -1,5 +1,16 @@
 # Promene
 
+## 1.0.9 (decembar 2026)
+
+- **Upis viđenih bolesti.** Zapažanje u „Upiši“ za plamenjaču, pepelnicu i sivu trulež nudi Nema, Malo ili Mnogo,
+  za izabrane vinograde i sorte. Nije obavezno; samo napomena može i dalje.
+- **Tačnost predviđanja.** U Dnevniku, čim postoji bar jedan takav pregled, dugme otvara poređenje viđenog sa rizikom
+  koji daju merenja stanice 3 do 21 dan ranije (trajanje inkubacije): pogođeno, propušteno ili lažna uzbuna,
+  po bolesti i po sorti u vinogradu.
+- Ne računa se kao greška kad je prskanje tada štitilo, kad je rano da se bolest vidi ili kad stanica nije merila.
+- **Pragovi se ne menjaju sami.** Aplikacija samo napiše da li neku bolest propušta ili prečesto najavljuje.
+- Migracija baze 0011 dodaje polje; raniji upisi ostaju isti. Nema novih zahteva ka FieldClimate-u.
+
 ## 1.0.6 (decembar 2026)
 
 - **Prognoza sa severne strane brda.** Prognoza se više ne uzima sa tačke na vrhu brda (45.157566, 20.206726),

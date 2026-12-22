@@ -3299,6 +3299,168 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Iz prognoze: {disease}, {day} (zaštita važi)'**
   String outlookPlaceProtected(String disease, String day);
+
+  /// No description provided for @symptomsTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ima li bolesti?'**
+  String get symptomsTitle;
+
+  /// No description provided for @symptomsHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Označite samo ono što ste gledali. I „Nema“ je važno: po tome se vidi da li je upozorenje bilo potrebno.'**
+  String get symptomsHint;
+
+  /// No description provided for @signDowny.
+  ///
+  /// In sr, this message translates to:
+  /// **'žute uljane pege na listu, bela prevlaka na naličju'**
+  String get signDowny;
+
+  /// No description provided for @signPowdery.
+  ///
+  /// In sr, this message translates to:
+  /// **'siva pepeljasta prevlaka na listu ili bobicama'**
+  String get signPowdery;
+
+  /// No description provided for @signGrey.
+  ///
+  /// In sr, this message translates to:
+  /// **'trule bobice sa sivom plesni'**
+  String get signGrey;
+
+  /// No description provided for @amountNone.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nema'**
+  String get amountNone;
+
+  /// No description provided for @amountFew.
+  ///
+  /// In sr, this message translates to:
+  /// **'Malo'**
+  String get amountFew;
+
+  /// No description provided for @amountMany.
+  ///
+  /// In sr, this message translates to:
+  /// **'Mnogo'**
+  String get amountMany;
+
+  /// No description provided for @whereSeen.
+  ///
+  /// In sr, this message translates to:
+  /// **'Gde ste to videli? Ostavite samo te sorte.'**
+  String get whereSeen;
+
+  /// No description provided for @accuracyTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Tačnost predviđanja'**
+  String get accuracyTitle;
+
+  /// No description provided for @accuracyIntro.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ono što ste videli u vinogradu poredi se sa rizikom koji je aplikacija računala 3 do 21 dan ranije, jer se bolest vidi tek posle inkubacije.'**
+  String get accuracyIntro;
+
+  /// No description provided for @accuracyEmpty.
+  ///
+  /// In sr, this message translates to:
+  /// **'Još nema upisanih pregleda. U „Upiši“ izaberite „Zapažanje“ i označite šta ste videli.'**
+  String get accuracyEmpty;
+
+  /// No description provided for @accuracyManual.
+  ///
+  /// In sr, this message translates to:
+  /// **'Pragovi se ne menjaju sami. Ovo služi da se posle dovoljno pregleda zajedno odluči o izmeni.'**
+  String get accuracyManual;
+
+  /// No description provided for @accuracySeason.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sezona {year}.'**
+  String accuracySeason(String year);
+
+  /// No description provided for @accuracyScore.
+  ///
+  /// In sr, this message translates to:
+  /// **'Pogođeno {hits} · Propušteno {missed} · Lažna uzbuna {alarms}'**
+  String accuracyScore(String hits, String missed, String alarms);
+
+  /// No description provided for @hintFew.
+  ///
+  /// In sr, this message translates to:
+  /// **'Premalo pregleda za zaključak.'**
+  String get hintFew;
+
+  /// No description provided for @hintOk.
+  ///
+  /// In sr, this message translates to:
+  /// **'Predviđanje se dobro slaže sa viđenim.'**
+  String get hintOk;
+
+  /// No description provided for @hintStrict.
+  ///
+  /// In sr, this message translates to:
+  /// **'Aplikacija propušta ovu bolest. Vredi razmotriti niži prag.'**
+  String get hintStrict;
+
+  /// No description provided for @hintLoose.
+  ///
+  /// In sr, this message translates to:
+  /// **'Aplikacija upozorava češće nego što treba. Vredi razmotriti viši prag.'**
+  String get hintLoose;
+
+  /// No description provided for @verdictHit.
+  ///
+  /// In sr, this message translates to:
+  /// **'Pogođeno: najviši rizik je bio {level}, od {date}.'**
+  String verdictHit(String level, String date);
+
+  /// No description provided for @verdictMissed.
+  ///
+  /// In sr, this message translates to:
+  /// **'Propušteno: pre toga je rizik bio nizak.'**
+  String get verdictMissed;
+
+  /// No description provided for @verdictFalseAlarm.
+  ///
+  /// In sr, this message translates to:
+  /// **'Lažna uzbuna: najviši rizik je bio {level}, od {date}, a bolesti nema.'**
+  String verdictFalseAlarm(String level, String date);
+
+  /// No description provided for @verdictQuiet.
+  ///
+  /// In sr, this message translates to:
+  /// **'Tačno: rizik je bio nizak i bolesti nema.'**
+  String get verdictQuiet;
+
+  /// No description provided for @verdictProtected.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ne računa se: rizika je bilo, ali je prskanje tada štitilo.'**
+  String get verdictProtected;
+
+  /// No description provided for @verdictTooEarly.
+  ///
+  /// In sr, this message translates to:
+  /// **'Rano je za ocenu: pogledajte ponovo od {date}.'**
+  String verdictTooEarly(String date);
+
+  /// No description provided for @verdictOngoing.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ne računa se: ista pojava kao pri prošlom pregledu.'**
+  String get verdictOngoing;
+
+  /// No description provided for @verdictNoData.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nema ocene: stanica tada nije imala dovoljno merenja.'**
+  String get verdictNoData;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

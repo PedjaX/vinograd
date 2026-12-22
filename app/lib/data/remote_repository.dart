@@ -140,6 +140,9 @@ class RemoteRepository extends VineyardRepository {
   List<JournalEntry> journal() => _journal;
 
   @override
+  Future<AccuracyReport> accuracy() async => accuracyFromJson(await _get('api/accuracy') as Map<String, dynamic>);
+
+  @override
   Future<void> add(JournalEntry e) async {
     // Odmah u listu, da korisnik vidi upis; server potvrđuje.
     _journal = [e, ..._journal]..sort((a, b) => b.date.compareTo(a.date));
@@ -500,6 +503,44 @@ JournalEntry entryFromJson(Map<String, dynamic> j) => JournalEntry(
       waterL: (j['water_l'] as num?)?.toDouble(),
       items: [for (final i in (j['products'] as List?) ?? const []) sprayItemFromJson(i as Map<String, dynamic>)],
       places: _places(j['places']),
+      symptoms: [
+        for (final s in (j['symptoms'] as List?) ?? const []) Symptom(s['disease'] as String, s['amount'] as String),
+      ],
+    );
+
+List<AccuracyScore> _scores(Object? j) => [
+      for (final s in (j as List?) ?? const [])
+        AccuracyScore(s['disease'] as String,
+            hits: (s['hits'] as num).toInt(),
+            missed: (s['missed'] as num).toInt(),
+            falseAlarms: (s['false_alarms'] as num).toInt(),
+            hint: s['hint'] as String? ?? ''),
+    ];
+
+DateTime? _dateOrNull(Object? s) => s == null ? null : _date(s as String);
+
+AccuracyReport accuracyFromJson(Map<String, dynamic> j) => AccuracyReport(
+      year: (j['year'] as num).toInt(),
+      diseases: _scores(j['diseases']),
+      places: [
+        for (final p in j['places'] as List)
+          PlaceAccuracy(
+            place: Place((p['vineyard'] as num).toInt(), p['variety'] as String? ?? ''),
+            vineyardName: p['vineyard_name'] as String? ?? '',
+            diseases: _scores(p['diseases']),
+            checks: [
+              for (final c in p['checks'] as List)
+                AccuracyCheck(
+                  date: _date(c['date'] as String),
+                  symptom: Symptom(c['disease'] as String, c['amount'] as String),
+                  verdict: c['verdict'] as String,
+                  level: _level(c['level'] as String),
+                  riskFrom: _dateOrNull(c['risk_from']),
+                  recheckOn: _dateOrNull(c['recheck_on']),
+                ),
+            ],
+          ),
+      ],
     );
 
 String _ymd(DateTime d) =>
@@ -519,6 +560,10 @@ Map<String, dynamic> entryToJson(JournalEntry e) => {
       'places': [
         for (final p in e.places) {'vineyard': p.vineyardId, 'variety': p.variety},
       ],
+      if (e.symptoms.isNotEmpty)
+        'symptoms': [
+          for (final s in e.symptoms) {'disease': s.disease, 'amount': s.amount},
+        ],
     };
 
 Parcel parcelFromJson(Map<String, dynamic> j) {

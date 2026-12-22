@@ -114,6 +114,9 @@ class EntryTile extends StatelessWidget {
           Text(entryTitle(l, e), style: Theme.of(context).textTheme.titleMedium),
           for (final line in sprayLines(l, e))
             Text(line, style: const TextStyle(fontSize: 15, color: AppColors.ink, fontWeight: FontWeight.w600)),
+          if (e.symptoms.isNotEmpty)
+            Text(e.symptoms.map(l.symptom).join(' · '),
+                style: const TextStyle(fontSize: 15, color: AppColors.ink, fontWeight: FontWeight.w600)),
           if (e.note != null) Text(e.note!, style: const TextStyle(fontSize: 16, color: AppColors.muted)),
           if (showPlaces) ...[
             const SizedBox(height: 4),

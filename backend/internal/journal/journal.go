@@ -74,7 +74,29 @@ type Entry struct {
 	// Places: the varieties in the vineyards where the work was done.
 	// Empty means the whole holding (entries made before places existed).
 	Places []Place
+
+	// Symptoms: what an observation found, per disease. A disease that is not
+	// listed was not looked for; "none" means it was and there was nothing.
+	Symptoms []Symptom
 }
+
+// Amount is how much of a disease was seen.
+type Amount string
+
+const (
+	AmountNone Amount = "none"
+	AmountFew  Amount = "few"
+	AmountMany Amount = "many"
+)
+
+// Symptom is one disease looked for on a walk through the vineyard.
+type Symptom struct {
+	Disease string `json:"disease"`
+	Amount  Amount `json:"amount"`
+}
+
+// Seen reports whether the disease was found.
+func (s Symptom) Seen() bool { return s.Amount != AmountNone }
 
 // Place is one variety in one vineyard (parcel).
 type Place struct {
@@ -126,6 +148,19 @@ func (e Entry) Validate() error {
 		for _, q := range e.Places[:i] {
 			if SamePlace(p, q) {
 				return errors.New("journal: duplicate place")
+			}
+		}
+	}
+	if len(e.Symptoms) > 0 && e.Kind != Observation {
+		return errors.New("journal: symptoms belong to an observation")
+	}
+	for i, x := range e.Symptoms {
+		if !ValidTarget(x.Disease) || x.Amount != AmountNone && x.Amount != AmountFew && x.Amount != AmountMany {
+			return errors.New("journal: invalid symptom")
+		}
+		for _, y := range e.Symptoms[:i] {
+			if x.Disease == y.Disease {
+				return errors.New("journal: duplicate symptom")
 			}
 		}
 	}
