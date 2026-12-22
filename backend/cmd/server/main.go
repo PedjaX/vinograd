@@ -10,6 +10,7 @@
 //	FORECAST       "off" disables the Open-Meteo forecast
 //	FORECAST_POINT      "latitude,longitude" to ask the forecast for (default: the station's position)
 //	FORECAST_ELEVATION  height of the station in metres (default: Open-Meteo's terrain model)
+//	PUSH_CONTACT   https address the push services see as the sender (default https://app.vinovojo.com)
 //	APP_USER       login name (default "vinograd")
 //	APP_PASSWORD   login password; empty = no login (only for use on one computer)
 package main
@@ -29,6 +30,7 @@ import (
 	"vinograd/backend/internal/auth"
 	"vinograd/backend/internal/forecast"
 	"vinograd/backend/internal/i18n"
+	"vinograd/backend/internal/push"
 	"vinograd/backend/internal/store"
 	"vinograd/backend/internal/version"
 )
@@ -95,12 +97,20 @@ func main() {
 	if env("FORECAST", "on") != "off" {
 		s.Forecast = forecastClient(logger)
 		s.Elevation = &forecast.Elevation{}
+		go s.KeepForecasts(ctx)
 	}
+	go s.KeepRisks(ctx)
 	if s.WebDir != "" {
 		if _, err := os.Stat(s.WebDir); err != nil {
 			logger.Printf("web app not found in %s, serving the API only", s.WebDir)
 			s.WebDir = ""
 		}
+	}
+	if private, public, err := db.PushKeys(ctx, push.GenerateKeys); err != nil {
+		logger.Printf("notifications are off: %v", err)
+	} else {
+		s.Push = &push.Sender{Private: private, Public: public, Contact: env("PUSH_CONTACT", "https://app.vinovojo.com")}
+		go s.RunAlerts(ctx)
 	}
 	guard := &auth.Guard{User: env("APP_USER", "vinograd"), Password: os.Getenv("APP_PASSWORD")}
 	if guard.Password == "" {

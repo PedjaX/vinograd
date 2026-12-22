@@ -8,6 +8,7 @@ import '../l10n/labels.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/outlook_card.dart';
+import '../widgets/push_card.dart';
 import '../widgets/responsive.dart';
 import '../widgets/warning_card.dart';
 import 'entry_form_screen.dart';
@@ -55,6 +56,7 @@ class TodayScreen extends StatelessWidget {
       first: [
         if (t.backup != null) ...[_BackupCard(t.backup!), const SizedBox(height: 16)],
         _ActionCard(status: t),
+        const PushOffer(),
         const SizedBox(height: 20),
         SectionLabel(l.diseaseRisk),
         Panel(
@@ -120,6 +122,7 @@ class TodayScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _StationLine(station: w.station, onTap: () => app.tab = 1),
+        const PushLine(),
       ],
     );
   }

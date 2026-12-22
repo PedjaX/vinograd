@@ -416,6 +416,8 @@ class OutlookWarning {
     required this.actionTitle,
     required this.actionReason,
     required this.why,
+    this.window,
+    this.windowNote,
   });
 
   /// Dan kada se očekuju uslovi za zarazu.
@@ -432,7 +434,21 @@ class OutlookWarning {
   final Message actionReason;
   final List<Message> why;
 
+  /// Najbolji termin za prskanje; null kad ga nema ili se ne zna.
+  final SprayWindow? window;
+
+  /// Zašto nema dobrog termina.
+  final Message? windowNote;
+
   bool get protected => actionKind == 'monitor';
+}
+
+/// Termin za prskanje po lokalnom vremenu vinograda.
+class SprayWindow {
+  const SprayWindow(this.from, this.to, this.conditions);
+  final DateTime from;
+  final DateTime to;
+  final Message conditions;
 }
 
 /// Upozorenje servera da rezervna kopija baze ili slanje na Google Drive nije uspelo.
@@ -486,6 +502,66 @@ class Place {
 }
 
 /// Jedan upis u dnevnik.
+/// Koliko je bolesti viđeno (journal.Amount na serveru).
+class Amounts {
+  static const none = 'none';
+  static const few = 'few';
+  static const many = 'many';
+  static const all = [none, few, many];
+}
+
+/// Jedna bolest koju je korisnik tražio pri obilasku. „none": pregledano, nema.
+class Symptom {
+  const Symptom(this.disease, this.amount);
+  final String disease;
+  final String amount;
+}
+
+/// Poređenje viđenih simptoma sa rizikom koji je aplikacija ranije računala.
+class AccuracyReport {
+  const AccuracyReport({this.year = 0, this.diseases = const [], this.places = const []});
+
+  /// Sezona (0: još nema upisanih pregleda).
+  final int year;
+  final List<AccuracyScore> diseases;
+  final List<PlaceAccuracy> places;
+}
+
+/// Zbir za jednu bolest; [hint] (few, ok, strict, loose) samo za ceo posed.
+class AccuracyScore {
+  const AccuracyScore(this.disease, {this.hits = 0, this.missed = 0, this.falseAlarms = 0, this.hint = ''});
+  final String disease;
+  final int hits, missed, falseAlarms;
+  final String hint;
+}
+
+/// Jedna sorta u vinogradu, najnoviji pregled prvi.
+class PlaceAccuracy {
+  const PlaceAccuracy(
+      {required this.place, required this.vineyardName, this.diseases = const [], this.checks = const []});
+  final Place place;
+  final String vineyardName;
+  final List<AccuracyScore> diseases;
+  final List<AccuracyCheck> checks;
+}
+
+/// Jedna bolest iz jednog pregleda. [verdict]: šifre advice.Verdict* sa servera.
+class AccuracyCheck {
+  const AccuracyCheck(
+      {required this.date,
+      required this.symptom,
+      required this.verdict,
+      this.level = RiskLevel.low,
+      this.riskFrom,
+      this.recheckOn});
+  final DateTime date;
+  final Symptom symptom;
+  final String verdict;
+  final RiskLevel level;
+  final DateTime? riskFrom;
+  final DateTime? recheckOn;
+}
+
 class JournalEntry {
   const JournalEntry({
     this.id,
@@ -500,6 +576,7 @@ class JournalEntry {
     this.areaHa,
     this.waterL,
     this.places = const [],
+    this.symptoms = const [],
   });
 
   /// Broj upisa na serveru (null dok nije sačuvan).
@@ -523,6 +600,9 @@ class JournalEntry {
 
   /// Sorte u vinogradima gde je rađeno. Prazno: ceo posed (stari upisi).
   final List<Place> places;
+
+  /// Zapažanje: bolesti koje su gledane i koliko ih ima.
+  final List<Symptom> symptoms;
 
   /// Važi li upis za sortu u vinogradu (upis bez mesta važi svuda).
   bool covers(Place p) => places.isEmpty || places.contains(p);
@@ -552,6 +632,7 @@ class JournalEntry {
         areaHa: areaHa,
         waterL: waterL,
         places: places,
+        symptoms: symptoms,
       );
 
   /// Isti upis (sa istim brojem) za druga mesta.
@@ -568,6 +649,7 @@ class JournalEntry {
         areaHa: areaHa ?? this.areaHa,
         waterL: waterL ?? this.waterL,
         places: places,
+        symptoms: symptoms,
       );
 }
 

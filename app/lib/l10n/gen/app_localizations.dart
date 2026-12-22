@@ -450,6 +450,18 @@ abstract class AppLocalizations {
   /// **'Dnevnik radova'**
   String get journalTitle;
 
+  /// No description provided for @organicReport.
+  ///
+  /// In sr, this message translates to:
+  /// **'Izveštaj za organsku kontrolu'**
+  String get organicReport;
+
+  /// No description provided for @organicReportHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Godišnji pregled za štampu'**
+  String get organicReportHint;
+
   /// No description provided for @journalEmpty.
   ///
   /// In sr, this message translates to:
@@ -1307,6 +1319,30 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Prognoza trenutno nije dostupna. Proverite internet vezu računara.'**
   String get forecastMissing;
+
+  /// No description provided for @forecastLearning.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prognoza se poredi sa stanicom. Upoređeno {days} od potrebnih {need} dana, zatim počinje ispravka temperature i vlažnosti.'**
+  String forecastLearning(int days, int need);
+
+  /// No description provided for @forecastCorrected.
+  ///
+  /// In sr, this message translates to:
+  /// **'Temperatura je ispravljena prema stanici. Prosečna greška {err}°, bez ispravke {raw}°.'**
+  String forecastCorrected(String err, String raw);
+
+  /// No description provided for @forecastCorrectedHumidity.
+  ///
+  /// In sr, this message translates to:
+  /// **'Vlažnost vazduha u prognozi je ispravljena prema stanici.'**
+  String get forecastCorrectedHumidity;
+
+  /// No description provided for @forecastNoCorrection.
+  ///
+  /// In sr, this message translates to:
+  /// **'Prognoza je upoređena sa stanicom i ispravka sada nije potrebna. Prosečna greška temperature {raw}°.'**
+  String forecastNoCorrection(String raw);
 
   /// No description provided for @phaseShoots.
   ///
@@ -3299,6 +3335,270 @@ abstract class AppLocalizations {
   /// In sr, this message translates to:
   /// **'Iz prognoze: {disease}, {day} (zaštita važi)'**
   String outlookPlaceProtected(String disease, String day);
+
+  /// No description provided for @sprayWindowTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Najbolji termin za prskanje'**
+  String get sprayWindowTitle;
+
+  /// No description provided for @sprayWindowToday.
+  ///
+  /// In sr, this message translates to:
+  /// **'Danas'**
+  String get sprayWindowToday;
+
+  /// No description provided for @sprayWindowTomorrow.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sutra'**
+  String get sprayWindowTomorrow;
+
+  /// No description provided for @sprayWindowTime.
+  ///
+  /// In sr, this message translates to:
+  /// **'{day} od {from} do {to} h'**
+  String sprayWindowTime(String day, int from, int to);
+
+  /// No description provided for @symptomsTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ima li bolesti?'**
+  String get symptomsTitle;
+
+  /// No description provided for @symptomsHint.
+  ///
+  /// In sr, this message translates to:
+  /// **'Označite samo ono što ste gledali. I „Nema“ je važno: po tome se vidi da li je upozorenje bilo potrebno.'**
+  String get symptomsHint;
+
+  /// No description provided for @signDowny.
+  ///
+  /// In sr, this message translates to:
+  /// **'žute uljane pege na listu, bela prevlaka na naličju'**
+  String get signDowny;
+
+  /// No description provided for @signPowdery.
+  ///
+  /// In sr, this message translates to:
+  /// **'siva pepeljasta prevlaka na listu ili bobicama'**
+  String get signPowdery;
+
+  /// No description provided for @signGrey.
+  ///
+  /// In sr, this message translates to:
+  /// **'trule bobice sa sivom plesni'**
+  String get signGrey;
+
+  /// No description provided for @amountNone.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nema'**
+  String get amountNone;
+
+  /// No description provided for @amountFew.
+  ///
+  /// In sr, this message translates to:
+  /// **'Malo'**
+  String get amountFew;
+
+  /// No description provided for @amountMany.
+  ///
+  /// In sr, this message translates to:
+  /// **'Mnogo'**
+  String get amountMany;
+
+  /// No description provided for @whereSeen.
+  ///
+  /// In sr, this message translates to:
+  /// **'Gde ste gledali? Ostavite samo te sorte.'**
+  String get whereSeen;
+
+  /// No description provided for @accuracyTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Tačnost predviđanja'**
+  String get accuracyTitle;
+
+  /// No description provided for @accuracyIntro.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ono što ste videli u vinogradu poredi se sa rizikom koji je aplikacija pokazala 3 do 21 dan ranije, jer se bolest vidi tek posle inkubacije.'**
+  String get accuracyIntro;
+
+  /// No description provided for @accuracyEmpty.
+  ///
+  /// In sr, this message translates to:
+  /// **'Još nema upisanih pregleda. U „Upiši“ izaberite „Zapažanje“ i označite šta ste videli.'**
+  String get accuracyEmpty;
+
+  /// No description provided for @accuracyManual.
+  ///
+  /// In sr, this message translates to:
+  /// **'Pragovi se ne menjaju sami. Ovo služi da se posle dovoljno pregleda zajedno odluči o izmeni.'**
+  String get accuracyManual;
+
+  /// No description provided for @accuracySeason.
+  ///
+  /// In sr, this message translates to:
+  /// **'Sezona {year}.'**
+  String accuracySeason(String year);
+
+  /// No description provided for @accuracyScore.
+  ///
+  /// In sr, this message translates to:
+  /// **'Pogođeno {hits} · Propušteno {missed} · Lažna uzbuna {alarms}'**
+  String accuracyScore(String hits, String missed, String alarms);
+
+  /// No description provided for @hintFew.
+  ///
+  /// In sr, this message translates to:
+  /// **'Premalo pregleda za zaključak.'**
+  String get hintFew;
+
+  /// No description provided for @hintOk.
+  ///
+  /// In sr, this message translates to:
+  /// **'Predviđanje se dobro slaže sa viđenim.'**
+  String get hintOk;
+
+  /// No description provided for @hintStrict.
+  ///
+  /// In sr, this message translates to:
+  /// **'Aplikacija propušta ovu bolest. Vredi razmotriti niži prag.'**
+  String get hintStrict;
+
+  /// No description provided for @hintLoose.
+  ///
+  /// In sr, this message translates to:
+  /// **'Aplikacija upozorava češće nego što treba. Vredi razmotriti viši prag.'**
+  String get hintLoose;
+
+  /// No description provided for @verdictHit.
+  ///
+  /// In sr, this message translates to:
+  /// **'Pogođeno: najviši rizik je bio {level}, od {date}.'**
+  String verdictHit(String level, String date);
+
+  /// No description provided for @verdictMissed.
+  ///
+  /// In sr, this message translates to:
+  /// **'Propušteno: pre toga je rizik bio nizak.'**
+  String get verdictMissed;
+
+  /// No description provided for @verdictFalseAlarm.
+  ///
+  /// In sr, this message translates to:
+  /// **'Lažna uzbuna: najviši rizik je bio {level}, od {date}, a bolesti nema.'**
+  String verdictFalseAlarm(String level, String date);
+
+  /// No description provided for @verdictQuiet.
+  ///
+  /// In sr, this message translates to:
+  /// **'Tačno: rizik je bio nizak i bolesti nema.'**
+  String get verdictQuiet;
+
+  /// No description provided for @verdictProtected.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ne računa se: rizika je bilo, ali je prskanje tada štitilo.'**
+  String get verdictProtected;
+
+  /// No description provided for @verdictTooEarly.
+  ///
+  /// In sr, this message translates to:
+  /// **'Rano je za ocenu: pogledajte ponovo od {date}.'**
+  String verdictTooEarly(String date);
+
+  /// No description provided for @verdictOngoing.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ne računa se: ista pojava kao pri prošlom pregledu.'**
+  String get verdictOngoing;
+
+  /// No description provided for @verdictNoData.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nema ocene: stanica tada nije imala dovoljno merenja.'**
+  String get verdictNoData;
+
+  /// No description provided for @pushTitle.
+  ///
+  /// In sr, this message translates to:
+  /// **'Upozorenja na telefon'**
+  String get pushTitle;
+
+  /// No description provided for @pushOfferBody.
+  ///
+  /// In sr, this message translates to:
+  /// **'Kad se očekuje mraz ili zaraza, na ovaj uređaj stiže obaveštenje, i kad je aplikacija zatvorena.'**
+  String get pushOfferBody;
+
+  /// No description provided for @pushEnable.
+  ///
+  /// In sr, this message translates to:
+  /// **'Uključi obaveštenja'**
+  String get pushEnable;
+
+  /// No description provided for @pushHide.
+  ///
+  /// In sr, this message translates to:
+  /// **'Ne na ovom uređaju'**
+  String get pushHide;
+
+  /// No description provided for @pushInstall.
+  ///
+  /// In sr, this message translates to:
+  /// **'Na iPhone-u obaveštenja rade samo iz aplikacije na početnom ekranu. U Safari-ju dodirnite Share (kvadrat sa strelicom), pa „Add to Home Screen“, i otvorite Vinograd sa nove ikonice.'**
+  String get pushInstall;
+
+  /// No description provided for @pushDenied.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obaveštenja su zabranjena za ovu aplikaciju. Dozvolite ih u podešavanjima telefona ili pregledača, pa ponovo otvorite aplikaciju.'**
+  String get pushDenied;
+
+  /// No description provided for @pushOn.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obaveštenja na ovom uređaju su uključena'**
+  String get pushOn;
+
+  /// No description provided for @pushOff.
+  ///
+  /// In sr, this message translates to:
+  /// **'Obaveštenja na ovom uređaju su isključena'**
+  String get pushOff;
+
+  /// No description provided for @pushOnBody.
+  ///
+  /// In sr, this message translates to:
+  /// **'Stižu kad se očekuje mraz ili zaraza, od 6 do 22 h. Isto upozorenje se ne ponavlja; novo stiže samo ako se rizik poveća, rok skrati ili opasnost sasvim približi.'**
+  String get pushOnBody;
+
+  /// No description provided for @pushTest.
+  ///
+  /// In sr, this message translates to:
+  /// **'Pošalji probno obaveštenje'**
+  String get pushTest;
+
+  /// No description provided for @pushDisable.
+  ///
+  /// In sr, this message translates to:
+  /// **'Isključi na ovom uređaju'**
+  String get pushDisable;
+
+  /// No description provided for @pushFailed.
+  ///
+  /// In sr, this message translates to:
+  /// **'Nije uspelo'**
+  String get pushFailed;
+
+  /// No description provided for @pushOk.
+  ///
+  /// In sr, this message translates to:
+  /// **'U redu'**
+  String get pushOk;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

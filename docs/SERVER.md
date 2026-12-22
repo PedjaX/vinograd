@@ -129,6 +129,9 @@ location ~ ^/ {
 
 Savet: u Chrome-u na telefonu meni (tri tačke) → **Add to Home screen**, pa se aplikacija otvara kao ikonica.
 
+Upozorenja na mraz i bolesti: na ekranu **Danas** dodirnite **Uključi obaveštenja** i dozvolite ih. Odmah stiže probno
+obaveštenje. Na iPhone-u prvo dodajte aplikaciju na početni ekran (Safari → **Share** → **Add to Home Screen**) i otvorite je odatle.
+
 ## 7. Prenesite podatke sa računara
 
 Na računaru su arhiva sirovih podataka (`data\archive`) i baza sa vašim dnevnikom. FieldClimate daje samo

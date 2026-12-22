@@ -204,6 +204,12 @@ class AppLocalizationsSr extends AppLocalizations {
   String get journalTitle => 'Dnevnik radova';
 
   @override
+  String get organicReport => 'Izveštaj za organsku kontrolu';
+
+  @override
+  String get organicReportHint => 'Godišnji pregled za štampu';
+
+  @override
   String get journalEmpty => 'Još nema upisanih radova.';
 
   @override
@@ -711,6 +717,24 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get forecastMissing => 'Prognoza trenutno nije dostupna. Proverite internet vezu računara.';
+
+  @override
+  String forecastLearning(int days, int need) {
+    return 'Prognoza se poredi sa stanicom. Upoređeno $days od potrebnih $need dana, zatim počinje ispravka temperature i vlažnosti.';
+  }
+
+  @override
+  String forecastCorrected(String err, String raw) {
+    return 'Temperatura je ispravljena prema stanici. Prosečna greška $err°, bez ispravke $raw°.';
+  }
+
+  @override
+  String get forecastCorrectedHumidity => 'Vlažnost vazduha u prognozi je ispravljena prema stanici.';
+
+  @override
+  String forecastNoCorrection(String raw) {
+    return 'Prognoza je upoređena sa stanicom i ispravka sada nije potrebna. Prosečna greška temperature $raw°.';
+  }
 
   @override
   String get phaseShoots => 'Lastari 10 cm';
@@ -1866,6 +1890,150 @@ class AppLocalizationsSr extends AppLocalizations {
   String outlookPlaceProtected(String disease, String day) {
     return 'Iz prognoze: $disease, $day (zaštita važi)';
   }
+
+  @override
+  String get sprayWindowTitle => 'Najbolji termin za prskanje';
+
+  @override
+  String get sprayWindowToday => 'Danas';
+
+  @override
+  String get sprayWindowTomorrow => 'Sutra';
+
+  @override
+  String sprayWindowTime(String day, int from, int to) {
+    return '$day od $from do $to h';
+  }
+
+  @override
+  String get symptomsTitle => 'Ima li bolesti?';
+
+  @override
+  String get symptomsHint => 'Označite samo ono što ste gledali. I „Nema“ je važno: po tome se vidi da li je upozorenje bilo potrebno.';
+
+  @override
+  String get signDowny => 'žute uljane pege na listu, bela prevlaka na naličju';
+
+  @override
+  String get signPowdery => 'siva pepeljasta prevlaka na listu ili bobicama';
+
+  @override
+  String get signGrey => 'trule bobice sa sivom plesni';
+
+  @override
+  String get amountNone => 'Nema';
+
+  @override
+  String get amountFew => 'Malo';
+
+  @override
+  String get amountMany => 'Mnogo';
+
+  @override
+  String get whereSeen => 'Gde ste gledali? Ostavite samo te sorte.';
+
+  @override
+  String get accuracyTitle => 'Tačnost predviđanja';
+
+  @override
+  String get accuracyIntro => 'Ono što ste videli u vinogradu poredi se sa rizikom koji je aplikacija pokazala 3 do 21 dan ranije, jer se bolest vidi tek posle inkubacije.';
+
+  @override
+  String get accuracyEmpty => 'Još nema upisanih pregleda. U „Upiši“ izaberite „Zapažanje“ i označite šta ste videli.';
+
+  @override
+  String get accuracyManual => 'Pragovi se ne menjaju sami. Ovo služi da se posle dovoljno pregleda zajedno odluči o izmeni.';
+
+  @override
+  String accuracySeason(String year) {
+    return 'Sezona $year.';
+  }
+
+  @override
+  String accuracyScore(String hits, String missed, String alarms) {
+    return 'Pogođeno $hits · Propušteno $missed · Lažna uzbuna $alarms';
+  }
+
+  @override
+  String get hintFew => 'Premalo pregleda za zaključak.';
+
+  @override
+  String get hintOk => 'Predviđanje se dobro slaže sa viđenim.';
+
+  @override
+  String get hintStrict => 'Aplikacija propušta ovu bolest. Vredi razmotriti niži prag.';
+
+  @override
+  String get hintLoose => 'Aplikacija upozorava češće nego što treba. Vredi razmotriti viši prag.';
+
+  @override
+  String verdictHit(String level, String date) {
+    return 'Pogođeno: najviši rizik je bio $level, od $date.';
+  }
+
+  @override
+  String get verdictMissed => 'Propušteno: pre toga je rizik bio nizak.';
+
+  @override
+  String verdictFalseAlarm(String level, String date) {
+    return 'Lažna uzbuna: najviši rizik je bio $level, od $date, a bolesti nema.';
+  }
+
+  @override
+  String get verdictQuiet => 'Tačno: rizik je bio nizak i bolesti nema.';
+
+  @override
+  String get verdictProtected => 'Ne računa se: rizika je bilo, ali je prskanje tada štitilo.';
+
+  @override
+  String verdictTooEarly(String date) {
+    return 'Rano je za ocenu: pogledajte ponovo od $date.';
+  }
+
+  @override
+  String get verdictOngoing => 'Ne računa se: ista pojava kao pri prošlom pregledu.';
+
+  @override
+  String get verdictNoData => 'Nema ocene: stanica tada nije imala dovoljno merenja.';
+
+  @override
+  String get pushTitle => 'Upozorenja na telefon';
+
+  @override
+  String get pushOfferBody => 'Kad se očekuje mraz ili zaraza, na ovaj uređaj stiže obaveštenje, i kad je aplikacija zatvorena.';
+
+  @override
+  String get pushEnable => 'Uključi obaveštenja';
+
+  @override
+  String get pushHide => 'Ne na ovom uređaju';
+
+  @override
+  String get pushInstall => 'Na iPhone-u obaveštenja rade samo iz aplikacije na početnom ekranu. U Safari-ju dodirnite Share (kvadrat sa strelicom), pa „Add to Home Screen“, i otvorite Vinograd sa nove ikonice.';
+
+  @override
+  String get pushDenied => 'Obaveštenja su zabranjena za ovu aplikaciju. Dozvolite ih u podešavanjima telefona ili pregledača, pa ponovo otvorite aplikaciju.';
+
+  @override
+  String get pushOn => 'Obaveštenja na ovom uređaju su uključena';
+
+  @override
+  String get pushOff => 'Obaveštenja na ovom uređaju su isključena';
+
+  @override
+  String get pushOnBody => 'Stižu kad se očekuje mraz ili zaraza, od 6 do 22 h. Isto upozorenje se ne ponavlja; novo stiže samo ako se rizik poveća, rok skrati ili opasnost sasvim približi.';
+
+  @override
+  String get pushTest => 'Pošalji probno obaveštenje';
+
+  @override
+  String get pushDisable => 'Isključi na ovom uređaju';
+
+  @override
+  String get pushFailed => 'Nije uspelo';
+
+  @override
+  String get pushOk => 'U redu';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).

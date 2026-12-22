@@ -131,6 +131,8 @@
     }
   },
   "journalTitle": "Dnevnik radova",
+  "organicReport": "Izveštaj za organsku kontrolu",
+  "organicReportHint": "Godišnji pregled za štampu",
   "journalEmpty": "Još nema upisanih radova.",
   "area": "Površina",
   "rowsTimesLength": "{rows} redova × {length} m",
@@ -563,6 +565,37 @@
   },
   "noForecast": "Prognoza",
   "forecastMissing": "Prognoza trenutno nije dostupna. Proverite internet vezu računara.",
+  "forecastLearning": "Prognoza se poredi sa stanicom. Upoređeno {days} od potrebnih {need} dana, zatim počinje ispravka temperature i vlažnosti.",
+  "@forecastLearning": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "forecastCorrected": "Temperatura je ispravljena prema stanici. Prosečna greška {err}°, bez ispravke {raw}°.",
+  "@forecastCorrected": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      },
+      "raw": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastCorrectedHumidity": "Vlažnost vazduha u prognozi je ispravljena prema stanici.",
+  "forecastNoCorrection": "Prognoza je upoređena sa stanicom i ispravka sada nije potrebna. Prosečna greška temperature {raw}°.",
+  "@forecastNoCorrection": {
+    "placeholders": {
+      "raw": {
+        "type": "String"
+      }
+    }
+  },
   "phaseShoots": "Lastari 10 cm",
   "tipShoots": "Lastari od 10 cm su osetljivi na plamenjaču: kiša od 10 mm pri 10 °C može da izazove prvu zarazu (pravilo 3-10).",
   "noPhasesYet": "Još nema označenih faza ove sezone. Kada faza počne, označite je ovde ili na ekranu Vinograd.",
@@ -1412,5 +1445,109 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sprayWindowTitle": "Najbolji termin za prskanje",
+  "sprayWindowToday": "Danas",
+  "sprayWindowTomorrow": "Sutra",
+  "sprayWindowTime": "{day} od {from} do {to} h",
+  "@sprayWindowTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "symptomsTitle": "Ima li bolesti?",
+  "symptomsHint": "Označite samo ono što ste gledali. I „Nema“ je važno: po tome se vidi da li je upozorenje bilo potrebno.",
+  "signDowny": "žute uljane pege na listu, bela prevlaka na naličju",
+  "signPowdery": "siva pepeljasta prevlaka na listu ili bobicama",
+  "signGrey": "trule bobice sa sivom plesni",
+  "amountNone": "Nema",
+  "amountFew": "Malo",
+  "amountMany": "Mnogo",
+  "whereSeen": "Gde ste gledali? Ostavite samo te sorte.",
+  "accuracyTitle": "Tačnost predviđanja",
+  "accuracyIntro": "Ono što ste videli u vinogradu poredi se sa rizikom koji je aplikacija pokazala 3 do 21 dan ranije, jer se bolest vidi tek posle inkubacije.",
+  "accuracyEmpty": "Još nema upisanih pregleda. U „Upiši“ izaberite „Zapažanje“ i označite šta ste videli.",
+  "accuracyManual": "Pragovi se ne menjaju sami. Ovo služi da se posle dovoljno pregleda zajedno odluči o izmeni.",
+  "accuracySeason": "Sezona {year}.",
+  "@accuracySeason": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "accuracyScore": "Pogođeno {hits} · Propušteno {missed} · Lažna uzbuna {alarms}",
+  "@accuracyScore": {
+    "placeholders": {
+      "hits": {
+        "type": "String"
+      },
+      "missed": {
+        "type": "String"
+      },
+      "alarms": {
+        "type": "String"
+      }
+    }
+  },
+  "hintFew": "Premalo pregleda za zaključak.",
+  "hintOk": "Predviđanje se dobro slaže sa viđenim.",
+  "hintStrict": "Aplikacija propušta ovu bolest. Vredi razmotriti niži prag.",
+  "hintLoose": "Aplikacija upozorava češće nego što treba. Vredi razmotriti viši prag.",
+  "verdictHit": "Pogođeno: najviši rizik je bio {level}, od {date}.",
+  "@verdictHit": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verdictMissed": "Propušteno: pre toga je rizik bio nizak.",
+  "verdictFalseAlarm": "Lažna uzbuna: najviši rizik je bio {level}, od {date}, a bolesti nema.",
+  "@verdictFalseAlarm": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verdictQuiet": "Tačno: rizik je bio nizak i bolesti nema.",
+  "verdictProtected": "Ne računa se: rizika je bilo, ali je prskanje tada štitilo.",
+  "verdictTooEarly": "Rano je za ocenu: pogledajte ponovo od {date}.",
+  "@verdictTooEarly": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verdictOngoing": "Ne računa se: ista pojava kao pri prošlom pregledu.",
+  "verdictNoData": "Nema ocene: stanica tada nije imala dovoljno merenja.",
+  "pushTitle": "Upozorenja na telefon",
+  "pushOfferBody": "Kad se očekuje mraz ili zaraza, na ovaj uređaj stiže obaveštenje, i kad je aplikacija zatvorena.",
+  "pushEnable": "Uključi obaveštenja",
+  "pushHide": "Ne na ovom uređaju",
+  "pushInstall": "Na iPhone-u obaveštenja rade samo iz aplikacije na početnom ekranu. U Safari-ju dodirnite Share (kvadrat sa strelicom), pa „Add to Home Screen“, i otvorite Vinograd sa nove ikonice.",
+  "pushDenied": "Obaveštenja su zabranjena za ovu aplikaciju. Dozvolite ih u podešavanjima telefona ili pregledača, pa ponovo otvorite aplikaciju.",
+  "pushOn": "Obaveštenja na ovom uređaju su uključena",
+  "pushOff": "Obaveštenja na ovom uređaju su isključena",
+  "pushOnBody": "Stižu kad se očekuje mraz ili zaraza, od 6 do 22 h. Isto upozorenje se ne ponavlja; novo stiže samo ako se rizik poveća, rok skrati ili opasnost sasvim približi.",
+  "pushTest": "Pošalji probno obaveštenje",
+  "pushDisable": "Isključi na ovom uređaju",
+  "pushFailed": "Nije uspelo",
+  "pushOk": "U redu"
 }

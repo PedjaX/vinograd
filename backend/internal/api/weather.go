@@ -67,6 +67,8 @@ type WeatherJSON struct {
 	Hours       []HourJSON     `json:"hours"`
 	Forecast    []ForecastJSON `json:"forecast"`
 	Station     StationJSON    `json:"station"`
+	// ForecastFit tells how the forecast is compared with the station; null: no forecast.
+	ForecastFit *FitJSON `json:"forecast_fit"`
 }
 
 func ptr(v float64) *float64 {

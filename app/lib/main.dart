@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_state.dart';
+import 'data/push_stub.dart' if (dart.library.js_interop) 'data/push_web.dart';
 import 'data/remote_repository.dart';
 import 'data/repository.dart';
 import 'l10n/gen/app_localizations.dart';
@@ -25,7 +26,7 @@ void main() {
         : (kIsWeb ? Uri.base.resolve('/') : Uri.parse('http://localhost:8080/'));
     repo = RemoteRepository(base)..startAutoRefresh();
   }
-  runApp(VineyardApp(state: AppState(repository: repo)));
+  runApp(VineyardApp(state: AppState(repository: repo, push: _sample ? null : browserPush())));
 }
 
 class VineyardApp extends StatelessWidget {

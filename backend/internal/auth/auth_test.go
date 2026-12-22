@@ -96,3 +96,16 @@ func TestLockout(t *testing.T) {
 		t.Fatal("lockout per IP")
 	}
 }
+
+// The phone reads the app's name and icons without the cookie; nothing else is open.
+func TestPublicFiles(t *testing.T) {
+	h := (&Guard{User: "u", Password: "p"}).Wrap(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {}))
+	for path, want := range map[string]int{"/manifest.json": 200, "/icons/Icon-192.png": 200, "/": 303, "/main.dart.js": 303, "/push-sw.js": 303, "/icons/../api/today": 303, "/api/push/key": 401} {
+		if w := do(h, "GET", path, nil, nil); w.Code != want {
+			t.Errorf("%s: %d, want %d", path, w.Code, want)
+		}
+	}
+	if w := do(h, "POST", "/manifest.json", nil, nil); w.Code != 303 {
+		t.Errorf("POST: %d", w.Code)
+	}
+}

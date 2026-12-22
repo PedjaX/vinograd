@@ -204,6 +204,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalTitle => 'Work journal';
 
   @override
+  String get organicReport => 'Organic control report';
+
+  @override
+  String get organicReportHint => 'Yearly overview to print';
+
+  @override
   String get journalEmpty => 'No work logged yet.';
 
   @override
@@ -711,6 +717,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forecastMissing => 'The forecast is not available right now. Check the computer\'s internet connection.';
+
+  @override
+  String forecastLearning(int days, int need) {
+    return 'The forecast is being compared with the station. $days of the $need days needed are compared; then the correction of temperature and humidity starts.';
+  }
+
+  @override
+  String forecastCorrected(String err, String raw) {
+    return 'Temperature is corrected by the station. Mean error $err°, without the correction $raw°.';
+  }
+
+  @override
+  String get forecastCorrectedHumidity => 'Humidity in the forecast is corrected by the station.';
+
+  @override
+  String forecastNoCorrection(String raw) {
+    return 'The forecast was compared with the station and needs no correction now. Mean temperature error $raw°.';
+  }
 
   @override
   String get phaseShoots => 'Shoots 10 cm';
@@ -1861,4 +1885,148 @@ class AppLocalizationsEn extends AppLocalizations {
   String outlookPlaceProtected(String disease, String day) {
     return 'Forecast: $disease, $day (protected)';
   }
+
+  @override
+  String get sprayWindowTitle => 'Best time to spray';
+
+  @override
+  String get sprayWindowToday => 'Today';
+
+  @override
+  String get sprayWindowTomorrow => 'Tomorrow';
+
+  @override
+  String sprayWindowTime(String day, int from, int to) {
+    return '$day, $from:00 to $to:00';
+  }
+
+  @override
+  String get symptomsTitle => 'Any disease?';
+
+  @override
+  String get symptomsHint => 'Mark only what you looked for. “None” matters too: it shows whether a warning was needed.';
+
+  @override
+  String get signDowny => 'yellow oily spots on leaves, white down underneath';
+
+  @override
+  String get signPowdery => 'grey powdery coating on leaves or berries';
+
+  @override
+  String get signGrey => 'rotten berries with grey mould';
+
+  @override
+  String get amountNone => 'None';
+
+  @override
+  String get amountFew => 'A little';
+
+  @override
+  String get amountMany => 'A lot';
+
+  @override
+  String get whereSeen => 'Where did you look? Keep only those varieties.';
+
+  @override
+  String get accuracyTitle => 'Prediction accuracy';
+
+  @override
+  String get accuracyIntro => 'What you saw in the vineyard is compared with the risk the app showed 3 to 21 days earlier, because disease shows only after incubation.';
+
+  @override
+  String get accuracyEmpty => 'No checks logged yet. In “Log” choose “Observation” and mark what you saw.';
+
+  @override
+  String get accuracyManual => 'Thresholds never change by themselves. This is here so that a change can be decided after enough checks.';
+
+  @override
+  String accuracySeason(String year) {
+    return 'Season $year';
+  }
+
+  @override
+  String accuracyScore(String hits, String missed, String alarms) {
+    return 'Right $hits · Missed $missed · False alarm $alarms';
+  }
+
+  @override
+  String get hintFew => 'Too few checks to conclude.';
+
+  @override
+  String get hintOk => 'Predictions fit what was seen.';
+
+  @override
+  String get hintStrict => 'The app misses this disease. Consider a lower threshold.';
+
+  @override
+  String get hintLoose => 'The app warns more often than needed. Consider a higher threshold.';
+
+  @override
+  String verdictHit(String level, String date) {
+    return 'Right: the highest risk was $level, from $date.';
+  }
+
+  @override
+  String get verdictMissed => 'Missed: the risk before it was low.';
+
+  @override
+  String verdictFalseAlarm(String level, String date) {
+    return 'False alarm: the highest risk was $level, from $date, but there is no disease.';
+  }
+
+  @override
+  String get verdictQuiet => 'Right: the risk was low and there is no disease.';
+
+  @override
+  String get verdictProtected => 'Not counted: there was risk, but a spraying was protecting then.';
+
+  @override
+  String verdictTooEarly(String date) {
+    return 'Too early to tell: look again from $date.';
+  }
+
+  @override
+  String get verdictOngoing => 'Not counted: the same outbreak as in the previous check.';
+
+  @override
+  String get verdictNoData => 'No verdict: the station did not measure enough then.';
+
+  @override
+  String get pushTitle => 'Warnings on your phone';
+
+  @override
+  String get pushOfferBody => 'When frost or an infection is expected, this device gets a notification, even while the app is closed.';
+
+  @override
+  String get pushEnable => 'Turn on notifications';
+
+  @override
+  String get pushHide => 'Not on this device';
+
+  @override
+  String get pushInstall => 'On an iPhone notifications work only from the app on the Home Screen. In Safari tap Share, then “Add to Home Screen”, and open Vineyard from the new icon.';
+
+  @override
+  String get pushDenied => 'Notifications are blocked for this app. Allow them in the settings of the phone or browser, then open the app again.';
+
+  @override
+  String get pushOn => 'Notifications are on for this device';
+
+  @override
+  String get pushOff => 'Notifications are off for this device';
+
+  @override
+  String get pushOnBody => 'They arrive when frost or an infection is expected, from 6 to 22 h. The same warning is not repeated; a new one comes only if the risk grows, the deadline moves up or the danger is very close.';
+
+  @override
+  String get pushTest => 'Send a trial notification';
+
+  @override
+  String get pushDisable => 'Turn off on this device';
+
+  @override
+  String get pushFailed => 'It did not work';
+
+  @override
+  String get pushOk => 'OK';
 }

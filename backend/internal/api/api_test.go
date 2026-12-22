@@ -26,7 +26,51 @@ type fakeStore struct {
 	parcel   store.Parcel
 	vineyard store.Vineyard
 	nextID   int
+	risks    map[store.RiskKey]models.DayRisk
 	products []journal.LibraryProduct
+	subs     []store.PushSubscription
+	sent     map[string]store.PushAlert
+	runs     []forecast.Run
+}
+
+func (f *fakeStore) PushSubscriptions(context.Context, int64) ([]store.PushSubscription, error) {
+	return append([]store.PushSubscription(nil), f.subs...), nil
+}
+func (f *fakeStore) SavePushSubscription(_ context.Context, _ int64, p store.PushSubscription) error {
+	f.DeletePushSubscription(context.Background(), p.Endpoint)
+	f.subs = append(f.subs, p)
+	return nil
+}
+func (f *fakeStore) DeletePushSubscription(_ context.Context, endpoint string) error {
+	for i, p := range f.subs {
+		if p.Endpoint == endpoint {
+			f.subs = append(f.subs[:i:i], f.subs[i+1:]...)
+			return nil
+		}
+	}
+	return nil
+}
+func (f *fakeStore) PushAlerts(context.Context, int64) (map[string]store.PushAlert, error) {
+	out := map[string]store.PushAlert{}
+	for k, v := range f.sent {
+		out[k] = v
+	}
+	return out, nil
+}
+func (f *fakeStore) SavePushAlert(_ context.Context, _ int64, a store.PushAlert) error {
+	if f.sent == nil {
+		f.sent = map[string]store.PushAlert{}
+	}
+	f.sent[a.Key] = a
+	return nil
+}
+
+func (f *fakeStore) SaveRisks(_ context.Context, r map[store.RiskKey]models.DayRisk) error {
+	f.risks = r
+	return nil
+}
+func (f *fakeStore) Risks(context.Context, int64, time.Time) (map[store.RiskKey]models.DayRisk, error) {
+	return f.risks, nil
 }
 
 func (f *fakeStore) Products(context.Context, int64) ([]journal.LibraryProduct, error) {
@@ -143,6 +187,26 @@ func (f *fakeStore) LastMeasurement(context.Context, string) (time.Time, error) 
 		}
 	}
 	return time.Time{}, nil
+}
+
+func (f *fakeStore) SaveForecast(_ context.Context, _ string, r forecast.Run) error {
+	f.runs = append(f.runs, r)
+	return nil
+}
+func (f *fakeStore) LastForecast(context.Context, string) (time.Time, error) {
+	if len(f.runs) == 0 {
+		return time.Time{}, nil
+	}
+	return f.runs[len(f.runs)-1].IssuedAt, nil
+}
+func (f *fakeStore) Forecasts(_ context.Context, _, source string, since time.Time) ([]forecast.Run, error) {
+	var out []forecast.Run
+	for _, r := range f.runs {
+		if r.Source == source && !r.IssuedAt.Before(since) {
+			out = append(out, r)
+		}
+	}
+	return out, nil
 }
 
 type fakeForecast []forecast.Day
@@ -643,6 +707,13 @@ func TestTodayOutlook(t *testing.T) {
 	for ts := time.Date(2026, 6, 10, 0, 0, 0, 0, loc); ts.Before(time.Date(2026, 6, 15, 0, 0, 0, 0, loc)); ts = ts.Add(time.Hour) {
 		hr := models.NaNHour(ts.UTC())
 		hr.TempC, hr.RH, hr.RainMM, hr.LeafWetMin, hr.Forecast = 17, 60, 0, 0, true
+		hr.WindMS, hr.WindMaxMS, hr.SolarW = 5, 7, 0
+		if ts.Hour() >= 6 && ts.Hour() < 20 {
+			hr.SolarW = 200
+		}
+		if ts.Hour() < 9 {
+			hr.WindMS = 1.5
+		}
 		if ts.Day() == 13 {
 			hr.RH, hr.RainMM, hr.LeafWetMin = 97, 0.7, 60
 		}
@@ -661,6 +732,10 @@ func TestTodayOutlook(t *testing.T) {
 	}
 	if o.Warning == nil || o.Warning.ActionKind != "spray" || o.Warning.Date != "2026-06-13" || o.Warning.ActBy != "2026-06-12" {
 		t.Fatalf("warning = %+v", o.Warning)
+	}
+	// Local time of the vineyard, not UTC.
+	if sw := o.Warning.Window; sw == nil || sw.From != "2026-06-11T06:00" || sw.To != "2026-06-11T09:00" || sw.Conditions.Text == "" || o.Warning.WindowNote != nil {
+		t.Fatalf("window = %+v", o.Warning.Window)
 	}
 	kinds := map[string]string{}
 	for _, p := range td.Places {
