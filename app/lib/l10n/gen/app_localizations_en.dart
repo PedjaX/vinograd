@@ -2019,6 +2019,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pushOnBody => 'They arrive when frost or an infection is expected, from 6 to 22 h. The same warning is not repeated; a new one comes only if the risk grows, the deadline moves up or the danger is very close.';
 
   @override
+  String get pushHelp => 'If the trial one does not arrive: in the phone settings turn on notifications for the whole browser (e.g. Chrome). If that does not help, choose “Add to Home screen” in the browser menu, open Vineyard from the new icon and turn them on there.';
+
+  @override
   String get pushTest => 'Send a trial notification';
 
   @override

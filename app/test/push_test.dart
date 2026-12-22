@@ -61,6 +61,23 @@ void main() {
     expect(find.text('Obaveštenja na ovom uređaju su isključena'), findsOneWidget);
   });
 
+  testWidgets('dozvola poništena u podešavanjima: posle povratka opet nudi uključivanje', (tester) async {
+    final p = _Fake(PushState.on);
+    await open(tester, p);
+    expect(find.text('Uključi obaveštenja'), findsNothing);
+    p.now = PushState.off;
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Uključi obaveštenja'), findsOneWidget);
+  });
+
   testWidgets('greška pri probnom obaveštenju se vidi', (tester) async {
     await open(tester, _Fake(PushState.off, testError: 'nema veze'));
     await tester.tap(find.text('Uključi obaveštenja'));

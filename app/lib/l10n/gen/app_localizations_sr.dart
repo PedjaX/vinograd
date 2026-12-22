@@ -2024,6 +2024,9 @@ class AppLocalizationsSr extends AppLocalizations {
   String get pushOnBody => 'Stižu kad se očekuje mraz ili zaraza, od 6 do 22 h. Isto upozorenje se ne ponavlja; novo stiže samo ako se rizik poveća, rok skrati ili opasnost sasvim približi.';
 
   @override
+  String get pushHelp => 'Ako probno ne stigne: u podešavanjima telefona uključite obaveštenja za ceo pregledač (npr. Chrome). Ako ni to ne pomogne, u meniju pregledača izaberite „Dodaj na početni ekran“, otvorite Vinograd sa nove ikonice i uključite ih tamo.';
+
+  @override
   String get pushTest => 'Pošalji probno obaveštenje';
 
   @override

@@ -94,7 +94,7 @@
 
     async test() {
       const sub = await current();
-      if (!sub) throw new Error('off');
+      if (!sub) return 'off'; // dozvola je u međuvremenu poništena
       await api('POST', '/test', { endpoint: sub.endpoint });
       return 'on';
     },

@@ -1,5 +1,11 @@
 # Promene
 
+## 1.0.12 (decembar 2026)
+
+- Kad se dozvola za obaveštenja promeni u podešavanjima telefona, aplikacija to vidi čim se vratite u nju i po potrebi
+  ponovo nudi uključivanje.
+- U podešavanju obaveštenja piše šta uraditi ako probno ne stigne. Bez migracija baze.
+
 ## 1.0.11 (decembar 2026)
 
 - **Upozorenja na telefon.** Kad se očekuje mraz ili zaraza (plamenjača, pepelnica, siva trulež), na uređaj stiže

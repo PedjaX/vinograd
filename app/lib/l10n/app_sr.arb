@@ -1546,6 +1546,7 @@
   "pushOn": "Obaveštenja na ovom uređaju su uključena",
   "pushOff": "Obaveštenja na ovom uređaju su isključena",
   "pushOnBody": "Stižu kad se očekuje mraz ili zaraza, od 6 do 22 h. Isto upozorenje se ne ponavlja; novo stiže samo ako se rizik poveća, rok skrati ili opasnost sasvim približi.",
+  "pushHelp": "Ako probno ne stigne: u podešavanjima telefona uključite obaveštenja za ceo pregledač (npr. Chrome). Ako ni to ne pomogne, u meniju pregledača izaberite „Dodaj na početni ekran“, otvorite Vinograd sa nove ikonice i uključite ih tamo.",
   "pushTest": "Pošalji probno obaveštenje",
   "pushDisable": "Isključi na ovom uređaju",
   "pushFailed": "Nije uspelo",
