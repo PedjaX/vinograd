@@ -4,6 +4,7 @@
 
 - **Nova ikona aplikacije** (grozd na zelenoj podlozi) na početnom ekranu telefona, u obaveštenjima i na kartici
   pregledača. Mala ikona u vrhu ekrana kad stigne obaveštenje je beli obris grozda. Aplikaciju instaliranu sa starom ikonom najsigurnije je ukloniti i ponovo instalirati iz Chrome-a.
+- Aplikacija se zove **Vinograd** na svakom jeziku telefona.
 - Bez migracija baze.
 
 ## 1.0.13 (decembar 2026)
